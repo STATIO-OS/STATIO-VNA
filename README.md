@@ -4,7 +4,25 @@ A new interface for the DeepVNA 101 handheld vector network analyzer (HW3.2),
 built on the open NanoVNA-F firmware. It turns the analyzer into a field
 instrument: pick a job, read the answer, move on.
 
+![STATIO VNA on a DeepVNA 101](statio/docs/images/photo-home.jpg)
+
+*STATIO VNA 1.4.0 running on a DeepVNA 101, Urban palette.*
+
 ![STATIO VNA screens](statio/docs/images/screens.png)
+
+**Version 1.4.0** for the DeepVNA 101, hardware 3.2. Download `update.bin` and
+`STATIO.LNG` from [Releases](../../releases), check them against
+`SHA256SUMS.txt`, then follow
+[statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md). Keep the
+factory firmware from deepelec.com: it is your way back.
+
+| | |
+|---|---|
+| Hardware | DeepVNA 101 (HW3.2), STM32F103, Si5351, either display panel |
+| Range | 50 kHz to 1350 MHz, 101 points per sweep on screen |
+| Languages | English, Español, Deutsch, Français, 中文, 日本語 |
+| Base | NanoVNA-F by BH5HNU, commit `d572917` |
+| License | GPL-3.0 |
 
 ## What it does
 
@@ -32,6 +50,32 @@ knob is not worn out spinning in a frequency. The knob and touch both work
 everywhere.
 
 ![Trim](statio/docs/images/trim.png)
+
+## Screens
+
+| | |
+|---|---|
+| ![Home](statio/docs/images/screens/home.png) | ![Antenna Check](statio/docs/images/screens/antenna-check.png) |
+| **Home.** Pick a job with the knob or a tap. | **Antenna Check.** SWR at the dip, impedance, bandwidth, pass or fail. |
+| ![Trim, too long](statio/docs/images/screens/trim-too-long.png) | ![Trim, too short](statio/docs/images/screens/trim-too-short.png) |
+| **Trim, too long.** How much to cut from each leg of a dipole. | **Trim, too short.** How far to pull out a telescopic whip. |
+| ![Smith chart](statio/docs/images/screens/smith.png) | ![Band Scan](statio/docs/images/screens/band-scan.png) |
+| **Smith chart** with the band segment and the 2:1 circle. | **Band Scan.** Best SWR and how much of each band is under your limit. |
+| ![Cable Test](statio/docs/images/screens/cable-test.png) | ![Analyzer](statio/docs/images/screens/analyzer.png) |
+| **Cable Test.** Distance to fault with the three worst faults marked. | **Analyzer.** S11 and S21 with three markers. |
+| ![Analyzer at 23 cm](statio/docs/images/screens/analyzer-23cm.png) | ![Keypad](statio/docs/images/screens/keypad.png) |
+| **Analyzer, 1200 to 1300 MHz,** on the fifth harmonic. | **Keypad** with unit keys for every typed value. |
+| ![Calibrate](statio/docs/images/screens/calibrate.png) | ![Settings](statio/docs/images/screens/settings.png) |
+| **Calibrate** by range, with a check of each standard. | **Settings,** with the hardware check on the bottom line. |
+
+![Analyzer screen on a DeepVNA 101](statio/docs/images/photo-analyzer.jpg)
+
+*The Analyzer on the DeepVNA 101: S11 SWR from 1 to 500 MHz with three
+markers. This was a quick look with no calibration loaded (NO CAL on the
+status bar), so the trace shows the screen, not a measurement to trust.*
+
+The screens in the table above are drawn by the firmware's own interface code, run in the
+desktop simulator in `statio/sim/`, so they match the analyzer pixel for pixel.
 
 ## Colors
 
@@ -73,6 +117,30 @@ for each, so one `update.bin` covers every unit. Settings, Hardware check
 shows which panel yours has. The RM68120 start-up was provided by DeepElec
 for this project.
 
+## USB commands
+
+The USB console keeps the NanoVNA-F commands (`pause`, `resume`, `cal`,
+`save`, `recall`, `data`, `frequencies`, `sweep` and the rest) and adds:
+
+- `scan {start Hz} {stop Hz} [points] [outmask]`, up to 1001 points.
+  outmask 1 frequency, 2 S11, 4 S21.
+- `info`, `version` and `vbat` (battery in mV).
+
+Programs that drive a NanoVNA with `scan`, such as SIGNUM on STATIO, use the
+same commands.
+
+## Source layout
+
+| Path | What it is |
+|---|---|
+| `statio/` | The STATIO VNA interface, the NanoVNA-F port, the simulator, fonts and docs. See [statio/README.md](statio/README.md). |
+| `Usr/`, `Src/`, `Inc/` | The NanoVNA-F firmware, with the changes listed in [statio/docs/BUILD.md](statio/docs/BUILD.md). |
+| `Usr/lcd_rm68120.c` | The RM68120 panel start-up, provided by DeepElec. |
+| `FreeRTOS-Plus-CLI/` | The USB command shell (new code, GPL-3.0). |
+| `gcc/` | The GCC build for the DeepVNA 101 bootloader. |
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Where it comes from
 
 STATIO VNA is built on the NanoVNA-F firmware by BH5HNU (hamelec), which is
@@ -80,8 +148,17 @@ the FreeRTOS version of edy555's NanoVNA. Credits and licenses are in
 [NOTICE.md](NOTICE.md). The original NanoVNA-F README is kept as
 [README-NanoVNA-F.md](README-NanoVNA-F.md).
 
+## Thanks
+
+- edy555 for the NanoVNA, and hugen for the harmonic idea that took it past 300 MHz.
+- BH5HNU (hamelec) for NanoVNA-F.
+- DeepElec (Leon Huang) for the DeepVNA 101 and the RM68120 start-up.
+
 ## License
 
-GPL-3.0, the same as NanoVNA-F. See [LICENSE](LICENSE).
+The firmware is GPL-3.0, the same as NanoVNA-F. See [LICENSE](LICENSE). The
+Statio Block font is CC BY-SA 4.0
+([statio/tools/LICENSE-StatioBlock.txt](statio/tools/LICENSE-StatioBlock.txt)).
+Every third-party part and its license is in [NOTICE.md](NOTICE.md).
 
 Anthony "K4DIA" Pelfanio
