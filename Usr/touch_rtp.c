@@ -20,7 +20,7 @@ void rtp_init(void)
 
 void spi_delay(unsigned int DelayCnt)
 {
-  unsigned int i;
+  volatile unsigned int i;      /* volatile: GCC drops an empty loop */
   for(i=0;i<DelayCnt;i++);
 }
 

@@ -45,7 +45,7 @@ extern int8_t welcom_8bit[];
 
 #define START_MIN    50000
 #define BASE_MAX     270000000
-#define STOP_MAX     1000000000
+#define STOP_MAX     1350000000   /* 5th harmonic of the 270 MHz base, as far as the public frequency plan reaches */
 
 #define M_PI        3.14159265358979323846
 
@@ -249,6 +249,7 @@ typedef struct {
   int16_t touch_cal[4];  // 触摸校准
   int8_t default_loadcal;  // 默认载入校准
   int8_t lang;  // 语言
+  uint8_t sv_set[16];  // STATIO VNA settings
   int32_t checksum;  // 校验值
 } config_t;
 
@@ -342,7 +343,7 @@ void nt35510_drawstring_5x7(const char *str, int x, int y, uint16_t fg, uint16_t
 /*
  * flash.c
  */
-#define SAVEAREA_MAX 5
+#define SAVEAREA_MAX 6
 
 typedef struct {
   int32_t magic;

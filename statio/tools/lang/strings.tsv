@@ -1,0 +1,251 @@
+en	es	de	fr	zh	ja
+SERVICE	SERVICIO	DIENSTE	SERVICE	业务频段	業務用
+HF ALL	HF COMPLETA	HF GESAMT	HF TOUT	HF 全部	HF 全域
+DIPOLE	DIPOLO	DIPOL	DIPÔLE	偶极子	ダイポール
+VERTICAL	VERTICAL	VERTIKAL	VERTICALE	垂直天线	バーチカル
+TELESCOPIC	TELESC.	TELESKOP	TÉLESC.	拉杆天线	ロッド
+CALIBRATION CANCELLED	CALIBRACIÓN CANCELADA	KALIBRIERUNG ABGEBROCHEN	ÉTALONNAGE ANNULÉ	校准已取消	校正を中止しました
+CHARGE	CARGAR	LADEN	CHARGER	请充电	充電
+ANTENNA CHECK	ANTENA	ANTENNENTEST	ANTENNE	天线检查	アンテナ測定
+CABLE TEST	PRUEBA DE CABLE	KABELTEST	TEST CÂBLE	电缆测试	ケーブル測定
+BAND SCAN	BARRIDO BANDAS	BANDSCAN	BALAYAGE BANDES	波段扫描	バンドスキャン
+ANALYZER	ANALIZADOR	ANALYSE	ANALYSEUR	分析仪	アナライザ
+CALIBRATE	CALIBRAR	KALIBRIEREN	ÉTALONNER	校准	校正
+LOG	REGISTRO	PROTOKOLL	JOURNAL	记录	記録
+SETTINGS	AJUSTES	EINSTELLUNGEN	RÉGLAGES	设置	設定
+HOLD	PAUSA	HALT	PAUSE	暂停	停止
+CAL %1	CAL %1	KAL %1	ÉTAL %1	校准 %1	校正 %1
+THIS SWEEP	ESTE BARRIDO	DIESER SWEEP	CE BALAYAGE	本次扫描	この掃引
+NO CAL	SIN CAL	OHNE KAL	NON ÉTAL	未校准	未校正
+CAL %1 OF %2 RANGES	CAL %1 DE %2 RANGOS	KAL %1 VON %2 BEREICHEN	ÉTAL %1 SUR %2 GAMMES	已校准 %1/%2 个范围	校正 %1/%2 範囲
+TURN TO CHANGE · SPIN FAST = BIG STEPS · PRESS TO SET · HOLD TO CANCEL	GIRE PARA CAMBIAR · RÁPIDO = PASOS GRANDES · PULSE PARA FIJAR · MANTENGA PARA CANCELAR	DREHEN ZUM ÄNDERN · SCHNELL = GROSSE SCHRITTE · DRÜCKEN ZUM SETZEN · HALTEN = ABBRUCH	TOURNER POUR CHANGER · VITE = GRANDS PAS · APPUYER POUR VALIDER · MAINTENIR = ANNULER	旋转调整 · 快转 = 大步进 · 按下确认 · 长按取消	回して変更 · 速く回す = 大きく · 押して決定 · 長押しで取消
+TAP A KEY OR TURN AND PRESS · A UNIT KEY ENTERS · DOUBLE PRESS = DIAL · HOLD = CANCEL	TECLA O PERILLA · LA UNIDAD CONFIRMA · DOBLE = DIAL · MANTENER = CANCELAR	TASTE ODER KNOPF · EINHEIT BESTÄTIGT · DOPPELT = DREHEN · HALTEN = ABBRUCH	TOUCHE OU MOLETTE · L'UNITÉ VALIDE · DOUBLE = MOLETTE · MAINTENIR = ANNULER	点按键或旋转后按下 · 单位键确认 · 双击 = 旋钮 · 长按取消	キーをタップ、または回して押す · 単位キーで確定 · 2回押し = ダイヤル · 長押しで取消
+TURN TO CHOOSE · PRESS TO SET · HOLD TO CANCEL	GIRE PARA ELEGIR · PULSE PARA FIJAR · MANTENGA PARA CANCELAR	DREHEN ZUM WÄHLEN · DRÜCKEN ZUM SETZEN · HALTEN = ABBRUCH	TOURNER POUR CHOISIR · APPUYER POUR VALIDER · MAINTENIR = ANNULER	旋转选择 · 按下确认 · 长按取消	回して選択 · 押して決定 · 長押しで取消
+TURN TO CHOOSE A TASK · PRESS TO OPEN	GIRE PARA ELEGIR UNA TAREA · PULSE PARA ABRIR	DREHEN ZUM WÄHLEN · DRÜCKEN ZUM ÖFFNEN	TOURNER POUR CHOISIR · APPUYER POUR OUVRIR	旋转选择功能 · 按下打开	回して機能を選択 · 押して開く
+PRESS TO SELECT · HOLD = BACK · DOUBLE PRESS = HOLD SWEEP	PULSE PARA ELEGIR · MANTENER = ATRÁS · DOBLE PULSACIÓN = PAUSAR BARRIDO	DRÜCKEN ZUM WÄHLEN · HALTEN = ZURÜCK · DOPPELT = SWEEP ANHALTEN	APPUYER POUR CHOISIR · MAINTENIR = RETOUR · DOUBLE APPUI = PAUSE BALAYAGE	按下选择 · 长按返回 · 双击 = 暂停扫描	押して選択 · 長押しで戻る · 2回押し = 掃引停止
+PORT 1 TO THE NEAR END · TURN TO MOVE · PRESS TO SELECT	PUERTO 1 AL EXTREMO CERCANO · GIRE PARA MOVER · PULSE PARA ELEGIR	PORT 1 AN DAS NAHE ENDE · DREHEN ZUM BEWEGEN · DRÜCKEN ZUM WÄHLEN	PORT 1 CÔTÉ PROCHE · TOURNER POUR DÉPLACER · APPUYER POUR CHOISIR	端口 1 接近端 · 旋转移动 · 按下选择	ポート1を手前側へ · 回して移動 · 押して選択
+PRESS A BAND TO OPEN IT IN ANTENNA CHECK	PULSE UNA BANDA PARA ABRIRLA EN ANTENA	BAND DRÜCKEN, UM ES IM ANTENNENTEST ZU ÖFFNEN	APPUYER SUR UNE BANDE POUR L'OUVRIR DANS ANTENNE	按下波段在天线检查中打开	バンドを押すとアンテナ測定で開きます
+TURN TO CHOOSE A RANGE · PRESS TO START	GIRE PARA ELEGIR UN RANGO · PULSE PARA EMPEZAR	DREHEN ZUM WÄHLEN · DRÜCKEN ZUM STARTEN	TOURNER POUR CHOISIR UNE GAMME · APPUYER POUR COMMENCER	旋转选择范围 · 按下开始	回して範囲を選択 · 押して開始
+ATTACH THE PART · PRESS TO MEASURE · HOLD TO CANCEL	CONECTE LA PIEZA · PULSE PARA MEDIR · MANTENGA PARA CANCELAR	TEIL ANSCHLIESSEN · DRÜCKEN ZUM MESSEN · HALTEN = ABBRUCH	BRANCHER L'ÉLÉMENT · APPUYER POUR MESURER · MAINTENIR = ANNULER	接上校准件 · 按下测量 · 长按取消	校正器を接続 · 押して測定 · 長押しで取消
+TURN TO MOVE · PRESS TO SELECT · HOLD = BACK	GIRE PARA MOVER · PULSE PARA ELEGIR · MANTENER = ATRÁS	DREHEN ZUM BEWEGEN · DRÜCKEN ZUM WÄHLEN · HALTEN = ZURÜCK	TOURNER POUR DÉPLACER · APPUYER POUR CHOISIR · MAINTENIR = RETOUR	旋转移动 · 按下选择 · 长按返回	回して移動 · 押して選択 · 長押しで戻る
+STEP	PASO	SCHRITT	PAS	步进	ステップ
+DIAL	DIAL	DREHEN	MOLETTE	旋钮	ダイヤル
+RUN	SEGUIR	LÄUFT	MARCHE	运行	実行
+HOME	INICIO	START	ACCUEIL	主页	ホーム
+BACK	ATRÁS	ZURÜCK	RETOUR	返回	戻る
+ANTENNA	ANTENA	ANTENNE	ANTENNE	天线	アンテナ
+CABLE	CABLE	KABEL	CÂBLE	电缆	ケーブル
+Distance to fault and loss	Distancia a la falla y pérdidas	Fehlerort und Dämpfung	Distance au défaut et pertes	故障距离与损耗	故障点距離と損失
+Best SWR on every band	Mejor ROE en cada banda	Bestes SWR auf jedem Band	Meilleur ROS sur chaque bande	各波段最佳驻波比	各バンドの最良SWR
+S11, S21, Smith, markers	S11, S21, Smith, marcadores	S11, S21, Smith, Marker	S11, S21, Smith, marqueurs	S11/S21、史密斯、标记	S11/S21、スミス、マーカー
+Saved results, Touchstone	Guardados, Touchstone	Ergebnisse, Touchstone	Résultats, Touchstone	已保存结果, Touchstone	保存結果、Touchstone
+%1 · ready	%1 · lista	%1 · bereit	%1 · prête	%1 · 就绪	%1 · 準備完了
+Ranges saved: %1	Rangos guardados: %1	Gespeicherte Bereiche: %1	Gammes enregistrées : %1	已保存范围：%1	保存済み範囲：%1
+No ranges saved	Ningún rango guardado	Keine Bereiche gespeichert	Aucune gamme enregistrée	尚未保存范围	保存済みの範囲なし
+CUT FROM EACH LEG	CORTE EN CADA RAMA	AN JEDEM SCHENKEL KÜRZEN	COUPER CHAQUE BRIN	每臂剪短	各エレメントを切る
+ADD TO EACH LEG	ALARGUE CADA RAMA	JEDEN SCHENKEL VERLÄNGERN	RALLONGER CHAQUE BRIN	每臂加长	各エレメントを延ばす
+CUT FROM THE END	CORTE EN EL EXTREMO	AM ENDE KÜRZEN	COUPER AU BOUT	末端剪短	先端を切る
+ADD AT THE END	ALARGUE EL EXTREMO	AM ENDE VERLÄNGERN	RALLONGER AU BOUT	末端加长	先端を延ばす
+PUSH IN THE TOP SECTION	RECOJA EL TRAMO SUPERIOR	OBERES SEGMENT EINFAHREN	RENTRER LE BRIN DU HAUT	缩短顶节	先端の段を縮める
+PULL OUT THE TOP SECTION	EXTIENDA EL TRAMO SUPERIOR	OBERES SEGMENT AUSZIEHEN	SORTIR LE BRIN DU HAUT	拉长顶节	先端の段を伸ばす
+CUT %1	CORTAR %1	KÜRZEN %1	COUPER %1	剪短 %1	切る %1
+ADD %1	ALARGAR %1	LÄNGER %1	RALLONGER %1	加长 %1	延ばす %1
+PUSH IN %1	RECOGER %1	EINFAHREN %1	RENTRER %1	缩短 %1	縮める %1
+PULL OUT %1	EXTENDER %1	AUSZIEHEN %1	SORTIR %1	拉长 %1	伸ばす %1
+To center the dip: cut %1	Para centrar el mínimo: cortar %1	Um den Dip zu zentrieren: %1 kürzen	Pour centrer le creux : couper %1	使谐振点居中：剪短 %1	ディップを中央へ：%1 切る
+To center the dip: add %1	Para centrar el mínimo: alargar %1	Um den Dip zu zentrieren: %1 verlängern	Pour centrer le creux : rallonger %1	使谐振点居中：加长 %1	ディップを中央へ：%1 延ばす
+To center the dip: push in %1	Para centrar el mínimo: recoger %1	Um den Dip zu zentrieren: %1 einfahren	Pour centrer le creux : rentrer %1	使谐振点居中：缩短 %1	ディップを中央へ：%1 縮める
+To center the dip: pull out %1	Para centrar el mínimo: extender %1	Um den Dip zu zentrieren: %1 ausziehen	Pour centrer le creux : sortir %1	使谐振点居中：拉长 %1	ディップを中央へ：%1 伸ばす
+CHECK SETUP	REVISAR	PRÜFEN	VÉRIFIER	检查连接	接続を確認
+No usable dip	Sin mínimo útil	Kein brauchbarer Dip	Pas de creux utilisable	没有可用谐振点	有効なディップなし
+GOOD TO GO	LISTA	BEREIT	PRÊTE	可以发射	送信OK
+SWR %1 at the target	ROE %1 en el objetivo	SWR %1 am Ziel	ROS %1 sur la cible	目标处驻波比 %1	目標でSWR %1
+Too long	Muy larga	Zu lang	Trop longue	太长	長すぎ
+Too short	Muy corta	Zu kurz	Trop courte	太短	短すぎ
+each leg	cada rama	je Schenkel	chaque brin	每臂	各エレメント
+at the end	en el extremo	am Ende	au bout	末端	先端
+telescopic	telescópica	Teleskop	télescopique	拉杆	ロッド
+SWR AT DIP	ROE EN EL MÍNIMO	SWR AM DIP	ROS AU CREUX	谐振点驻波比	ディップのSWR
+GOOD MATCH	BUEN AJUSTE	GUTE ANPASSUNG	BONNE ADAPTATION	匹配良好	整合良好
+USABLE	UTILIZABLE	BRAUCHBAR	UTILISABLE	可用	使用可
+HIGH SWR	ROE ALTA	HOHES SWR	ROS ÉLEVÉ	驻波比高	SWRが高い
+DIP	MÍNIMO	DIP	CREUX	谐振点	ディップ
+2:1 BW	AB 2:1	BB 2:1	BP 2:1	2:1 带宽	2:1 帯域
+EDGES	BORDES	RÄNDER	BORDS	边缘	バンド端
+NONE	NINGUNO	KEINE	AUCUN	无	なし
+No usable dip on this band. Check the cable,\nthe feedpoint and the band, then sweep again.	No hay un mínimo útil en esta banda. Revise el cable,\nel punto de alimentación y la banda, y vuelva a barrer.	Kein brauchbarer Dip auf diesem Band. Kabel, Speisepunkt\nund Band prüfen, dann erneut messen.	Pas de creux utilisable sur cette bande. Vérifiez le câble,\nle point d'alimentation et la bande, puis relancez.	此波段没有可用谐振点。请检查电缆、\n馈电点和波段设置，然后重新扫描。	このバンドに有効なディップがありません。ケーブル、\n給電点、バンドを確認して再測定してください。
+TOO LONG	MUY LARGA	ZU LANG	TROP LONGUE	太长	長すぎ
+TOO SHORT	MUY CORTA	ZU KURZ	TROP COURTE	太短	短すぎ
+SWR %1 AT %2 MHZ	ROE %1 A %2 MHZ	SWR %1 BEI %2 MHZ	ROS %1 À %2 MHZ	%2 MHZ 驻波比 %1	%2 MHZ でSWR %1
+Optional. The match is already under your limit.	Opcional. La ROE ya está bajo su límite.	Optional. Die Anpassung liegt schon unter dem Limit.	Facultatif. L'adaptation est déjà sous votre limite.	可选。匹配已低于您的上限。	任意です。すでに上限以下です。
+The dip is below the sweep, so this is\nthe least it needs. Change it, then sweep again.	El mínimo está por debajo del barrido: esto es\nlo mínimo necesario. Ajuste y vuelva a barrer.	Der Dip liegt unter dem Messbereich, also ist das\ndas Mindeste. Ändern, dann erneut messen.	Le creux est sous le balayage : c'est donc\nle minimum. Modifiez, puis relancez.	谐振点低于扫描范围，这是最少需要的量。\n调整后重新扫描。	ディップが掃引範囲より下です。これは最小量です。\n調整して再測定してください。
+The dip is above the sweep, so this is\nthe least it needs. Change it, then sweep again.	El mínimo está por encima del barrido: esto es\nlo mínimo necesario. Ajuste y vuelva a barrer.	Der Dip liegt über dem Messbereich, also ist das\ndas Mindeste. Ändern, dann erneut messen.	Le creux est au-dessus du balayage : c'est donc\nle minimum. Modifiez, puis relancez.	谐振点高于扫描范围，这是最少需要的量。\n调整后重新扫描。	ディップが掃引範囲より上です。これは最小量です。\n調整して再測定してください。
+SWR under %1 at %2 MHz for\na cut of %3 to %4.	ROE bajo %1 a %2 MHz con\nun corte de %3 a %4.	SWR unter %1 bei %2 MHz bei\neiner Kürzung um %3 bis %4.	ROS sous %1 à %2 MHz pour\nune coupe de %3 à %4.	剪短 %3 至 %4，\n%2 MHz 驻波比低于 %1。	%3～%4 切ると\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\na cut of %3 or more.	ROE bajo %1 a %2 MHz con\nun corte de %3 o más.	SWR unter %1 bei %2 MHz bei\neiner Kürzung um %3 oder mehr.	ROS sous %1 à %2 MHz pour\nune coupe de %3 ou plus.	剪短 %3 或更多，\n%2 MHz 驻波比低于 %1。	%3 以上切ると\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\nadding %3 to %4.	ROE bajo %1 a %2 MHz al\nalargar de %3 a %4.	SWR unter %1 bei %2 MHz bei\neiner Verlängerung um %3 bis %4.	ROS sous %1 à %2 MHz en\nrallongeant de %3 à %4.	加长 %3 至 %4，\n%2 MHz 驻波比低于 %1。	%3～%4 延ばすと\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\nadding %3 or more.	ROE bajo %1 a %2 MHz al\nalargar %3 o más.	SWR unter %1 bei %2 MHz bei\neiner Verlängerung um %3 oder mehr.	ROS sous %1 à %2 MHz en\nrallongeant de %3 ou plus.	加长 %3 或更多，\n%2 MHz 驻波比低于 %1。	%3 以上延ばすと\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\npushing in %3 to %4.	ROE bajo %1 a %2 MHz al\nrecoger de %3 a %4.	SWR unter %1 bei %2 MHz beim\nEinfahren um %3 bis %4.	ROS sous %1 à %2 MHz en\nrentrant de %3 à %4.	缩短 %3 至 %4，\n%2 MHz 驻波比低于 %1。	%3～%4 縮めると\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\npushing in %3 or more.	ROE bajo %1 a %2 MHz al\nrecoger %3 o más.	SWR unter %1 bei %2 MHz beim\nEinfahren um %3 oder mehr.	ROS sous %1 à %2 MHz en\nrentrant de %3 ou plus.	缩短 %3 或更多，\n%2 MHz 驻波比低于 %1。	%3 以上縮めると\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\npulling out %3 to %4.	ROE bajo %1 a %2 MHz al\nextender de %3 a %4.	SWR unter %1 bei %2 MHz beim\nAusziehen um %3 bis %4.	ROS sous %1 à %2 MHz en\nsortant de %3 à %4.	拉长 %3 至 %4，\n%2 MHz 驻波比低于 %1。	%3～%4 伸ばすと\n%2 MHz でSWR %1 未満。
+SWR under %1 at %2 MHz for\npulling out %3 or more.	ROE bajo %1 a %2 MHz al\nextender %3 o más.	SWR unter %1 bei %2 MHz beim\nAusziehen um %3 oder mehr.	ROS sous %1 à %2 MHz en\nsortant de %3 ou plus.	拉长 %3 或更多，\n%2 MHz 驻波比低于 %1。	%3 以上伸ばすと\n%2 MHz でSWR %1 未満。
+Cut %1 first, then measure again.	Corte primero %1 y vuelva a medir.	Zuerst %1 kürzen, dann erneut messen.	Coupez d'abord %1, puis remesurez.	先剪短 %1，然后重新测量。	まず %1 切り、再測定してください。
+Change it by this much to put the dip\non the target, then measure again.	Ajuste esta cantidad para llevar el mínimo\nal objetivo y vuelva a medir.	Um diesen Betrag ändern, um den Dip auf\ndas Ziel zu legen, dann erneut messen.	Modifiez de cette valeur pour placer le creux\nsur la cible, puis remesurez.	调整此量使谐振点落在目标上，\n然后重新测量。	この量を調整してディップを目標に合わせ、\n再測定してください。
+The dip is over SWR %1. Trimming moves it,\nthe match needs work at the feedpoint.	El mínimo supera ROE %1. Recortar lo desplaza,\nel ajuste requiere trabajo en la alimentación.	Der Dip liegt über SWR %1. Kürzen verschiebt ihn,\ndie Anpassung am Speisepunkt verbessern.	Le creux dépasse ROS %1. Couper le déplace,\nl'adaptation se règle au point d'alimentation.	谐振点驻波比高于 %1。修剪只会移动它，\n需要在馈电点改善匹配。	ディップのSWRが %1 を超えています。長さ調整では\n移動するだけです。給電点の整合が必要です。
+Cut a little less, then measure again.	Corte un poco menos y vuelva a medir.	Etwas weniger kürzen, dann erneut messen.	Coupez un peu moins, puis remesurez.	少剪一点，然后重新测量。	少し控えめに切り、再測定してください。
+TARGET	OBJETIVO	ZIEL	CIBLE	目标	目標
+DIP %1	MÍNIMO %1	DIP %1	CREUX %1	谐振点 %1	ディップ %1
+TRIM	AJUSTE	KÜRZEN	COUPE	修剪	調整
+PASS <= %1	OK <= %1	OK <= %1	OK <= %1	合格 <= %1	合格 <= %1
+FAIL <= %1	FALLO <= %1	FEHLER <= %1	ÉCHEC <= %1	不合格 <= %1	不合格 <= %1
+SWEEPING	BARRIENDO	MESSUNG	BALAYAGE	扫描中	掃引中
+BAND SEGMENT BRIGHT · DASHED CIRCLE = SWR 2:1	TRAMO DE BANDA RESALTADO · CÍRCULO DISCONTINUO = ROE 2:1	BANDSEGMENT HELL · GESTRICHELTER KREIS = SWR 2:1	SEGMENT DE BANDE EN CLAIR · CERCLE POINTILLÉ = ROS 2:1	亮色为波段范围 · 虚线圆 = 驻波比 2:1	明るい部分がバンド · 破線の円 = SWR 2:1
+LIMIT %1	LÍMITE %1	LIMIT %1	LIMITE %1	上限 %1	上限 %1
+R  RESISTANCE	R  RESISTENCIA	R  WIRKWIDERSTAND	R  RÉSISTANCE	R  电阻	R  抵抗
+X  REACTANCE	X  REACTANCIA	X  BLINDWIDERSTAND	X  RÉACTANCE	X  电抗	X  リアクタンス
+NO LOAD	SIN CARGA	KEINE LAST	PAS DE CHARGE	无负载	負荷なし
+Nothing is answering on port 1.	Nada responde en el puerto 1.	An Port 1 antwortet nichts.	Rien ne répond sur le port 1.	端口 1 没有响应。	ポート1に何も接続されていません。
+SHORT	CORTO	KURZ	COURT	短路	ショート
+Port 1 sees a dead short.	El puerto 1 ve un cortocircuito.	Port 1 sieht einen Kurzschluss.	Le port 1 voit un court-circuit franc.	端口 1 检测到短路。	ポート1が短絡しています。
+FLAT RESPONSE	RESPUESTA PLANA	FLACHER VERLAUF	RÉPONSE PLATE	响应平坦	平坦な応答
+Dummy load or lossy feedline?	¿Carga ficticia o línea con pérdidas?	Kunstlast oder verlustreiche Leitung?	Charge fictive ou ligne à pertes ?	假负载或高损耗馈线？	ダミーロードか損失の多い給電線？
+No saved calibration covers this band.	Ninguna calibración guardada cubre esta banda.	Keine gespeicherte Kalibrierung deckt dieses Band ab.	Aucun étalonnage enregistré ne couvre cette bande.	没有覆盖此波段的已保存校准。	このバンドを含む保存済み校正がありません。
+CABLE LOSS	PÉRDIDA DEL CABLE	KABELDÄMPFUNG	PERTE DU CÂBLE	电缆损耗	ケーブル損失
+WORST FAULT	PEOR FALLA	GRÖSSTER FEHLER	PIRE DÉFAUT	最严重故障	最大の不良
+FEET	PIES	FUSS	PIEDS	英尺	フィート
+METERS	METROS	METER	MÈTRES	米	メートル
+Pick the cable type	Elija el tipo de cable	Kabeltyp wählen	Choisissez le type de câble	请选择电缆类型	ケーブルの種類を選択
+dB ONE WAY · AT 14.2 MHz	dB EN UN SENTIDO · A 14.2 MHz	dB EINFACH · BEI 14.2 MHz	dB ALLER SIMPLE · À 14.2 MHz	dB 单程 · 14.2 MHz	dB 片道 · 14.2 MHz
+SPAN %1	TRAMO %1	SPANNE %1	PORTÉE %1	跨度 %1	範囲 %1
+LOSS	PÉRDIDA	DÄMPFUNG	PERTE	损耗	損失
+FAULTS	FALLAS	FEHLER	DÉFAUTS	故障	不良箇所
+ONE PORT	UN PUERTO	EIN PORT	UN PORT	单端口	1ポート
+BAND	BANDA	BAND	BANDE	波段	バンド
+BEST SWR · 1 TO 5	MEJOR ROE · 1 A 5	BESTES SWR · 1 BIS 5	MEILLEUR ROS · 1 À 5	最佳驻波比 · 1 至 5	最良SWR · 1～5
+AT MHz	EN MHz	BEI MHz	À MHz	频率 MHz	MHz
+LOG MAG	LOG MAG	LOG MAG	LOG MAG	对数幅度	LOG MAG
+PHASE	FASE	PHASE	PHASE	相位	位相
+PORT 1 > 2 · 5TH HARMONIC	PUERTO 1 > 2 · 5º ARMÓNICO	PORT 1 > 2 · 5. HARMONISCHE	PORT 1 > 2 · 5E HARMONIQUE	端口 1 > 2 · 5 次谐波	ポート1 > 2 · 5次高調波
+PORT 1 · 5TH HARMONIC	PUERTO 1 · 5º ARMÓNICO	PORT 1 · 5. HARMONISCHE	PORT 1 · 5E HARMONIQUE	端口 1 · 5 次谐波	ポート1 · 5次高調波
+PORT 1 > PORT 2	PUERTO 1 > PUERTO 2	PORT 1 > PORT 2	PORT 1 > PORT 2	端口 1 > 端口 2	ポート1 > ポート2
+PORT 1	PUERTO 1	PORT 1	PORT 1	端口 1	ポート1
+PORT 2	PUERTO 2	PORT 2	PORT 2	端口 2	ポート2
+IMPEDANCE, Ω	IMPEDANCIA, Ω	IMPEDANZ, Ω	IMPÉDANCE, Ω	阻抗, Ω	インピーダンス, Ω
+RETURN LOSS	PÉRDIDA DE RETORNO	RÜCKFLUSSDÄMPFUNG	AFFAIBL. DE RETOUR	回波损耗	リターンロス
+REFLECTION	REFLEXIÓN	REFLEXION	RÉFLEXION	反射系数	反射係数
+SERIES L	L SERIE	L SERIELL	L SÉRIE	串联 L	直列 L
+SERIES C	C SERIE	C SERIELL	C SÉRIE	串联 C	直列 C
+AUTO	AUTO	AUTO	AUTO	自动	自動
+OPEN	ABIERTO	OFFEN	OUVERT	开路	オープン
+[go]OPEN	ABRIR	ÖFFNEN	OUVRIR	打开	開く
+LOAD	CARGA	LAST	CHARGE	负载	ロード
+THRU	PASANTE	DURCHGANG	TRAVERSÉE	直通	スルー
+NOTHING	NADA	NICHTS	RIEN	无	なし
+THIS BAND ONLY · %1	SOLO ESTA BANDA · %1	NUR DIESES BAND · %1	CETTE BANDE SEULE · %1	仅此波段 · %1	このバンドのみ · %1
+THIS SWEEP · ANALYZER	ESTE BARRIDO · ANALIZADOR	DIESER SWEEP · ANALYSATOR	CE BALAYAGE · ANALYSEUR	本次扫描 · 分析仪	この掃引 · アナライザ
+OLDER RANGE, REDO	VIEJO, REPETIR	ÄLTER, NEU	ANCIENNE, REFAIRE	范围已变，请重做	範囲が古い、やり直し
+SAVED	GUARDADO	GESPEICHERT	ENREGISTRÉ	已保存	保存済み
+NOT CALIBRATED	SIN CALIBRAR	NICHT KALIBRIERT	NON ÉTALONNÉ	未校准	未校正
+ABOVE THIS UNIT	FUERA DE RANGO	ÜBER GERÄTEBEREICH	HORS GAMME	超出本机范围	範囲外
+TIGHTEST FIT	MÁS PRECISO	GENAUESTE	PLUS PRÉCIS	最精确	最も正確
+Each saved range is used for every sweep inside it. This band and this\nsweep fit tightest and are the most accurate. Use the kit's open, short\nand load on the end of the cable you will measure through.	Cada rango guardado se usa en todo barrido dentro de él. Esta banda y este\nbarrido son los más ajustados y precisos. Use el abierto, corto y carga\ndel kit en el extremo del cable con el que va a medir.	Jeder gespeicherte Bereich gilt für jede Messung darin. Dieses Band und dieser\nSweep passen am engsten und sind am genauesten. Offen, Kurz und Last des\nKits am Ende des Kabels anschließen, über das gemessen wird.	Chaque gamme enregistrée sert à tout balayage inclus. Cette bande et ce\nbalayage sont les plus serrés et les plus précis. Branchez l'ouvert, le court\net la charge du kit au bout du câble de mesure.	每个已保存的范围用于其内部的所有扫描。此波段和本次扫描\n范围最小、精度最高。请将校准件的开路、短路和负载\n接在测量所用电缆的末端。	保存した範囲は、その中のすべての掃引に使われます。このバンドと\nこの掃引が最も狭く、最も正確です。キットのオープン、ショート、\nロードは、測定に使うケーブルの先端に付けてください。
+MEASURING	MIDIENDO	MESSUNG	MESURE	测量中	測定中
+CHECK PART	REVISE PIEZA	TEIL PRÜFEN	VÉRIFIER	检查校准件	校正器を確認
+PORT 1 TO 2	PUERTO 1 A 2	PORT 1 ZU 2	PORT 1 À 2	端口 1 至 2	ポート1から2
+STEP %1 OF %2	PASO %1 DE %2	SCHRITT %1 VON %2	ÉTAPE %1 SUR %2	第 %1 步，共 %2 步	手順 %1/%2
+CABLE PORT 1 TO PORT 2	CABLE DEL PUERTO 1 AL 2	KABEL PORT 1 ZU PORT 2	CÂBLE DU PORT 1 AU PORT 2	端口 1 至端口 2 的电缆	ポート1からポート2へケーブル
+ON PORT 1	EN EL PUERTO 1	AN PORT 1	SUR LE PORT 1	接到端口 1	ポート1に接続
+Connect the thru cable between the ports.	Conecte el cable pasante entre los puertos.	Durchgangskabel zwischen den Ports anschließen.	Branchez le câble de traversée entre les ports.	用直通电缆连接两个端口。	スルーケーブルで2つのポートをつなぎます。
+Put the standard on port 1, finger tight.	Coloque el patrón en el puerto 1, apretado a mano.	Standard an Port 1 handfest aufschrauben.	Vissez l'étalon sur le port 1, à la main.	将校准件拧到端口 1，手拧紧即可。	校正器をポート1に手で締め付けます。
+Press the knob when it is on.	Pulse la perilla cuando esté puesto.	Drehknopf drücken, wenn es sitzt.	Appuyez sur la molette une fois en place.	接好后按下旋钮。	接続したらノブを押します。
+Hold still. Do not touch the cable.	No se mueva. No toque el cable.	Stillhalten. Kabel nicht berühren.	Ne bougez pas. Ne touchez pas le câble.	保持不动，不要触碰电缆。	動かさず、ケーブルに触れないでください。
+WRONG STANDARD	PATRÓN INCORRECTO	FALSCHER STANDARD	MAUVAIS ÉTALON	校准件不对	校正器が違います
+EXPECTED %1	SE ESPERABA %1	ERWARTET %1	ATTENDU %1	应为 %1	必要なのは %1
+Swap in the right part and press the knob.	Coloque la pieza correcta y pulse la perilla.	Richtiges Teil anschließen und Knopf drücken.	Mettez le bon élément et appuyez sur la molette.	换上正确的校准件后按下旋钮。	正しい校正器に替えてノブを押します。
+If the part is right, choose Use anyway.	Si la pieza es correcta, elija Usar igual.	Ist das Teil richtig, Trotzdem nutzen wählen.	Si l'élément est bon, choisissez Utiliser quand même.	如果校准件正确，请选择“仍然使用”。	正しい場合は「そのまま使う」を選びます。
+CALIBRATION SAVED	CALIBRACIÓN GUARDADA	KALIBRIERUNG GESPEICHERT	ÉTALONNAGE ENREGISTRÉ	校准已保存	校正を保存しました
+Every band inside this range now uses it.	Todas las bandas de este rango la usan ahora.	Alle Bänder in diesem Bereich nutzen sie jetzt.	Toutes les bandes de cette gamme l'utilisent désormais.	此范围内的所有波段现在都会使用它。	この範囲内のすべてのバンドで使われます。
+Nothing saved yet. Use Save on any measurement.	Aún no hay nada guardado. Use Guardar en cualquier medida.	Noch nichts gespeichert. Bei jeder Messung Speichern nutzen.	Rien d'enregistré. Utilisez Enregistrer sur une mesure.	尚无保存记录。可在任何测量中使用“保存”。	保存したものはまだありません。測定画面で保存を使ってください。
+LANGUAGE	IDIOMA	SPRACHE	LANGUE	语言	言語
+COLORS	COLORES	FARBEN	COULEURS	配色	配色
+LIGHT	LUZ	LICHT	LUMIÈRE	亮度模式	照明
+UNITS	UNIDADES	EINHEITEN	UNITÉS	单位	単位
+DEFAULT CABLE	CABLE PREDETERMINADO	STANDARDKABEL	CÂBLE PAR DÉFAUT	默认电缆	標準ケーブル
+KNOB DIRECTION	SENTIDO DE LA PERILLA	KNOPFRICHTUNG	SENS DE LA MOLETTE	旋钮方向	ノブの向き
+KEY BEEP	PITIDO DE TECLA	TASTENTON	BIP DES TOUCHES	按键音	キー音
+SWR LIMIT	LÍMITE DE ROE	SWR-LIMIT	LIMITE DE ROS	驻波比上限	SWR上限
+Other languages need STATIO.LNG	Otros idiomas: STATIO.LNG en el disco	Andere Sprachen: STATIO.LNG	Autres langues : STATIO.LNG	其他语言需要 STATIO.LNG	他の言語には STATIO.LNG
+Field, Desert, Woodland, Navy, Urban, Daylight, Nebula	Field, Desert, Woodland, Navy, Urban, Daylight, Nebula	Field, Desert, Woodland, Navy, Urban, Daylight, Nebula	Field, Desert, Woodland, Navy, Urban, Daylight, Nebula	Field、Desert、Woodland、Navy、Urban、Daylight、Nebula	Field、Desert、Woodland、Navy、Urban、Daylight、Nebula
+Night for night vision, Sun for glare	Noche para visión nocturna, Sol para el deslumbramiento	Nacht schont die Augen, Sonne gegen Blendung	Nuit pour la vision nocturne, Soleil contre l'éblouissement	夜间保护夜视，日光应对强光	夜は暗順応用、太陽はまぶしい場所用
+Lengths, distance to fault, trim	Longitudes, distancia a la falla, ajuste	Längen, Fehlerort, Kürzen	Longueurs, distance au défaut, coupe	长度、故障距离、修剪	長さ、故障点距離、調整
+Velocity factor for distance to fault	Factor de velocidad para la distancia a la falla	Verkürzungsfaktor für den Fehlerort	Facteur de vélocité pour la distance au défaut	用于故障距离的速度因子	故障点距離に使う速度係数
+For a knob that runs backward	Para una perilla que gira al revés	Für einen Knopf, der verkehrt herum läuft	Pour une molette qui tourne à l'envers	旋钮方向相反时使用	ノブの回転が逆のときに
+Pass/fail line on every screen	Línea de aprobado/fallo en cada pantalla	OK/Fehler-Linie auf jedem Bildschirm	Ligne OK/échec sur chaque écran	每个画面上的合格线	各画面の合否ライン
+REVERSED	INVERTIDA	UMGEKEHRT	INVERSÉ	反向	逆
+NORMAL	NORMAL	NORMAL	NORMAL	正常	標準
+NIGHT	NOCHE	NACHT	NUIT	夜间	夜
+SUN	SOL	SONNE	SOLEIL	日光	太陽
+ON	SÍ	EIN	OUI	开	オン
+OFF	NO	AUS	NON	关	オフ
+HARDWARE CHECK	HARDWARE	HARDWARE-PRÜFUNG	TEST MATÉRIEL	硬件检查	ハードウェア確認
+DEL	BORRAR	LÖSCH	EFF	删除	削除
+CLEAR	LIMPIAR	LEEREN	VIDER	清空	クリア
+CANCEL	CANCELAR	ABBRUCH	ANNULER	取消	取消
+ENTER	ACEPTAR	OK	VALIDER	确认	決定
+TYPE A VALUE	ESCRIBA UN VALOR	WERT EINGEBEN	SAISIR UNE VALEUR	输入数值	値を入力
+NOW %1	AHORA %1	JETZT %1	ACTUEL %1	当前 %1	現在 %1
+RANGE %1	RANGO %1	BEREICH %1	PLAGE %1	范围 %1	範囲 %1
+DIGITS, THEN A UNIT KEY	NÚMEROS Y LUEGO UNA UNIDAD	ZIFFERN, DANN EINHEIT	CHIFFRES, PUIS UNE UNITÉ	先输数字，再按单位键	数字の後に単位キー
+DIGITS, THEN ENTER	NÚMEROS Y LUEGO ACEPTAR	ZIFFERN, DANN OK	CHIFFRES, PUIS VALIDER	先输数字，再按确认	数字の後に決定
+ABOVE UNIT	FUERA DE RANGO	ÜBER BEREICH	HORS GAMME	超出范围	範囲外
+CAL	CAL	KAL	ÉTAL	已校准	校正済
+RESUME	REANUDAR	WEITER	REPRENDRE	继续	再開
+DISPLAY	PANTALLA	ANZEIGE	AFFICHAGE	显示	表示
+TARGET MHZ	OBJETIVO MHZ	ZIEL MHZ	CIBLE MHZ	目标 MHZ	目標 MHZ
+LEG LENGTH	LARGO DE RAMA	SCHENKELLÄNGE	LONGUEUR BRIN	单臂长度	片側の長さ
+ELEMENT	ELEMENTO	ELEMENT	ÉLÉMENT	振子长度	エレメント
+VIEW	VISTA	ANSICHT	VUE	视图	表示
+LIMIT	LÍMITE	LIMIT	LIMITE	上限	上限
+SAVE	GUARDAR	SPEICHERN	ENREGISTRER	保存	保存
+RESULT	RESULTADO	ERGEBNIS	RÉSULTAT	结果	結果
+SPAN	TRAMO	SPANNE	PORTÉE	跨度	範囲
+GROUP	GRUPO	GRUPPE	GROUPE	分组	グループ
+RESCAN	REPETIR	NEU SCANNEN	RELANCER	重新扫描	再スキャン
+SCANNING	BARRIENDO	SCANNT	BALAYAGE	扫描中	スキャン中
+START	INICIAR	START	DÉMARRER	开始	開始
+MEASURE	MEDIDA	MESSUNG	MESURE	测量	測定
+FORMAT	FORMATO	FORMAT	FORMAT	格式	表示形式
+START MHZ	INICIO MHZ	START MHZ	DÉBUT MHZ	起始 MHZ	開始 MHZ
+STOP MHZ	FIN MHZ	STOPP MHZ	FIN MHZ	终止 MHZ	終了 MHZ
+MARKER	MARCADOR	MARKER	MARQUEUR	标记	マーカー
+MOVE	MOVER	BEWEGEN	DÉPLACER	移动	移動
+ADD THRU	AÑADIR PASANTE	DURCHGANG	AJOUTER TRAV.	加直通	スルー追加
+YES	SÍ	JA	OUI	是	はい
+NO	NO	NEIN	NON	否	いいえ
+NEXT	SIGUIENTE	WEITER	SUIVANT	下一步	次へ
+ANOTHER	OTRO	WEITERER	AUTRE	其他	別の
+RANGE	RANGO	BEREICH	GAMME	范围	範囲
+BUSY	OCUPADO	BELEGT	OCCUPÉ	忙	処理中
+PRESS	PULSAR	DRÜCKEN	APPUYER	按下	押す
+USE ANYWAY	USAR IGUAL	TROTZDEM	UTILISER	仍然使用	そのまま使う
+SAVE IT	GUARDARLO	SPEICHERN	GARDER	保存	保存
+REDO	REPETIR	WIEDERHOLEN	REFAIRE	重做	やり直す
+PREV STEP	ANTERIOR	ZURÜCK	ÉTAPE PRÉC.	上一步	前の手順
+EXIT	SALIR	BEENDEN	QUITTER	退出	終了
+DEFAULTS	VALORES INICIALES	STANDARD	PAR DÉFAUT	默认设置	初期設定
+RESTORE	RESTAURAR	SETZEN	RESTAURER	恢复	戻す
+TARGET FREQUENCY	FRECUENCIA OBJETIVO	ZIELFREQUENZ	FRÉQUENCE CIBLE	目标频率	目標周波数
+LENGTH OF ONE LEG	LARGO DE UNA RAMA	LÄNGE EINES SCHENKELS	LONGUEUR D'UN BRIN	单臂长度	片側エレメントの長さ
+ELEMENT LENGTH	LARGO DEL ELEMENTO	ELEMENTLÄNGE	LONGUEUR DE L'ÉLÉMENT	振子长度	エレメントの長さ
+SAVED %1	GUARDADO %1	GESPEICHERT %1	ENREGISTRÉ %1	已保存 %1	保存 %1
+SAVE FAILED	NO SE PUDO GUARDAR	SPEICHERN FEHLGESCHLAGEN	ÉCHEC D'ENREGISTREMENT	保存失败	保存できません
+DISTANCE SPAN	TRAMO DE DISTANCIA	ENTFERNUNGSSPANNE	PORTÉE EN DISTANCE	距离跨度	距離範囲
+CONNECT THE DEVICE PORT 1 TO PORT 2	CONECTE EL DISPOSITIVO DEL PUERTO 1 AL 2	GERÄT ZWISCHEN PORT 1 UND PORT 2	BRANCHER L'APPAREIL ENTRE LES PORTS 1 ET 2	将被测件接在端口 1 与端口 2 之间	被測定物をポート1と2の間に接続
+PORT 1 ONLY	SOLO PUERTO 1	NUR PORT 1	PORT 1 SEUL	仅端口 1	ポート1のみ
+START FREQUENCY	FRECUENCIA INICIAL	STARTFREQUENZ	FRÉQUENCE DE DÉBUT	起始频率	開始周波数
+STOP FREQUENCY	FRECUENCIA FINAL	STOPPFREQUENZ	FRÉQUENCE DE FIN	终止频率	終了周波数
+DEFAULTS RESTORED	VALORES RESTAURADOS	STANDARD WIEDERHERGESTELLT	RÉGLAGES RESTAURÉS	已恢复默认设置	初期設定に戻しました
+ABOVE THIS UNIT'S RANGE	FUERA DEL RANGO DEL EQUIPO	ÜBER DEM GERÄTEBEREICH	HORS DE LA GAMME DE L'APPAREIL	超出本机频率范围	本機の範囲外です
+COPY STATIO.LNG TO THE UNIT'S DISK	COPIE STATIO.LNG AL DISCO DEL EQUIPO	STATIO.LNG AUF DAS GERÄT KOPIEREN	COPIEZ STATIO.LNG SUR LE DISQUE	请将 STATIO.LNG 复制到设备磁盘	STATIO.LNG を本体ディスクにコピー
+ABOVE 810 MHZ: 5TH HARMONIC, LESS SIGNAL	SOBRE 810 MHZ: 5º ARMÓNICO, MENOS SEÑAL	ÜBER 810 MHZ: 5. HARMONISCHE, WENIGER SIGNAL	AU-DESSUS DE 810 MHZ : 5E HARMONIQUE, MOINS DE SIGNAL	高于 810 MHZ：5 次谐波，信号较弱	810 MHZ 以上：5次高調波、信号が弱い
+SWEEP HELD	BARRIDO EN PAUSA	SWEEP ANGEHALTEN	BALAYAGE EN PAUSE	扫描已暂停	掃引停止
+SWEEP RUNNING	BARRIDO EN CURSO	SWEEP LÄUFT	BALAYAGE EN COURS	扫描运行中	掃引中

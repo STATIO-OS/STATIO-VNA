@@ -89,12 +89,12 @@ unsigned long getRunTimeCounterValue(void);
 
 /* USER CODE BEGIN 1 */
 /* Functions needed when configGENERATE_RUN_TIME_STATS is on */
-__weak void configureTimerForRunTimeStats(void)
+__attribute__((weak)) void configureTimerForRunTimeStats(void)
 {
 
 }
 
-__weak unsigned long getRunTimeCounterValue(void)
+__attribute__((weak)) unsigned long getRunTimeCounterValue(void)
 {
 return 0;
 }

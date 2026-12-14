@@ -1,0 +1,32 @@
+# Build output
+gcc/build/
+*.o
+*.elf
+*.map
+*.bin
+*.hex
+
+# Simulator output
+statio/sim/out/
+statio/sim/statio-vna-sim
+
+# Optional HX8369 panel stream (not used on the DeepVNA 101); see
+# statio/docs/BUILD.md.
+Usr/lcd_panels.c
+
+# Factory firmware packages are never committed
+*.zip
+update.all
+*.hz
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Language file build: the CJK fonts are fetched (statio/tools/cjk/README.md),
+# STATIO.LNG is a release file
+statio/tools/cjk/*.ttf
+statio/STATIO.LNG
+__pycache__/

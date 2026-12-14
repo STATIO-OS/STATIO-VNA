@@ -19,6 +19,20 @@
 
 uint16_t lcd_buffer[4096];
 
+/* Panel type read at init: 0x77 = NT35510 (public init), 8 = HX8369,
+ * anything else = NT35510 second variant. */
+uint16_t lcd_panel = 0x77;
+/* Set once STATIO VNA starts: the NanoVNA-F drawing routines below go quiet. */
+volatile uint8_t lcd_statio_owns = 0;
+/* The DeepVNA 101 uses an NT35510 (nt35510_init_a below) or an RM68120
+   (lcd_init_rm68120, in lcd_rm68120.c). The HX8369 check stays from
+   NanoVNA-F hardware; its stream is empty unless lcd_panels.c supplies one,
+   and then the NT35510 init is tried instead. lcd_no_table records that case
+   for the hardware check in Settings. */
+extern const uint16_t lcd_init_rm68120[];
+__attribute__((weak)) const uint16_t lcd_init_hx8369[] = {0xFFFF};
+uint8_t lcd_no_table = 0;
+
 /*
 =======================================
     延时函数
@@ -38,7 +52,7 @@ static void lcd_delay(int j)
     LCD 复位
 =======================================
 */
-static void lcd_rst(void)
+static void __attribute__((unused)) lcd_rst(void)
 {
   LCD_RST_L();
   lcd_delay(10);
@@ -73,6 +87,13 @@ void WriteData(uint16_t dat)
 */
 void set_block(uint16_t xs, uint16_t xe, uint16_t ys, uint16_t ye) 
 {
+  if (lcd_panel == 8) {
+    WriteComm(0x2a);
+    WriteData(xs>>8); WriteData(xs&0xff); WriteData(xe>>8); WriteData(xe&0xff);
+    WriteComm(0x2b);
+    WriteData(ys>>8); WriteData(ys&0xff); WriteData(ye>>8); WriteData(ye&0xff);
+    return;
+  }
   WriteComm(0x2a00);
   WriteData(xs>>8);
   WriteComm(0x2a01);
@@ -92,6 +113,12 @@ void set_block(uint16_t xs, uint16_t xe, uint16_t ys, uint16_t ye)
   WriteData(ye>>8);
   WriteComm(0x2b03);
   WriteData(ye);
+}
+
+/* Memory write start, 8-bit on the HX8369, 16-bit on the NT35510. */
+void lcd_ramwr(void)
+{
+  WriteComm(lcd_panel == 8 ? 0x2c : 0x2c00);
 }
 
 /*
@@ -129,7 +156,7 @@ void nt35510_fill(int x, int y, int w, int h, int color)
 
   set_block(x, x+w-1, y, y+h-1);
 
-  WriteComm(0x2c00);    // RAMWR
+  lcd_ramwr();    // RAMWR
 
   for (i=0; i<w*h; i++)
   {
@@ -143,9 +170,53 @@ void nt35510_fill(int x, int y, int w, int h, int color)
     LCD 初始化
 =======================================
 */
+static void lcd_run_stream(const uint16_t *p)
+{
+  for (;;) {
+    uint16_t w = *p++;
+    if (w == 0xFFFF) break;
+    if (w == 0xFFFE) { WriteComm(*p++); continue; }
+    if (w == 0xFFFD) { lcd_delay(*p++); continue; }
+    WriteData(w);
+  }
+}
+
+static void nt35510_init_a(void);
+
 void nt35510_init(void)
 {
-  lcd_rst();
+  uint16_t id;
+
+  /* Reset, then identify the panel: command 0x0A reads 8 on the HX8369;
+     otherwise 0x3A00 reads 0x77 on the NT35510 and 0x07 on the RM68120. */
+  LCD_RST_H(); lcd_delay(8);
+  LCD_RST_L(); lcd_delay(8);
+  LCD_RST_H(); lcd_delay(8);
+
+  WriteComm(0x0a);
+  id = *(__IO uint16_t *)(BANK1_LCD_D);
+  id = *(__IO uint16_t *)(BANK1_LCD_D);
+  if (id == 8) {
+    lcd_panel = 8;
+    if (lcd_init_hx8369[0] == 0xFFFF) { lcd_no_table = 1; nt35510_init_a(); }
+    else lcd_run_stream(lcd_init_hx8369);
+  } else {
+    WriteComm(0x3a00);
+    id = *(__IO uint16_t *)(BANK1_LCD_D);
+    id = *(__IO uint16_t *)(BANK1_LCD_D);
+    if (id == 0x77) {
+      lcd_panel = 0x77;
+      nt35510_init_a();
+    } else {
+      lcd_panel = 0x68;                    /* RM68120 */
+      lcd_run_stream(lcd_init_rm68120);
+    }
+  }
+  nt35510_fill(0, 0, 800, 480, BLACK);
+}
+
+static void nt35510_init_a(void)
+{
 
   WriteComm(0xf000);WriteData(0x0055);
   WriteComm(0xf001);WriteData(0x00aa);
@@ -546,8 +617,6 @@ void nt35510_init(void)
   WriteComm(0x2900);                    // Display on
   lcd_delay(50);
 
-  nt35510_fill(0, 0, 800, 480, BLACK);
-
   // Add Logo
   // nt35510_fill();
 }
@@ -559,10 +628,11 @@ void nt35510_init(void)
 */
 void nt35510_pixel_x2(int x, int y, int color)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   int i;
 
   set_block(x*2, x*2+1, y*2, y*2+1);  // 扩展为2倍
-  WriteComm(0x2c00);    // RAMWR
+  lcd_ramwr();    // RAMWR
 
   for (i=0; i<4; i++)
   {
@@ -580,10 +650,11 @@ void nt35510_pixel_x2(int x, int y, int color)
 */
 void nt35510_fill_x2(int x, int y, int w, int h, int color)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   int i;
 
   set_block(x*2, x*2+w*2-1, y*2, y*2+h*2-1);  // 扩展为2倍
-  WriteComm(0x2c00);    // RAMWR
+  lcd_ramwr();    // RAMWR
 
   for (i=0; i<w*2*h*2; i++)
   {
@@ -599,6 +670,7 @@ void nt35510_fill_x2(int x, int y, int w, int h, int color)
 #if 0 // NO DMA
 void nt35510_bulk_x2(int x, int y, int w, int h)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint8_t xx[4] = { x >> 8, x, (x+w-1) >> 8, (x+w-1) };
   uint8_t yy[4] = { y >> 8, y, (y+h-1) >> 8, (y+h-1) };
   uint16_t *buf = lcd_buffer;
@@ -612,11 +684,12 @@ void nt35510_bulk_x2(int x, int y, int w, int h)
 #else
 void nt35510_bulk_x2(int x, int y, int w, int h)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   int i,j;
   uint16_t *buf = lcd_buffer;
 
   set_block(x*2, x*2+w*2-1, y*2, y*2+h*2-1);  // 扩展为2倍
-  WriteComm(0x2c00);    // RAMWR
+  lcd_ramwr();    // RAMWR
 
   for (i=0; i<h; i++)
   {
@@ -641,6 +714,7 @@ void nt35510_bulk_x2(int x, int y, int w, int h)
 
 void nt35510_drawchar_5x7_x2(uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint16_t *buf = lcd_buffer;
   uint16_t bits;
   int c, r;
@@ -656,6 +730,7 @@ void nt35510_drawchar_5x7_x2(uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 
 void nt35510_drawstring_5x7_x2(const char *str, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   while (*str) {
     nt35510_drawchar_5x7_x2(*str, x, y, fg, bg);
     x += 5;
@@ -667,6 +742,7 @@ void nt35510_drawstring_5x7_x2(const char *str, int x, int y, uint16_t fg, uint1
 
 void nt35510_line_x2(int x0, int y0, int x1, int y1, uint16_t fg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   if (x0 > x1) {
     SWAP(x0, x1);
     SWAP(y0, y1);
@@ -705,6 +781,7 @@ const font_t NF20x24 = { 20, 24, 1, 24, (const uint32_t *)numfont20x24 };
 
 void nt35510_drawfont_x2(uint8_t ch, const font_t *font, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint16_t *buf = lcd_buffer;
   uint32_t bits;
   const uint32_t *bitmap = &font->bitmap[font->slide * ch];
@@ -730,6 +807,7 @@ const uint16_t colormap[] = {
 
 void nt35510_test(int mode)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   int x, y;
   int i;
   switch (mode) {
@@ -781,11 +859,12 @@ void nt35510_test(int mode)
 */
 void nt35510_bulk(int x, int y, int w, int h)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   int i,j;
   uint16_t *buf = lcd_buffer;
 
   set_block(x, x+w-1, y, y+h-1);
-  WriteComm(0x2c00);    // RAMWR
+  lcd_ramwr();    // RAMWR
 
   for (i=0; i<h; i++)
   {
@@ -804,6 +883,7 @@ void nt35510_bulk(int x, int y, int w, int h)
 */
 void nt35510_drawchar(MWCFONT *font, uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint16_t *buf = lcd_buffer;
   uint16_t bits;
   int c, r;
@@ -824,6 +904,7 @@ void nt35510_drawchar(MWCFONT *font, uint8_t ch, int x, int y, uint16_t fg, uint
 */
 void nt35510_drawstring(MWCFONT *font, const char *str, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   while (*str) {
     nt35510_drawchar(font, *str, x, y, fg, bg);
     x += font->maxwidth;
@@ -839,6 +920,7 @@ void nt35510_drawstring(MWCFONT *font, const char *str, int x, int y, uint16_t f
 extern const uint8_t hanzi_24x24_bits[];
 void nt35510_drawhz24x24(const char *str, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   x = x*2;
   y = y*2;
   uint16_t *buf;
@@ -866,6 +948,7 @@ void nt35510_drawhz24x24(const char *str, int x, int y, uint16_t fg, uint16_t bg
 */
 void nt35510_drawchar_x2(MWCFONT *font, uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint16_t *buf = lcd_buffer;
   uint16_t bits;
   int c, r;
@@ -886,6 +969,7 @@ void nt35510_drawchar_x2(MWCFONT *font, uint8_t ch, int x, int y, uint16_t fg, u
 */
 void nt35510_drawstring_x2(MWCFONT *font, const char *str, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   while (*str) {
     nt35510_drawchar_x2(font, *str, x, y, fg, bg);
     x += font->maxwidth;
@@ -895,6 +979,7 @@ void nt35510_drawstring_x2(MWCFONT *font, const char *str, int x, int y, uint16_
 
 void nt35510_drawchar_5x7(uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   uint16_t *buf = lcd_buffer;
   uint16_t bits;
   int c, r;
@@ -910,6 +995,7 @@ void nt35510_drawchar_5x7(uint8_t ch, int x, int y, uint16_t fg, uint16_t bg)
 
 void nt35510_drawstring_5x7(const char *str, int x, int y, uint16_t fg, uint16_t bg)
 {
+  if (lcd_statio_owns) return;   /* STATIO VNA has the screen */
   x = x*2;
   y = y*2;
   while (*str) {

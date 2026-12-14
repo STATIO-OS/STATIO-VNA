@@ -53,6 +53,7 @@ static void apply_edelay_at(int i);
 static void cal_interpolate(int s);
 
 void sweep(void);
+extern void sv_glue_point(void);
 
 static SemaphoreHandle_t mutex = NULL;
 /*
@@ -88,6 +89,10 @@ uint32_t bat_adc_display(void);
     APP 死循环
 =======================================
 */
+/* STATIO VNA: the interface owns the screen. The sweep runs as before; each
+ * finished sweep goes to the interface, which repaints what changed. */
+extern void sv_glue_service(void);
+extern void sv_port_after_sweep(void);
 void app_loop(void)
 {
   while (1)
@@ -95,21 +100,22 @@ void app_loop(void)
     if (sweep_enabled)
     {
       chMtxLock(&mutex);
+      redraw_requested = FALSE;
       sweep();
+      if (!redraw_requested)          /* a full sweep, not one cut short */
+        sv_port_after_sweep();
       chMtxUnlock(&mutex);
-    } else {
-      ui_process();
     }
-    /* calculate trace coordinates：坐标 */
-    plot_into_index(measured); // 标记要画的点
-    /* plot trace as raster */
-    draw_all_cells();
-
-    if (sweep_enabled)
-    {
-      vbat = (int16_t)bat_adc_display();
-      // draw_battery_status();
+    {                                  /* battery every 5 s, sweeping or not */
+      static uint32_t bat_t;
+      uint32_t now = osKernelSysTick();
+      if (!bat_t || now - bat_t > 5000) { bat_t = now ? now : 1; vbat = (int16_t)bat_adc_display(); }
     }
+    chMtxLock(&mutex);
+    sv_glue_service();
+    chMtxUnlock(&mutex);
+    if (!sweep_enabled)
+      osDelay(5);
   }
 }
 
@@ -353,6 +359,17 @@ int16_t dump_selection = 0;
 #endif
 
 volatile int16_t wait_count = 0;
+int sv_diag_callbacks(void) { return stat.callback_count; }   /* STATIO diagnostics */
+extern void tlv320aic3204_select_in3(void);
+int sv_diag_measure(void)                    /* one reflection block; 0 when no codec data comes */
+{
+  tlv320aic3204_select_in3();
+  wait_count = 3;
+  uint32_t t = HAL_GetTick();
+  while (wait_count && HAL_GetTick() - t < 60) ;
+  if (wait_count) { wait_count = 0; return 0; }
+  return 1;
+}
 
 float measured[2][SWEEP_POINTS][2];
 
@@ -602,6 +619,7 @@ config_t config = {  // 默认配置
 /* touch_cal[4] */ { 440, 656, 158, 259 },
 /* default_loadcal */    0,
 /* language */ LANG_CN,
+/* sv_set */  {0},
 /* checksum */           0
 };
 
@@ -720,10 +738,9 @@ rewind:
     if (electrical_delay != 0)
       apply_edelay_at(i);  // 校准电延时
 
-    redraw_requested = FALSE;
     // request_to_draw_cells_behind_menu
     // request_to_draw_cells_behind_numeric_input
-    ui_process();
+    sv_glue_point();   /* STATIO: knob, touch, repaint; sets redraw_requested to stop early */
     if (redraw_requested)  // 重画（redraw）
       return; // return to redraw screen asap. 尽快重新绘制屏幕
 
@@ -808,8 +825,8 @@ void update_frequencies(void)
   for (i = 0; i < sweep_points; i++)
     frequencies[i] = start + span * i / (sweep_points - 1) * 100;
 
-  if (cal_auto_interpolate) // 校准数据内插
-    cal_interpolate(0);
+  if (cal_auto_interpolate) // 校准数据内插, from the slot in use
+    cal_interpolate(lastsaveid >= 0 ? lastsaveid : 0);
 
   update_marker_index(); // 更新 Mark 点位置
 
@@ -927,7 +944,7 @@ void set_sweep_frequency(int type, int frequency)
   }
 
   if (cal_auto_interpolate)
-    cal_interpolate(0);
+    cal_interpolate(lastsaveid >= 0 ? lastsaveid : 0);
 }
 
 uint32_t get_sweep_frequency(int type)
@@ -2273,6 +2290,10 @@ void app_init(void)
   }
 
   ui_init();
+  {
+    extern void sv_glue_init(void);
+    sv_glue_init();
+  }
 
   BEEP_ON();
   osDelay(100);
@@ -2288,6 +2309,137 @@ void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
 {
   HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
 }
+
+
+/*
+=======================================
+    STATIO VNA: scan, info, version
+    scan {start(Hz)} {stop(Hz)} [points] [outmask]
+    outmask: 1 frequency, 2 S11, 4 S21 (NanoVNA-H format)
+    Up to 1001 points, measured 101 at a time on the same grid.
+=======================================
+*/
+#define SCAN_MAX_POINTS 1001
+volatile uint8_t sv_shell_scan = 0;   /* the shell task is sweeping: no UI work in sweep() */
+
+static char *fmt_u(char *o, uint32_t v)
+{
+  char t[11]; int n = 0;
+  do { t[n++] = (char)('0' + v % 10); v /= 10; } while (v);
+  while (n) *o++ = t[--n];
+  return o;
+}
+static char *fmt_f(char *o, float f)          /* sign, integer, 9 decimals */
+{
+  if (f != f) f = 0;
+  if (f < 0) { *o++ = '-'; f = -f; }
+  if (f > 4e9f) f = 4e9f;
+  uint32_t ip = (uint32_t)f;
+  uint32_t fp = (uint32_t)((f - (float)ip) * 1e9f + 0.5f);
+  if (fp >= 1000000000u) { ip++; fp -= 1000000000u; }
+  o = fmt_u(o, ip);
+  *o++ = '.';
+  for (uint32_t d = 100000000u; d; d /= 10) { *o++ = (char)('0' + fp / d % 10); }
+  return o;
+}
+static void scan_out(const char *b, int len)
+{
+  /* two buffers: the previous line can still be going out while this one fills */
+  static char buf[2][96];
+  static uint8_t k;
+  memcpy(buf[k], b, (size_t)len);
+  CDC_Transmit_FS((uint8_t *)buf[k], (uint16_t)len);
+  k ^= 1;
+}
+
+static void cmd_scan2(BaseSequentialStream *chp, int argc, char *argv[])
+{
+  (void)chp;
+  if (argc < 2 || argc > 4) {
+    chprintf(chp, "usage: scan {start(Hz)} {stop(Hz)} [points] [outmask]\r\n");
+    return;
+  }
+  int32_t start = atoi(argv[0]), stop = atoi(argv[1]);
+  int points = argc >= 3 ? atoi(argv[2]) : SWEEP_POINTS;
+  int mask = argc >= 4 ? atoi(argv[3]) : 0;
+  if (start < START_MIN || stop > STOP_MAX || start > stop || points < 1 || points > SCAN_MAX_POINTS) {
+    chprintf(chp, "scan: range %d..%d Hz, 1..%d points\r\n", START_MIN, STOP_MAX, SCAN_MAX_POINTS);
+    return;
+  }
+
+  chMtxLock(&mutex);
+  sv_shell_scan = 1;
+  int16_t keep_points = sweep_points;
+  uint8_t apply = (cal_status & CALSTAT_APPLY) != 0;
+  char line[96];
+
+  for (int c = 0; c < points; c += SWEEP_POINTS) {
+    int n = points - c < SWEEP_POINTS ? points - c : SWEEP_POINTS;
+    for (int j = 0; j < SWEEP_POINTS; j++) {
+      int k = c + (j < n ? j : n - 1);
+      frequencies[j] = points == 1 ? (uint32_t)start
+        : (uint32_t)(start + (int64_t)(stop - start) * k / (points - 1));
+    }
+    sweep_points = SWEEP_POINTS;            /* the cal tables are SWEEP_POINTS long */
+    if (apply) cal_interpolate(lastsaveid >= 0 ? lastsaveid : 0);
+    frequency_updated = FALSE;
+    redraw_requested = FALSE;
+    sweep();
+    if (mask) {
+      for (int j = 0; j < n; j++) {
+        char *o = line;
+        if (mask & 1) { o = fmt_u(o, frequencies[j]); *o++ = ' '; }
+        if (mask & 2) { o = fmt_f(o, measured[0][j][0]); *o++ = ' '; o = fmt_f(o, measured[0][j][1]); *o++ = ' '; }
+        if (mask & 4) { o = fmt_f(o, measured[1][j][0]); *o++ = ' '; o = fmt_f(o, measured[1][j][1]); *o++ = ' '; }
+        o[-1] = '\r'; *o++ = '\n';
+        scan_out(line, (int)(o - line));
+      }
+    }
+  }
+
+  /* back to the sweep the screen was showing */
+  sweep_points = keep_points;
+  update_frequencies();
+  sv_shell_scan = 0;
+  chMtxUnlock(&mutex);
+}
+static const CLI_Command_Definition_t x_cmd_scan2 = {
+"scan", "usage: scan {start(Hz)} {stop(Hz)} [points] [outmask]\r\n", (shellcmd_t)cmd_scan2, -1};
+
+static void cmd_info(BaseSequentialStream *chp, int argc, char *argv[])
+{
+  (void)argc; (void)argv;
+  static const char *const L[] = {
+    "STATIO VNA 1.4.0\r\n",
+    "Range 50 kHz - 1350 MHz on screen, 101 points per sweep\r\n",
+    "Scan: up to 1001 points, cal on/off, outmask 1/2/4\r\n",
+    "Hardware: DeepVNA 101 HW3.2\r\n",
+    "Built on the public NanoVNA-F source (GPL-3.0)\r\n",
+  };
+  (void)chp;
+  for (unsigned i = 0; i < sizeof L / sizeof L[0]; i++) scan_out(L[i], (int)strlen(L[i]));
+}
+static const CLI_Command_Definition_t x_cmd_info = {
+"info", "usage: info\r\n", (shellcmd_t)cmd_info, -1};
+
+static void cmd_version(BaseSequentialStream *chp, int argc, char *argv[])
+{
+  (void)argc; (void)argv;
+  (void)chp;
+  scan_out("STATIO-VNA-1.4.0\r\n", 18);
+}
+static void cmd_vbat2(BaseSequentialStream *chp, int argc, char *argv[])
+{
+  (void)chp; (void)argc; (void)argv;
+  char l[24], *o = l; uint32_t v = (uint32_t)(vbat < 0 ? 0 : vbat);
+  o = fmt_u(o, v); memcpy(o, " mV\r\n", 5); o += 5;
+  scan_out(l, (int)(o - l));
+}
+static const CLI_Command_Definition_t x_cmd_vbat2 = {
+"vbat", "usage: vbat\r\n", (shellcmd_t)cmd_vbat2, -1};
+
+static const CLI_Command_Definition_t x_cmd_version = {
+"version", "usage: version\r\n", (shellcmd_t)cmd_version, -1};
 
 /*
 =======================================
@@ -2336,6 +2488,10 @@ void cmd_register( void )
   FreeRTOS_CLIRegisterCommand( &x_cmd_beep );
   FreeRTOS_CLIRegisterCommand( &x_cmd_lcd );
   FreeRTOS_CLIRegisterCommand( &x_cmd_task );
+  FreeRTOS_CLIRegisterCommand( &x_cmd_scan2 );
+  FreeRTOS_CLIRegisterCommand( &x_cmd_info );
+  FreeRTOS_CLIRegisterCommand( &x_cmd_version );
+  FreeRTOS_CLIRegisterCommand( &x_cmd_vbat2 );
 }
 
 /*
@@ -2356,11 +2512,14 @@ uint32_t bat_adc_display(void)
     HAL_ADC_Start(&hadc2);
     HAL_ADC_PollForConversion(&hadc1, 10);  // VREFINT
     HAL_ADC_PollForConversion(&hadc2, 10);  // BAT
-    ref += (uint32_t)HAL_ADC_GetValue(&hadc1);
-    adc += (uint32_t)HAL_ADC_GetValue(&hadc2);
+    ref += (uint32_t)HAL_ADC_GetValue(&hadc1) & 0xFFFF;   /* the upper half carries ADC2's result */
+    adc += (uint32_t)HAL_ADC_GetValue(&hadc2) & 0xFFFF;
   }
 
-  adc = adc*1200*2/ref;
+  { extern uint32_t sv_diag_vref, sv_diag_bat; sv_diag_vref = ref / 100; sv_diag_bat = adc / 100; }   /* STATIO diagnostics */
+  /* DeepVNA 101 HW3.2 battery divider:
+     mV = (sum of 100 readings / 10) * 3663 / 4095 */
+  adc = adc / 10 * 3663 / 4095;
 
   // nt35510_drawstring_5x7("BAT:",            0,   180, 0xffff, 0x0000);
   nt35510_drawchar_5x7(adc/1000+'0',        0, 5, BRG556(0,0,255), 0x0000);

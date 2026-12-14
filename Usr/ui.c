@@ -2012,8 +2012,9 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     (GPIO_Pin == K_PUSH_Pin) || 
     (GPIO_Pin == K_DOWN_Pin))
   {
-    operation_requested = OP_LEVER;
-    // beep_open(100);
+    /* HW3.2 knob: A on PC7, press on PC8, B on PC9 */
+    extern void sv_knob_exti(uint16_t pin);
+    sv_knob_exti(GPIO_Pin);
   }
 
   if (GPIO_Pin == GPIO_PIN_6) {

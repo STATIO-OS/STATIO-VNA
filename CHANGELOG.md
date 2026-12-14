@@ -1,0 +1,88 @@
+# Changes
+
+## 1.4.0
+
+- Languages: Spanish, German, French, Simplified Chinese and Japanese, with
+  English built in. The five come in one file, `STATIO.LNG`, copied to the
+  analyzer's disk. Settings, Language picks one; the choice is kept.
+- Accented capitals drawn in the Statio Block headings; Chinese and Japanese
+  from Noto Sans SC and JP (SIL OFL 1.1).
+- Settings has a new first row, Language.
+- Code now stops at 0x08053800; the 12 KB above it holds the chosen
+  language.
+- The USB `info` command reports 1.4.0 and the 50 kHz to 1350 MHz range
+  (it still said 1.3.1 and 900 MHz).
+
+## 1.3.1
+
+- New command shell for the USB console, in place of FreeRTOS+CLI V1.0.4,
+  whose GPL-2.0-only license does not combine with GPL-3.0. Same commands,
+  same output.
+- Antenna Check shows the same refined dip frequency in the readout as in the
+  TRIM view.
+
+## 1.3.0
+
+- Top end raised from 900 MHz to 1350 MHz, using the fifth-harmonic plan
+  already in NanoVNA-F. 33 cm, LoRa 868 and 915 and 23 cm are open in
+  Antenna Check, Band Scan and Calibrate. Being checked against the factory
+  firmware.
+- The Analyzer tags sweeps above 810 MHz 5TH HARMONIC; picking a band above
+  810 MHz says so.
+
+## 1.2.2
+
+- Calibrate: THIS SWEEP no longer reads OLDER RANGE, REDO right after a
+  calibration when the Analyzer's range is the same as another saved range.
+  On a tie, the more specific calibration (this band, this sweep) is used.
+- Calibrate: a saved range reads SAVED (it read SAVED SAVED).
+
+## 1.2.1
+
+- Both DeepVNA 101 display panels start from this repository: the NT35510
+  and the RM68120. The RM68120 start-up was provided by DeepElec. One build
+  now covers every unit.
+- Settings, Hardware check names the panel: NT35510 or RM68120.
+
+## 1.2.0
+
+- TRIM view on Antenna Check: too long or too short, how much to cut or add,
+  and the range of cuts that puts the target under the SWR limit, with a
+  ruler from the dip to the target.
+- Antenna type for the trim wording: dipole (each leg), vertical or wire (at
+  the end), telescopic (push in or pull out).
+- The dip is placed between sweep points for a finer trim figure.
+- The element length and target of the band in use are kept after power off.
+
+## 1.1.2
+
+- Settings, Hardware check shows which display panel the unit has (LCD 77,
+  08 or 0B).
+- The firmware builds without `Usr/lcd_panels.c` and falls back to the public
+  NT35510 start-up.
+
+## 1.1.1
+
+- The STATIO palettes: Field, Desert, Woodland, Navy, Urban, Daylight and
+  Nebula, chosen in Settings, Colors.
+- Settings, Light: Normal, Night and Sun over any palette.
+- DISPLAY on Home steps through the palettes.
+
+## 1.1.0
+
+- The STATIO look: plates with cut corners, the STATIO signal mark, the
+  Field palette.
+
+## 1.0.9 and earlier
+
+- Calibrate for the sweep on screen (THIS SWEEP), from the Analyzer's own
+  start and stop.
+- Pop-up keypad for every typed value, with kHz, MHz, cm, m and ft keys.
+  START takes any frequency the unit covers and goes straight on to STOP.
+- Smith chart drawn to the screen's proportions, with a marker readout.
+- Battery gauge: tank and percent, yellow under 20 %, red with CHARGE under
+  10 %.
+- Calibration checks the part on the port against the analyzer's own error
+  model before it keeps it.
+- Codec start-up fixed for GCC builds (I2C delay loops kept by the compiler).
+- HW3.2 knob, panel detection and board outputs.

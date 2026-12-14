@@ -94,6 +94,7 @@ static void MX_TIM1_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_ADC2_Init(void);
+void sv_hw32_gpio(void);
 static void MX_ADC1_Init(void);
 void StartTask001(void const * argument);
 void StartTaskCmd(void const * argument);
@@ -179,6 +180,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  sv_hw32_gpio();   /* DeepVNA 101 HW3.2 board pins the public tree does not know */
   MX_DMA_Init();
   MX_FSMC_Init();
   MX_I2S2_Init();
@@ -204,7 +206,7 @@ int main(void)
 
   /* Create the thread(s) */
   /* definition and creation of Task001 */
-  osThreadDef(Task001, StartTask001, osPriorityNormal, 0, 512);
+  osThreadDef(Task001, StartTask001, osPriorityNormal, 0, 1024);   /* STATIO VNA: room for file saves */
   Task001Handle = osThreadCreate(osThread(Task001), NULL);
 
   /* definition and creation of TaskCmd */
@@ -571,9 +573,15 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : K_UP_Pin K_PUSH_Pin K_DOWN_Pin */
-  GPIO_InitStruct.Pin = K_UP_Pin|K_PUSH_Pin|K_DOWN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  /* DeepVNA 101 HW3.2 knob:
+     A (PC7) and B (PC9) pulled up, both edges; press (PC8) pulled down,
+     reads high when pressed. Both edges on the press so release is seen. */
+  GPIO_InitStruct.Pin = K_UP_Pin|K_DOWN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = K_PUSH_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
@@ -655,6 +663,33 @@ static void MX_FSMC_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* DeepVNA 101 HW3.2: three more board outputs, set right after the GPIO
+   setup: PB0 high, PB1 low, PC5 low.
+   Without PB0 high the codec does not answer on I2C. */
+void sv_hw32_gpio(void)
+{
+  GPIO_InitTypeDef g = {0};
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_5, GPIO_PIN_RESET);
+  g.Mode = GPIO_MODE_OUTPUT_PP;
+  g.Pull = GPIO_NOPULL;
+  g.Speed = GPIO_SPEED_FREQ_LOW;
+  g.Pin = GPIO_PIN_0 | GPIO_PIN_1;
+  HAL_GPIO_Init(GPIOB, &g);
+  g.Pin = GPIO_PIN_5;
+  HAL_GPIO_Init(GPIOC, &g);
+}
+
+/* STATIO VNA: SPI1 talks to the touch controller in normal running and to the
+   SPI flash (FatFs) only while a file is read or written. */
+void sv_spi_flash_mode(int on)
+{
+  HAL_SPI_DeInit(&hspi1);
+  if (on) MX_SPI1_Init_SF(); else MX_SPI1_Init();
+}
 
 /* USER CODE END 4 */
 

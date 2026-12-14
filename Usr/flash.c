@@ -72,7 +72,11 @@ static uint32_t checksum(uint8_t *start, size_t len)
 
 #define FLASH_PAGESIZE 0x800
 
-const uint32_t save_config_area = 0x08078000;  // 原先基础上加 0x00060000
+/* DeepVNA 101 HW3.2: this build keeps its config and calibrations below
+ * 0x08060000, so the factory firmware's own settings and calibrations are
+ * left alone and are still there after switching back: config 0x08058000,
+ * five 6 KB slots 0x08058800-0x0805FFFF. */
+const uint32_t save_config_area = 0x08058000;
 
 /*
 =======================================
@@ -127,12 +131,13 @@ int config_recall(void)
   return 0;
 }
 
-#define SAVEAREA_MAX 5
+#define SAVEAREA_MAX 6
 
 // 原先基础上加 0x00060000
 // 每组参数间隔：0x1800 6KB=6144B
 const uint32_t saveareas[] =
-{ 0x08078800, 0x0807a000, 0x0807b800, 0x0807d000, 0x0807e800 };
+{ 0x08058800, 0x0805a000, 0x0805b800, 0x0805d000, 0x0805e800,
+  0x08056800 };   /* slot 5 (STATIO: this sweep) sits below the config page; code stops at 0x08056800 */
 
 int16_t lastsaveid = 0;
 
@@ -250,3 +255,4 @@ void clear_all_config_prop_data(void)
   HAL_FLASH_Lock();
   taskEXIT_CRITICAL();
 }
+_Static_assert(sizeof(properties_t) <= 0x1800, "a calibration slot must fit in 6 KB");

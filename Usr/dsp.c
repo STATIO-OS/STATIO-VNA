@@ -21,7 +21,7 @@
 #include "stm32f1xx.h"
 // #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
 
-#include <arm_math.h>
+/* arm_math.h not needed: no CMSIS-DSP calls in this file */
 #include "nanovna.h"
 
 int16_t samp_buf[SAMPLE_LEN];  // 48

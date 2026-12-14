@@ -1,93 +1,87 @@
-# NanoVNA-F
-NanoVNA-F, NanoVNA-Fairy, FreeRTOS version of [edy555](https://github.com/ttrftech/NanoVNA)'s NanoVNA.  
-"VNA" means: 矢量网络分析仪器 / Vector Network Analyzer  
+# STATIO VNA
 
-<font color=#FF0000 >New firmware support 10k ~ 1.5GHz released</font>, Click [deepelec.com](https://deepelec.com) to get latest info.
+A new interface for the DeepVNA 101 handheld vector network analyzer (HW3.2),
+built on the open NanoVNA-F firmware. It turns the analyzer into a field
+instrument: pick a job, read the answer, move on.
 
-### 项目描述 / Project Description
-NanoVNA-F is a product made by BH5HNU based on the Open Source Project of NanoVNA(https://ttrf.tk/kit/nanovna/).
-Thanks to [hugen](https://github.com/hugen79/NanoVNA-H)'s creative idea to use harmonics output by Si5351, we designed NanoVNA-F to **expand the measurement range to 1GHz**, where S11 still has 40dB dynamic range at 1GHz.
-![1](https://www.deepelec.com/files/vna-f/img/VNA-F-ALI.png)  
-![1](https://www.deepelec.com/files/vna-f/img/DSC01292_1.jpg)  
+![STATIO VNA screens](statio/docs/images/screens.png)
 
-更多性能和指标测试信息，请访问：[TaoBao](https://hamelec.taobao.com)唯一官方店铺  
-For more infomation about performance parameters & details, please visit:[NanoVNA-F product page](https://www.aliexpress.com/item/4000402236126.html)  
+## What it does
 
-### 产品功能 / Product Features
-NanoVNA-F can measure S parameters, Voltage Standing Wave Ratio (SWR), Phase, Group Delay, Smith chart and more  
-![2](https://www.deepelec.com/files/vna-f/img/VNA-F_UHF.png)  
-![2.1](https://www.deepelec.com/files/vna-f/img/rf_demo_kit_circuit_1.png)  
-![2.2](https://www.deepelec.com/files/vna-f/img/rf_demo_kit_circuit_11.png)  
+- **Antenna Check.** SWR at the dip, the dip frequency, R + jX, 2:1 bandwidth
+  and SWR at both band edges. Pass or fail against your SWR limit. SWR,
+  return loss, R + jX or Smith chart.
+- **Trim.** Set the target frequency and the length of the element (one leg
+  of a dipole). The TRIM view says whether the antenna is too long or too
+  short and how much to cut or add: from each leg of a dipole, at the end of a
+  vertical or wire, or how far to push in or pull out a telescopic whip. It
+  also gives the range of cuts that puts the target under your SWR limit, so
+  the first cut can be the safe one.
+- **Cable Test.** Distance to fault, with the worst fault and up to three
+  faults marked, or one-way cable loss.
+- **Band Scan.** Every band in a group with its best SWR and how much of the
+  band is under your limit. Press a band to open it.
+- **Analyzer.** S11 and S21 with three markers, log magnitude, SWR, Smith,
+  phase and R + jX.
+- **Calibrate.** Open, short, load and an optional thru, by range or for the
+  sweep on screen. It checks the part on the port before it keeps it.
+- **Log.** Results saved as Touchstone (S1P) files.
 
-NanoVNA-F hardware features include and are not limited to the following improvements:  
-1. Use 4.3-inch IPS TFT LCD & resistive touch screen, with a larger view angle and can be seen clearly outdoor.  
-2. Use large capacity 5000mAh/3.7V lithium battery, standby time is longer, and expand a USB interface. Usually, it can be used as a power bank when the instrument is not used.  
-3. The Lipo Charing IC to changed to IP5306(with 2A high charing current) , make the charging time shorter.  
-4. Use a larger and better operating level.  
-5. Support Chinese and English menu switching;  
-6. Upgrade the user program(firmware) by virtual U disk(16MB SPI Flash Memory Inside).  
-7. Standard aluminium case to protect SMA head and reduce the interference of external electromagnetic wave to instrument.  
-...  
+Values are typed on a pop-up keypad with kHz, MHz, cm, m and ft keys, so the
+knob is not worn out spinning in a frequency. The knob and touch both work
+everywhere.
 
-![3](https://www.deepelec.com/files/vna-f/img/NanoVNA-F_block_diagram_2.png)  
+![Trim](statio/docs/images/trim.png)
 
-### 如何购买 / Where to Buy
-如果你是中国用户，请到[TaoBao](https://hamelec.taobao.com)唯一官方店铺购买。  
-You can get one on [AliExpress Deepelec Store](https://deepelec.aliexpress.com) and we support shipping to most parts of the world.  
-[NanoVNA-F 快速入门指南（中文）](http://www.deepelec.com/files/NanoVNA-F_Menu_Structure_Quick_start_guide_v2.0_zh-cn.pdf)  
-[NanoVNA-F Quick start guide (English)](http://www.deepelec.com/files/NanoVNA-F_Menu_Structure_Quick_start_guide_v2.0.pdf)  
+## Colors
 
-### 固件更新 / Firmware update
-https://github.com/flyoob/NanoVNA-F/releases
-https://groups.io/g/nanovna-f/wiki/How-do-I-upgrade-the-firmware
+Seven palettes in Settings, Colors: Field (the default), Desert, Woodland,
+Navy, Urban, Daylight and Nebula. Settings, Light adds Night (dim red, keeps
+your night vision) and Sun (high contrast for glare) over any palette.
 
-如何显示呼号 / How to display your call sign
-1. 使用 Type-C 将设备连接到 USB，进入 Bootloader 模式。 / Connect the device to USB using Type-C, go into Bootloader Mode.  
-![v0.0.4_1](https://www.deepelec.com/files/vna-f/img/v0.0.4_3.png)
-2. 将你的 callsign.txt 文件放入 U盘，重新上下电后自动显示。 / Copy your **null terminated** callsign.txt onto Udisk, Re-power the device.  
-![v0.0.4_2](https://www.deepelec.com/files/vna-f/img/shot_logo1.png)
-3. example callsign.txt content created in bash (`<ctrl-d>` means Control+D keys)
-```
-$ cat > callsign.txt
-BH5HNU<ctrl-d><ctrl-d>
-$ od -tc -Ax callsign.txt
-000000   B   H   5   H   N   U
-000006
-```
-### 后续计划 / Follow up plan
-* 跟进原作者 NanoVNA 项目更新，BUG修复 / Follow up the original NanoVNA project update, BUG fix
-* 对数扫频 / Logarithmic frequency sweep
+![The palettes](statio/docs/images/colors.png)
 
-### PC控制软件 / PC control software
-[NanoVNASharp v1.0.3](http://www.deepelec.com/files/NanoVNASharp.zip)(by Hugen)  
-![4](https://www.deepelec.com/files/vna-f/img/NanoVNASharp.jpg)
+## Languages
 
-[nanoVNA_mod_v2](http://www.deepelec.com/files/nanoVNA_mod_v2.zip)(by alex_m)  
-![5](https://www.deepelec.com/files/vna-f/img/nanoVNA_mod_v2.jpg)
+English, Spanish, German, French, Simplified Chinese and Japanese. English is
+built in. The other five come in one file, `STATIO.LNG`, copied to the
+analyzer's disk next to `update.bin`; then pick one in Settings, Language.
+Band names, cable types, units and the palette names stay as they are.
 
-[nanovna-saver](https://github.com/mihtjel/nanovna-saver/releases)(by Rune B. Broberg)  
-![6](https://www.deepelec.com/files/vna-f/img/nanovna-saver.v0.1.0.jpg)
+![Languages](statio/docs/images/languages.png)
 
-### 相关网站 / Related website
-* https://groups.io/g/nanovna-f The NanoVNA-F discussion group.You can ask any questions about NanoVNA-F here.
-* https://groups.io/g/nanovna-users Users of nanovna small VNA, very popular forum.
-* NanoVNA-F 网分/天分 交流QQ群：522796745
+## Range
 
-### MDK-ARM 工程编译 / Build by MDK-ARM
-Created by STM32CubeMX 4.27.0 V1.0
-* HAL Lib  ：STM32Cube_FW_F1_V1.6.1
-* MDK Ver  ：uVision V5.23.0.0
-* MDK Pack : ARM::CMSIS Ver: 5.2.0(2017-11-16)
-* MDK Pack : Keil::STM32F1xx_DFP Ver: 2.3.0(2018-11-05)
-* FatFs    ：R0.11 (February 09, 2015)
-* CHIP
-STM32F103VET6 FLASH: 512 KB, SRAM: 64 KB
-* SPI Flash
-W25Q128JVSIQTR
+50 kHz to 1350 MHz, 101 points per sweep on screen. The USB `scan` command
+takes up to 1001 points. Above 270 MHz the analyzer works on the third
+harmonic and above 810 MHz on the fifth, with less signal each step up, so
+readings above 810 MHz (33 cm, LoRa 868/915, 23 cm) are noisier. The Analyzer
+marks those sweeps 5TH HARMONIC. The range above 900 MHz is new in 1.3.0 and
+still being checked against the factory firmware.
 
-HAL Lib Path: C:/Users/S04/STM32Cube/Repository/STM32Cube_FW_F1_V1.6.1  
-After Build/Rebuild RUN #1  
-D:\Keil_v5\ARM\ARMCC\bin\fromelf.exe --bin -o .\update.bin .\NanoVNA-F\NanoVNA-F.axf  
+## Getting it on the analyzer
 
-### SW4STM32 工程编译 / Build by SW4STM32
-待完善 / Coming soon
+Flashing, the bench test and how to go back to the factory firmware are in
+[statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md). Building from
+source is in [statio/docs/BUILD.md](statio/docs/BUILD.md).
+
+### Screens
+
+The DeepVNA 101 is built with one of two display panels, an NT35510 or an
+RM68120. The firmware tells them apart at start and runs the right start-up
+for each, so one `update.bin` covers every unit. Settings, Hardware check
+shows which panel yours has. The RM68120 start-up was provided by DeepElec
+for this project.
+
+## Where it comes from
+
+STATIO VNA is built on the NanoVNA-F firmware by BH5HNU (hamelec), which is
+the FreeRTOS version of edy555's NanoVNA. Credits and licenses are in
+[NOTICE.md](NOTICE.md). The original NanoVNA-F README is kept as
+[README-NanoVNA-F.md](README-NanoVNA-F.md).
+
+## License
+
+GPL-3.0, the same as NanoVNA-F. See [LICENSE](LICENSE).
+
+Anthony "K4DIA" Pelfanio

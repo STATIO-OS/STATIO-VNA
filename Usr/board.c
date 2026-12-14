@@ -44,8 +44,10 @@ void systick_call(void)
 */
 static void I2C_Delay(void)
 {
-  uint8_t i;
-  for (i = 0; i < 15; i++);  // STM32F103VET6 主频 72MHz MDK -O3 优化，实测 7us，I2C CLK = 142KHZ
+  /* volatile: GCC drops an empty loop, which ran the bus with no delay at all;
+     the codec does not answer at that speed. About 3 us here, near 150 kHz. */
+  volatile uint8_t i;
+  for (i = 0; i < 30; i++);  // STM32F103VET6 主频 72MHz MDK -O3 优化，实测 7us，I2C CLK = 142KHZ
   // for (i = 0; i < 20; i++);  // STM32F103VET6 主频 72MHz MDK -O3 优化，周期 9us，I2C CLK = 100KHZ
   // for (i = 0; i < 50; i++);  // STM32F103VET6 主频 72MHz MDK -O3 优化，周期 20us，I2C CLK = 50KHZ
 }
