@@ -23,6 +23,9 @@ Above 810 MHz it works on the fifth harmonic, with less signal.
 3. Copy `update.bin` to the root of that disk. For a language other than
    English, copy `STATIO.LNG` there too (it stays on the disk; copy it again
    only when a new one comes out).
+   From 1.4.1 a copy from Finder works. On 1.4.0 the file had to sit on the
+   disk in one piece; if Settings, Language keeps saying to copy it, delete
+   `STATIO.LNG` from the disk and copy it again with nothing else copying.
 4. Wait for the copy to finish, eject the disk, switch off, switch on.
 
 The application starts at 0x08010000, above the bootloader.

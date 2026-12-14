@@ -167,22 +167,32 @@ int sv_nanovna_save_s1p(const char *name) {
 
 /* ------------------------------------------------------- language file */
 /* STATIO.LNG sits on the same disk as the Touchstone files. It is found once
-   through FatFs; when its clusters run in one piece (a file copied onto a
-   freshly formatted or roomy disk always does) the glyphs are then read
-   straight off the SPI flash, with no file system work per character. */
-static uint32_t lng_base, lng_size;          /* SPI byte address and length; size 0 = none */
+   through FatFs and its clusters are mapped; the glyphs are then read straight
+   off the SPI flash, with no file system work per character. A copy from a
+   computer can land in pieces (macOS writes its own small files while it
+   copies), so up to LNG_RUNS pieces are followed. */
+#define LNG_RUNS 16
+static struct { uint32_t addr, len; } lng_run[LNG_RUNS];  /* SPI byte address and length of each piece */
+static uint32_t lng_size;                    /* 0 = none */
 static uint8_t lng_tried;
 static void lng_locate(void) {
-  static DWORD map[8];                        /* fast-seek map: one run is all that is accepted */
+  static DWORD map[1 + 2 * LNG_RUNS + 1];     /* fast-seek map: size, then (clusters, first cluster) pairs, then 0 */
   lng_size = 0;
   if (fs_open()) return;
   if (f_open(&fil, "STATIO.LNG", FA_READ) == FR_OK) {
     DWORD sz = f_size(&fil);
     fil.cltbl = map; map[0] = sizeof map / sizeof map[0];
-    if (sz >= 64 && fil.sclust >= 2 && f_lseek(&fil, CREATE_LINKMAP) == FR_OK && map[3] == 0) {
+    if (sz >= 64 && fil.sclust >= 2 && f_lseek(&fil, CREATE_LINKMAP) == FR_OK) {
       FATFS *fs = fil.fs;
-      lng_base = (fs->database + (fil.sclust - 2) * fs->csize) * SPI_FLASH_SECTOR_SIZE;
-      lng_size = sz;
+      uint32_t csz = (uint32_t)fs->csize * SPI_FLASH_SECTOR_SIZE, have = 0;
+      int n = 0;
+      for (const DWORD *m = map + 1; *m && n < LNG_RUNS; m += 2, n++) {
+        lng_run[n].addr = (fs->database + (m[1] - 2) * fs->csize) * SPI_FLASH_SECTOR_SIZE;
+        lng_run[n].len = m[0] * csz;
+        have += lng_run[n].len;
+      }
+      if (n < LNG_RUNS) lng_run[n].len = 0;
+      if (have >= sz) lng_size = sz;
     }
     fil.cltbl = 0;
     f_close(&fil);
@@ -196,14 +206,22 @@ uint32_t sv_port_pack_size(void) {
 int sv_port_pack_read(uint32_t off, void *buf, uint32_t len) {
   if (!lng_size || off > lng_size || len > lng_size - off) return -1;
   uint8_t *b = (uint8_t *)buf;
+  int r = 0;
   sv_spi_flash_mode(1);
-  while (len) {
-    uint16_t n = len > 4096 ? 4096 : (uint16_t)len;
-    W25QXX_Read(b, lng_base + off, n);
-    b += n; off += n; len -= n;
+  for (int i = 0; len && i < LNG_RUNS && lng_run[i].len; i++) {
+    if (off >= lng_run[i].len) { off -= lng_run[i].len; continue; }
+    while (len && off < lng_run[i].len) {
+      uint32_t n = lng_run[i].len - off;
+      if (n > len) n = len;
+      if (n > 4096) n = 4096;
+      W25QXX_Read(b, lng_run[i].addr + off, (uint16_t)n);
+      b += n; off += n; len -= n;
+    }
+    off = 0;
   }
+  if (len) r = -1;
   sv_spi_flash_mode(0);
-  return 0;
+  return r;
 }
 
 /* The chosen language's strings and character lists live in internal flash,

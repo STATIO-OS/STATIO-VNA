@@ -1,5 +1,13 @@
 # Changes
 
+## 1.4.1
+
+- Languages work after a copy from a Mac. `STATIO.LNG` was only read when it
+  sat on the disk in one piece, and a Finder copy can store it in pieces;
+  the analyzer then kept saying to copy the file. It is now read in up to
+  16 pieces.
+- Builds with current GCC (14) without relaxing any warning.
+
 ## 1.4.0
 
 - Languages: Spanish, German, French, Simplified Chinese and Japanese, with

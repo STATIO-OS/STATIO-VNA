@@ -6,11 +6,11 @@ instrument: pick a job, read the answer, move on.
 
 ![STATIO VNA on a DeepVNA 101](statio/docs/images/photo-home.jpg)
 
-*STATIO VNA 1.4.0 running on a DeepVNA 101, Urban palette.*
+*STATIO VNA running on a DeepVNA 101, Urban palette.*
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.0** for the DeepVNA 101, hardware 3.2. Download `update.bin` and
+**Version 1.4.1** for the DeepVNA 101, hardware 3.2. Download `update.bin` and
 `STATIO.LNG` from [Releases](../../releases), check them against
 `SHA256SUMS.txt`, then follow
 [statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md). Keep the

@@ -729,7 +729,7 @@ void StartTask001(void const * argument)
     if ((size = f_size(&fil)) > 0) {
       UINT cp;
      
-      f_read(&fil, (uint8_t *)callsign, 10, &size); // load max 10 chars
+      { UINT got; f_read(&fil, (uint8_t *)callsign, 10, &got); size = got; } // load max 10 chars
      
       if (size < 11) { callsign[size] = 0; } // 11 == CMAX+1
       else { callsign[10] = 0; } // truncate at 10th char
