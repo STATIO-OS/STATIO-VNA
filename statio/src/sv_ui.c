@@ -960,8 +960,13 @@ static void set_val(int i, char *v, const char **k, const char **d) {
   default: fmtf(v, set.limit, 1); break;
   }
 }
-#define DIAG_R R(10, MAIN_Y + 10 + NSET * 44 + 6, 626, 26)
+#define VER_R  R(10, MAIN_Y + 10 + NSET * 44 + 2, 626, 26)   /* firmware version, big enough to read at arm's length */
+#define DIAG_R R(10, MAIN_Y + 10 + NSET * 44 + 30, 626, 22)
 static void paint_set(void) {
+  { sv_rect_t r = VER_R;
+    if (sv_tile_hit(r.x, r.y, r.w, r.h)) {
+      sv_text(&sv_pc15, r.x + 14, r.y + 5, "FIRMWARE", sv_th->c3, 0);
+      sv_text(&sv_sb20, r.x + r.w - 14, r.y + 3, "STATIO VNA " SV_FW_VERSION, sv_th->acct, 2); } }
   { sv_rect_t r = DIAG_R; const char *dg = sv_port_diag();
     if (dg && dg[0] && sv_tile_hit(r.x, r.y, r.w, r.h)) {
       sv_text(&sv_pc12, r.x + 4, r.y + 2, "HARDWARE CHECK", sv_th->c3, 0);

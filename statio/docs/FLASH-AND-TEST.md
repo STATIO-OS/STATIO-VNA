@@ -33,6 +33,9 @@ The application starts at 0x08010000, above the bootloader.
 ## First power on
 
 - The STATIO VNA boot screen for about 2.5 s (a press skips it), then Home.
+- Check the version: Home, Settings. The line under the settings reads
+  FIRMWARE and STATIO VNA 1.4.2 in large type. If it is not there, the copy
+  did not take (versions before 1.4.2 have no such line): flash again.
   The NanoVNA-F start screen may show for a moment before it.
 - If the screen stays dark or shows noise, switch off and go straight to
   "Roll back" below.
@@ -52,7 +55,7 @@ Work down the list; each line is a pass or a fail.
 | 7 | Antenna Check, 20 m, open port | SWR runs high, "CHECK SETUP" or no usable dip. |
 | 8 | 50 ohm load on port 1 | SWR near 1 across the band (before calibration it can be off by a little). |
 | 8a | Antenna Check, VIEW to TRIM, a known antenna | Too long or too short matches the dip against the target. ANTENNA steps Dipole, Vertical, Telescopic and the wording follows. Leg length and target are still there after a power cycle. |
-| 8b | Calibrate 23CM, then a 23 cm or 33 cm antenna in Antenna Check, then the same antenna on the factory firmware | Dip within a few MHz of the factory reading; trace steady enough to read. Analyzer shows 5TH HARMONIC above 810 MHz. |
+| 8b | Calibrate 23CM, then a 23 cm or 33 cm antenna in Antenna Check, then the same antenna on the factory firmware | Dip within a few MHz of the factory reading; trace steady enough to read. Analyzer shows 5TH HARMONIC above 810 MHz. The factory firmware moves to the fifth harmonic only above 900 MHz, so between 810 and 900 MHz small differences are expected. |
 | 9 | Calibrate, HF ALL: open, then leave the open on when it asks for the short | Refused: it names the open, with the raw reading under it. Then short. At the load step, leave the short on: refused, names the short. Then the load: accepted. |
 | 10 | Back to Antenna Check with the load | NO CAL is gone, CAL HF ALL shows, SWR 1.0x. |
 | 11 | Known antenna | Dip and SWR agree with the factory firmware on the same antenna and cable. |

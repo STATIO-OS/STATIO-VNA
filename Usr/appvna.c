@@ -23,6 +23,7 @@
 
 #include "fatfs.h"
 #include "fs_funs.h"
+#include "sv_version.h"
 
 #include <stdio.h>
 #include <math.h>
@@ -2410,7 +2411,7 @@ static void cmd_info(BaseSequentialStream *chp, int argc, char *argv[])
 {
   (void)argc; (void)argv;
   static const char *const L[] = {
-    "STATIO VNA 1.4.1\r\n",
+    "STATIO VNA " SV_FW_VERSION "\r\n",
     "Range 50 kHz - 1350 MHz on screen, 101 points per sweep\r\n",
     "Scan: up to 1001 points, cal on/off, outmask 1/2/4\r\n",
     "Hardware: DeepVNA 101 HW3.2\r\n",
@@ -2426,7 +2427,8 @@ static void cmd_version(BaseSequentialStream *chp, int argc, char *argv[])
 {
   (void)argc; (void)argv;
   (void)chp;
-  scan_out("STATIO-VNA-1.4.1\r\n", 18);
+  static const char v[] = "STATIO-VNA-" SV_FW_VERSION "\r\n";
+  scan_out(v, (int)sizeof v - 1);
 }
 static void cmd_vbat2(BaseSequentialStream *chp, int argc, char *argv[])
 {

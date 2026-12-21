@@ -12,6 +12,9 @@
  *
  * The panel is told apart at start: command 0x3A00 (interface pixel format)
  * reads 0x77 on the NT35510 and 0x07 on the RM68120.
+ *
+ * Published under GPL-3.0 with DeepElec's written permission of
+ * 20 December 2026 (see NOTICE.md).
  */
 #include <stdint.h>
 

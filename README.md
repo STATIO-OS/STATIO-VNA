@@ -10,11 +10,7 @@ instrument: pick a job, read the answer, move on.
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.1** for the DeepVNA 101, hardware 3.2. Download `update.bin` and
-`STATIO.LNG` from [Releases](../../releases), check them against
-`SHA256SUMS.txt`, then follow
-[statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md). Keep the
-factory firmware from deepelec.com: it is your way back.
+**Version 1.4.2** for the DeepVNA 101, hardware 3.2.
 
 | | |
 |---|---|
@@ -23,6 +19,29 @@ factory firmware from deepelec.com: it is your way back.
 | Languages | English, Español, Deutsch, Français, 中文, 日本語 |
 | Base | NanoVNA-F by BH5HNU, commit `d572917` |
 | License | GPL-3.0 |
+
+A special thank you to Leon Huang at DeepElec. His help made STATIO VNA
+possible, and he gave his blessing to publish it as open source.
+
+## Install it
+
+STATIO VNA installs exactly the way DeepElec designed the DeepVNA 101 to take
+firmware: a file copied to the analyzer's own USB disk. No extra software, no
+drivers, no flashing tool, no tricks.
+
+1. Download `update.bin` and `STATIO.LNG` from [Releases](../../releases).
+   Check them against `SHA256SUMS.txt` if you like.
+2. Keep the factory firmware from deepelec.com. It goes on the same way, so
+   it is your way back.
+3. Switch the analyzer off and plug it into the computer with USB-C.
+4. Hold the knob in and switch it on. It shows up as a disk.
+5. Copy `update.bin` to that disk. Copy `STATIO.LNG` too for a language other
+   than English.
+6. Eject the disk, switch off, switch on.
+7. Open Settings. The line at the bottom reads FIRMWARE and the version.
+
+The bench test and how to go back to the factory firmware are in
+[statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md).
 
 ## What it does
 
@@ -100,22 +119,30 @@ Band names, cable types, units and the palette names stay as they are.
 takes up to 1001 points. Above 270 MHz the analyzer works on the third
 harmonic and above 810 MHz on the fifth, with less signal each step up, so
 readings above 810 MHz (33 cm, LoRa 868/915, 23 cm) are noisier. The Analyzer
-marks those sweeps 5TH HARMONIC. The range above 900 MHz is new in 1.3.0 and
-still being checked against the factory firmware.
+marks those sweeps 5TH HARMONIC. The factory DeepVNA 101 firmware moves to
+the fifth harmonic higher, above 900 MHz (DeepElec confirmed this), so
+between 810 and 900 MHz the two read on different harmonics and can differ a
+little. The range above 900 MHz is new in 1.3.0 and still being checked
+against the factory firmware.
 
-## Getting it on the analyzer
+## Building from source
 
-Flashing, the bench test and how to go back to the factory firmware are in
-[statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md). Building from
-source is in [statio/docs/BUILD.md](statio/docs/BUILD.md).
+See [statio/docs/BUILD.md](statio/docs/BUILD.md). Installing is covered in
+[Install it](#install-it) above.
 
-### Screens
+## Display panels
 
 The DeepVNA 101 is built with one of two display panels, an NT35510 or an
 RM68120. The firmware tells them apart at start and runs the right start-up
 for each, so one `update.bin` covers every unit. Settings, Hardware check
 shows which panel yours has. The RM68120 start-up was provided by DeepElec
-for this project.
+for this project and is published with their written permission.
+
+## Which version is on my analyzer?
+
+Open Settings. The line under the settings reads FIRMWARE, then the version
+in large type (STATIO VNA 1.4.2). Over USB, the `version` command answers
+`STATIO-VNA-1.4.2`. Versions before 1.4.2 show it only over USB.
 
 ## USB commands
 

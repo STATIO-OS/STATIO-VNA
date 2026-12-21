@@ -1,5 +1,14 @@
 # Changes
 
+## 1.4.2
+
+- Settings shows the firmware version in large type on its own line,
+  FIRMWARE ... STATIO VNA 1.4.2, above the hardware check. The version is
+  kept in one place (`statio/src/sv_version.h`), which the USB `info` and
+  `version` commands also use.
+- First public release. DeepElec gave written permission to publish their
+  RM68120 start-up with the firmware (see NOTICE.md).
+
 ## 1.4.1
 
 - Languages work after a copy from a Mac. `STATIO.LNG` was only read when it

@@ -8,7 +8,7 @@ STATIO VNA stands on other people's work. Credit where it is due:
 | NanoVNA-H, the Si5351 harmonics idea NanoVNA-F builds on | hugen79, [hugen79/NanoVNA-H](https://github.com/hugen79/NanoVNA-H) | GPL-3.0 |
 | NanoVNA-F, the FreeRTOS firmware this repository is built on | BH5HNU (huanglong, hamelec), [flyoob/NanoVNA-F](https://github.com/flyoob/NanoVNA-F) | GPL-3.0 |
 | DeepVNA 101 hardware | DeepElec, Hangzhou Minghong Electronic Technology Co., Ltd. | Hardware, not part of this repository |
-| RM68120 display start-up (`Usr/lcd_rm68120.c`) | Provided by DeepElec (Leon Huang, hamelec) for this project, December 2026 | Released here with DeepElec's code, credited to them |
+| RM68120 display start-up (`Usr/lcd_rm68120.c`) | DeepElec (Leon Huang, hamelec), provided for this project in December 2026 | Released under GPL-3.0 with DeepElec's written permission (below) |
 | Neep bitmap fonts (`Usr/Fontneep-*.c`), from NanoVNA-F | Jim Knoble, with glyphs from public-domain misc-fixed and GNU Unifont | GPL-2.0-or-later |
 | STM32F1 HAL, USB device library, startup and system files | STMicroelectronics | BSD-3-Clause and ST's license terms in each file |
 | FreeRTOS kernel (from STM32CubeF1) | Amazon / Real Time Engineers Ltd. | MIT |
@@ -17,6 +17,20 @@ STATIO VNA stands on other people's work. Credit where it is due:
 | Noto Sans SC and Noto Sans JP, drawn into the Chinese and Japanese characters of `STATIO.LNG` | Adobe, published by Google as part of Noto | SIL Open Font License 1.1, `statio/tools/cjk/OFL.txt` |
 | STATIO VNA interface (`statio/`), the command shell (`FreeRTOS-Plus-CLI/`) and the changes to the NanoVNA-F tree | Anthony "K4DIA" Pelfanio | GPL-3.0 |
 | Statio Block typeface (`statio/tools/StatioBlock-Regular.ttf`) | Anthony "K4DIA" Pelfanio | CC BY-SA 4.0, `statio/tools/LICENSE-StatioBlock.txt` |
+
+## Permission from DeepElec
+
+DeepElec gave written permission to publish STATIO VNA and their RM68120
+start-up code as open source. Leon Huang of DeepElec wrote to Anthony
+Pelfanio on 20 December 2026 (22:02 US Eastern), in reply to "DeepVNA 101
+check in":
+
+> Q1: Yes, you may make the STATIO VNA and our start-up code fully
+> open-source; we are in complete agreement with this.
+
+The same message confirmed that the DeepVNA 101 works on the fifth harmonic
+above 900 MHz, like other NanoVNA designs, and that DeepElec had no
+corrections to STATIO VNA. Anthony Pelfanio keeps the original email.
 
 ## Not part of the build
 

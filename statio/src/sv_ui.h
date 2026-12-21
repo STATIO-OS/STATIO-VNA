@@ -5,6 +5,7 @@
 #define SV_UI_H
 #include <stdint.h>
 #include "sv_meas.h"
+#include "sv_version.h"
 
 /* Inputs. On the DeepVNA 101 HW3.2 (knob and touch, no toggle) these come from
  * port/nanovna_f/sv_knob_deepvna.c:

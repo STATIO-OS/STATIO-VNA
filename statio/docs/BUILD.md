@@ -53,7 +53,7 @@ the NT35510 start-up is tried and Settings, Hardware check shows `NO INIT`.
 |---|---|
 | `Usr/nt35510.c` | Panel ID at start (above). Window and memory-write commands follow the panel (8-bit on the HX8369). The NanoVNA-F drawing routines go quiet once STATIO starts (`lcd_statio_owns`). |
 | `Usr/lcd_rm68120.c` | The RM68120 start-up stream (new file). |
-| `Usr/appvna.c` | `app_loop` hands every full sweep to STATIO and services it between sweeps; `sweep()` calls `sv_glue_point()` per point where it called `ui_process()`. Calibration interpolation follows the slot in use (the tree always used slot 0). `scan`, `info`, `version` shell commands. |
+| `Usr/appvna.c` | `app_loop` hands every full sweep to STATIO and services it between sweeps; `sweep()` calls `sv_glue_point()` per point where it called `ui_process()`. Calibration interpolation follows the slot in use (the tree always used slot 0). `scan`, `info`, `version` shell commands; `info` and `version` take the version from `statio/src/sv_version.h`. |
 | `gcc/stm32f103xe_app.ld` | Code stops at 0x08053800, leaving the language area free. |
 | `Usr/appvna.c` (battery) | ADC results masked to 16 bits (the upper half carries the paired ADC) and the HW3.2 divider: mV = (sum of 100 readings / 10) x 3663 / 4095. Read every 5 s. |
 | `Usr/ui.c` | The knob pins go to `sv_knob_exti()`. |
@@ -139,4 +139,4 @@ The NanoVNA-F commands stay. Added:
 
 - `scan {start Hz} {stop Hz} [points] [outmask]` up to 1001 points, 101 per
   sweep on one grid; outmask 1 frequency, 2 S11, 4 S21 (NanoVNA-H format).
-- `info`, `version` (`STATIO-VNA-1.4.1`), `vbat` (battery in mV).
+- `info`, `version` (`STATIO-VNA-1.4.2`), `vbat` (battery in mV).
