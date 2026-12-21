@@ -43,6 +43,13 @@ drivers, no flashing tool, no tricks.
 The bench test and how to go back to the factory firmware are in
 [statio/docs/FLASH-AND-TEST.md](statio/docs/FLASH-AND-TEST.md).
 
+## Manuals
+
+- [STATIO VNA User Manual](statio/docs/USER-MANUAL.md): every screen, what you
+  should see at each step, and what to do when you see something else.
+- [DeepVNA 101 Field Guide](statio/docs/FIELD-GUIDE.md): the common jobs, step by
+  step, for the factory firmware and STATIO VNA side by side.
+
 ## What it does
 
 - **Antenna Check.** SWR at the dip, the dip frequency, R + jX, 2:1 bandwidth
