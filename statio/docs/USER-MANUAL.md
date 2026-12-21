@@ -746,13 +746,16 @@ and what you saw. A photo of the screen helps most.
 
 | SWR | Return loss | Power reflected | In practice |
 |---|---|---|---|
-| 1.0 | Very high | 0% | A perfect match. Only a load does this. |
+| 1.0 | Over 40 dB | 0% | A perfect match. Only a load does this. |
 | 1.2 | 20.8 dB | 0.8% | Excellent |
 | 1.5 | 14.0 dB | 4% | Good. No reason to keep adjusting. |
 | 2.0 | 9.5 dB | 11% | Usable. Some radios begin to reduce power near here. |
 | 3.0 | 6.0 dB | 25% | Use a tuner or fix the antenna |
 | 5.0 | 3.5 dB | 44% | Fix the antenna |
 | 10 | 1.7 dB | 67% | Something is wrong |
+
+**Return loss: a bigger number is a better match.** It is how far the reflection
+is below the signal sent. At 20 dB very little comes back. At 2 dB most of it does.
 
 ### Bands
 
@@ -768,6 +771,10 @@ where you are.*
 
 ### Cable types
 
+> **For reference only.** These are typical values. The true figure comes from the
+> cable's manufacturer, for the exact part number printed on the jacket. Cables
+> sold under the same type name can differ, RG-8X most of all.
+
 | Type | Velocity factor |
 |---|---|
 | RG-58, RG-213 | 0.66 |
@@ -776,6 +783,10 @@ where you are.*
 | LMR-240 | 0.84 |
 | LMR-400 | 0.85 |
 | 1/2 Heliax | 0.88 |
+
+The analyzer uses these same values for the CABLE setting. If the maker's figure
+is different, the correct distance is the reading x the maker's figure / the
+value in this table.
 
 ### Limits
 

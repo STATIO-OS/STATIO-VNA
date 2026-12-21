@@ -200,6 +200,9 @@ shading and the verdict.*
 | 3.0 | 6.0 dB | 25% | Use a tuner, or work on the antenna |
 | Above 5 | Under 3.5 dB | Over 44% | Find the fault first |
 
+**Return loss: a bigger number is a better match.** It is how far the reflection
+is below the signal sent.
+
 **The feedline can fool you.** Loss in the coax makes SWR at the radio end look
 better than it is at the antenna. If an antenna looks fine but does not work,
 test the cable (section 8) or measure at the feedpoint.
@@ -263,6 +266,10 @@ This works because an open cable looks like a short at one exact frequency.
 2.70 MHz. 75 x 0.66 / 2.70 = 18.3 meters. If you know the cable is 30 meters
 long, it is broken at about 18.
 
+> **For reference only.** These are typical values. The true figure comes from the
+> cable's manufacturer, for the exact part number printed on the jacket. Cables
+> sold under the same type name can differ, RG-8X most of all.
+
 | Cable | Velocity factor |
 |---|---|
 | RG-58, RG-213, solid dielectric | 0.66 |
@@ -271,8 +278,6 @@ long, it is broken at about 18.
 | LMR-240 | 0.84 |
 | LMR-400 | 0.85 |
 | 1/2 Heliax | 0.88 |
-
-*Check the maker's figure for your cable. RG-8X varies between makers.*
 
 ### Find the fault on STATIO VNA
 
