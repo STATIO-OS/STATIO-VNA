@@ -21,6 +21,7 @@
 #include "spi_flash.h"
 #include "sv_ui.h"
 #include "sv_port.h"
+#include "sv_s1p.h"
 
 extern volatile uint8_t lcd_statio_owns;
 extern volatile uint8_t sv_shell_scan;
@@ -149,7 +150,9 @@ int sv_nanovna_save_s1p(const char *name) {
   UINT bw;
   strcpy(path, name); strcat(path, ".s1p");
   if (fs_open()) return -1;
-  int err = f_open(&fil, path, FA_CREATE_ALWAYS | FA_WRITE) != FR_OK;
+  FRESULT fr = f_open(&fil, path, FA_CREATE_NEW | FA_WRITE);   /* never replace a saved file */
+  if (fr == FR_EXIST) { fs_close(); return 1; }
+  int err = fr != FR_OK;
   if (!err) {
     static const char head[] = "! STATIO VNA, DeepVNA 101\r\n# HZ S RI R 50\r\n";
     err |= f_write(&fil, head, sizeof head - 1, &bw) != FR_OK;
@@ -251,16 +254,36 @@ int sv_port_lang_area_write(uint32_t off, const void *buf, uint32_t len) {
 }
 
 /* Reads the names of the saved S1P files, up to max, in one pass. */
+/* The highest number among all saved results on the disk (0 if none). */
+/* One directory reader for both scans (a DIR is over 500 bytes). FatFs fills
+   fname with the 8.3 short name; the long name needs a buffer, and our names
+   are short, so a longer name falls back to its short form. */
+static DIR dir;
+static FILINFO fi;
+static char lfn_buf[48];
+static const char *long_name(FILINFO *f) { return f->lfname && f->lfname[0] ? f->lfname : f->fname; }
+int sv_nanovna_max_s1p(void) {
+  int hi = 0;
+  fi.lfname = lfn_buf; fi.lfsize = sizeof lfn_buf;
+  if (fs_open()) return 0;
+  if (f_opendir(&dir, "") == FR_OK) {
+    while (f_readdir(&dir, &fi) == FR_OK && fi.fname[0]) { int k = sv_s1p_number(long_name(&fi)); if (k > hi) hi = k; }
+    f_closedir(&dir);
+  }
+  fs_close();
+  return hi;
+}
+
 int sv_nanovna_scan_dir(char (*names)[24], int max) {
-  static DIR dir;
-  static FILINFO fi;
   int k = 0;
+  fi.lfname = lfn_buf; fi.lfsize = sizeof lfn_buf;
   if (fs_open()) return 0;
   if (f_opendir(&dir, "") == FR_OK) {
     while (k < max && f_readdir(&dir, &fi) == FR_OK && fi.fname[0]) {
-      int n = (int)strlen(fi.fname);
-      if (n < 5 || (strcmp(fi.fname + n - 4, ".s1p") != 0 && strcmp(fi.fname + n - 4, ".S1P") != 0)) continue;
-      strncpy(names[k], fi.fname, 23); names[k][23] = 0; k++;
+      const char *nm = long_name(&fi);
+      int n = (int)strlen(nm);
+      if (n < 5 || (strcmp(nm + n - 4, ".s1p") != 0 && strcmp(nm + n - 4, ".S1P") != 0)) continue;
+      strncpy(names[k], nm, 23); names[k][23] = 0; k++;
     }
     f_closedir(&dir);
   }

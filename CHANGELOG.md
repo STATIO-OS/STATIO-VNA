@@ -1,5 +1,25 @@
 # Changes
 
+## 1.4.4
+
+- THIS BAND ONLY now works. It calibrated the band's own edges, but Antenna
+  Check sweeps a little past them, so the calibration never applied. It now
+  covers the same range Antenna Check sweeps, and the Calibrate list shows
+  that range. A band calibration saved with an earlier version does not
+  apply: do it again.
+- The CAL tag on Cable Test and Band Scan names the calibration the sweep on
+  screen really gets. It used to name the one for the band picked in Antenna
+  Check. Cable Test sweeps a wide range, so it often reads NO CAL now, which is
+  what it was really getting. Band Scan names the range of the band being
+  scanned, and when the scan is done, the one that covers the whole group.
+- Saving a result on Cable Test with 1/2 HELIAX failed: the slash in the name
+  is not allowed in a file name. Characters a file name cannot hold become a
+  dash (ANT-1-2-HELI-001).
+- A saved result never replaces an earlier one. Numbers continue from the
+  highest on the disk, even with more than 16 files or after switching off,
+  and a name already in use is skipped.
+- The Log list shows the full file names.
+
 ## 1.4.3
 
 - Analyzer: moving a marker by hand opens a low strip over the marker

@@ -17,6 +17,7 @@
 #include "sv_ui.h"
 #include "sv_port.h"
 #include "sv_gfx.h"
+#include "sv_s1p.h"
 
 /* ---------------------------------------------------------------- panel */
 /* PORT: BANK1_LCD_D, set_block() and WriteComm() come from nt35510.c. */
@@ -208,21 +209,16 @@ int sv_port_cal_slot_for(float lo, float hi) {
 /* ------------------------------------------------------------ results */
 /* Touchstone files on the SPI flash: sv_glue_nanovna_f.c does the FatFs work.
    The file list is read once and kept until the next save. */
-extern int sv_nanovna_save_s1p(const char *name);
+extern int sv_nanovna_save_s1p(const char *name);   /* 0 saved, 1 name taken, -1 error */
 extern int sv_nanovna_scan_dir(char (*names)[24], int max);
+extern int sv_nanovna_max_s1p(void);
 #define LOG_MAX 16
 static char log_names[LOG_MAX][24];
 static int log_n = -1;
-static int nsaved;
+/* Numbered after the highest number on the disk, whatever the file count,
+   and saved only under a name not yet taken. */
 int sv_port_save_s1p(const char *tag, char *out, int len) {
-  char nm[24] = "ANT-";
-  strncat(nm, tag, 8);
-  if (log_n < 0) log_n = sv_nanovna_scan_dir(log_names, LOG_MAX);
-  int k = (nsaved > log_n ? nsaved : log_n) + 1; nsaved = k;
-  char d[4] = {(char)('0' + k / 100 % 10), (char)('0' + k / 10 % 10), (char)('0' + k % 10), 0};
-  strcat(nm, "-"); strcat(nm, d);
-  strncpy(out, nm, (size_t)len - 1); out[len - 1] = 0;
-  int r = sv_nanovna_save_s1p(nm);
+  int r = sv_s1p_save(tag, sv_nanovna_max_s1p() + 1, sv_nanovna_save_s1p, out, len);
   log_n = -1;
   return r;
 }

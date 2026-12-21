@@ -231,6 +231,14 @@ int main(void) {
   /* last, so the moved marker does not change the shots above */
   sv_theme_set(0, SV_LIGHT_NORMAL); in(SV_IN_HOME, 0); turn(3); in(SV_IN_PRESS, 0); shot("20_analyzer");
   in2(SV_IN_TOUCH, 723, 410); turn(-8); shot("20b_marker_move");
+  /* THIS BAND ONLY: calibrate it, then Antenna Check must use it (CAL 20M) */
+  in(SV_IN_BACK, 0); in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0); turn(4); in(SV_IN_PRESS, 0);
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_SHORT; in(SV_IN_PRESS, 0); attached = SV_STD_LOAD; in(SV_IN_PRESS, 0);
+  shot("21_cal_band_done"); in(SV_IN_PRESS, 0); shot("21b_cal_list_band");
+  in(SV_IN_HOME, 0); in(SV_IN_PRESS, 0); shot("21c_antenna_band_cal");
+  /* the tag on Cable Test and Band Scan names the range those screens sweep */
+  in(SV_IN_HOME, 0); turn(1); in(SV_IN_PRESS, 0); shot("22_cable_dtf_tag");
+  in(SV_IN_HOME, 0); turn(2); in(SV_IN_PRESS, 0); shot("22b_scan_tag");
   printf("host time for the whole run: %.2f s\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
   return 0;
 }

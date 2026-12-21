@@ -10,7 +10,7 @@ instrument: pick a job, read the answer, move on.
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.3** for the DeepVNA 101, hardware 3.2.
+**Version 1.4.4** for the DeepVNA 101, hardware 3.2.
 
 | | |
 |---|---|
@@ -136,8 +136,8 @@ for this project and is published with their written permission.
 ## Which version is on my analyzer?
 
 Open Settings. The line under the settings reads FIRMWARE, then the version
-in large type (STATIO VNA 1.4.3). Over USB, the `version` command answers
-`STATIO-VNA-1.4.3`. Versions before 1.4.2 show it only over USB.
+in large type (STATIO VNA 1.4.4). Over USB, the `version` command answers
+`STATIO-VNA-1.4.4`. Versions before 1.4.2 show it only over USB.
 
 ## USB commands
 

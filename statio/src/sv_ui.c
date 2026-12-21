@@ -164,23 +164,49 @@ static void back(void) {
 static void home(void) { sp = 0; go(SV_SCR_HOME, 0); }
 
 /* Ask the firmware for the sweep the current screen needs. */
+/* The range the current screen sweeps: request() uses it, and so does the
+   CAL tag, so the tag always names the calibration this sweep gets. Band
+   Scan, once done, reports the range of the whole group. 0 when nothing. */
+static int screen_range(float *lo, float *hi) {
+  switch (scr) {
+  case SV_SCR_ANT: sweep_range(curband(), lo, hi); return 1;
+  case SV_SCR_CABLE:
+    if (cab_view == 0) { float vf = CABLES[set.cable].vf, df = 299.792458f * vf / (2 * cab_span * 1.2f);
+      *lo = 1; *hi = *lo + df * (SV_MAX_POINTS - 1); if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz(); }
+    else { *lo = 1; *hi = sv_port_fmax_mhz() < 500 ? sv_port_fmax_mhz() : 500; }
+    return 1;
+  case SV_SCR_SCAN: {
+    while (scan_i < NB && (BANDS[scan_i].g != scan_g || !band_ok(scan_i))) scan_i++;
+    if (scan_i < NB) { sweep_range(&BANDS[scan_i], lo, hi); return 1; }
+    int any = 0; float a, b;
+    for (int i = 0; i < NB; i++) if (BANDS[i].g == scan_g && band_ok(i)) {
+      sweep_range(&BANDS[i], &a, &b); if (!any || a < *lo) *lo = a; if (!any || b > *hi) *hi = b; any = 1; }
+    return any; }
+  case SV_SCR_NA: *lo = na_lo; *hi = na_hi; return 1;
+  default: return 0;
+  }
+}
 static void request(void) {
   float lo, hi;
   sv_port_pause(hold);
   switch (scr) {
-  case SV_SCR_ANT: sweep_range(curband(), &lo, &hi); sv_port_sweep(lo, hi, SV_MAX_POINTS, 0); break;
-  case SV_SCR_CABLE:
-    if (cab_view == 0) { float vf = CABLES[set.cable].vf, df = 299.792458f * vf / (2 * cab_span * 1.2f);
-      lo = 1; hi = lo + df * (SV_MAX_POINTS - 1); if (hi > sv_port_fmax_mhz()) hi = sv_port_fmax_mhz(); sv_port_sweep(lo, hi, SV_MAX_POINTS, 0); }
-    else sv_port_sweep(1, sv_port_fmax_mhz() < 500 ? sv_port_fmax_mhz() : 500, 201, 0);
-    break;
-  case SV_SCR_SCAN: {
-    while (scan_i < NB && (BANDS[scan_i].g != scan_g || !band_ok(scan_i))) scan_i++;
-    if (scan_i < NB) { sweep_range(&BANDS[scan_i], &lo, &hi); sv_port_sweep(lo, hi, 101, 0); } else sv_port_pause(1);
-    break; }
+  case SV_SCR_ANT: screen_range(&lo, &hi); sv_port_sweep(lo, hi, SV_MAX_POINTS, 0); break;
+  case SV_SCR_CABLE: screen_range(&lo, &hi); sv_port_sweep(lo, hi, cab_view == 0 ? SV_MAX_POINTS : 201, 0); break;
+  case SV_SCR_SCAN: screen_range(&lo, &hi); if (scan_i < NB) sv_port_sweep(lo, hi, 101, 0); else sv_port_pause(1); break;
   case SV_SCR_NA: sv_port_sweep(na_lo, na_hi, 201, na_s21); break;
   default: sv_port_pause(1); break;
   }
+}
+/* Name of a saved slot for the CAL tag. Slot 4 holds one band: name the band
+   whose sweep it was calibrated over. */
+static const char *slot_name(int sl) {
+  if (sl < 4) return CALR[sl].n;
+  if (sl == 5) return "THIS SWEEP";
+  float a, b;
+  if (sv_port_cal_slot_range(4, &a, &b))
+    for (int i = 0; i < NB; i++) { float x, y; sweep_range(&BANDS[i], &x, &y);
+      if (x > a - .01f && x < a + .01f && y > b - .01f && y < b + .01f) return BANDS[i].id; }
+  return "THIS BAND ONLY";
 }
 
 /* ------------------------------------------------------- layout */
@@ -276,9 +302,8 @@ static void paint_status(void) {
   }
   char c[72] = "";
   if (scr == SV_SCR_ANT || scr == SV_SCR_SCAN || scr == SV_SCR_CABLE || scr == SV_SCR_NA) {
-    float lo, hi; if (scr == SV_SCR_NA) { lo = na_lo; hi = na_hi; } else sweep_range(curband(), &lo, &hi);
-    int sl = sv_port_cal_slot_for(lo, hi);
-    if (sl >= 0) { TF(c, "CAL %1", _(sl < 4 ? CALR[sl].n : sl == 5 ? "THIS SWEEP" : curband()->id), 0); pill(x - 8, 6, c, sv_th->ok); }
+    float lo, hi; int sl = screen_range(&lo, &hi) ? sv_port_cal_slot_for(lo, hi) : -1;
+    if (sl >= 0) { TF(c, "CAL %1", _(slot_name(sl)), 0); pill(x - 8, 6, c, sv_th->ok); }
     else pill(x - 8, 6, "NO CAL", sv_th->cau);
   } else if (scr == SV_SCR_HOME || scr == SV_SCR_CAL) {
     int n = 0; for (int i = 0; i < 4; i++) n += sv_port_cal_saved(i, 0, 0);
@@ -853,7 +878,7 @@ static void paint_cal(void) {
       sv_glass(r.x, r.y, r.w, r.h, 8, focused_main(i));
       char n[80], lr[32], when[24] = "";
       if (i < 4) { strcpy(n, _(CALR[i].n)); fmhz(lr, CALR[i].lo); cat(lr, " - "); char t[12]; fmhz(t, calr_ok(i) ? calr_hi(i) : CALR[i].hi); cat(lr, t); cat(lr, " MHz"); }
-      else if (i == 4) { TF(n, "THIS BAND ONLY \x80 %1", curband()->id, 0); fmhz(lr, curband()->lo); cat(lr, " - "); char t[12]; fmhz(t, curband()->hi); cat(lr, t); cat(lr, " MHz"); }
+      else if (i == 4) { TF(n, "THIS BAND ONLY \x80 %1", curband()->id, 0); float a, b; sweep_range(curband(), &a, &b); fmhz(lr, a); cat(lr, " - "); char t[12]; fmhz(t, b); cat(lr, t); cat(lr, " MHz"); }
       else { strcpy(n, "THIS SWEEP" DOT "ANALYZER"); fmhz(lr, na_lo); cat(lr, " - "); char t[12]; fmhz(t, na_hi); cat(lr, t); cat(lr, " MHz"); }
       int saved = sv_port_cal_saved(i, when, sizeof when);
       sv_text(&sv_pc15, r.x + 14, r.y + 11, n, focused_main(i) ? sv_th->acct : sv_th->c5, 0);
@@ -1191,8 +1216,9 @@ static void cal_start(int range) {
   cw.range = range; cw.nsteps = 0;
   cw.steps[cw.nsteps++] = SV_STD_OPEN; cw.steps[cw.nsteps++] = SV_STD_SHORT; cw.steps[cw.nsteps++] = SV_STD_LOAD;
   if (cw.thru) cw.steps[cw.nsteps++] = SV_STD_THRU;
-  cw.lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : curband()->lo;
-  cw.hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : curband()->hi;
+  float blo, bhi; sweep_range(curband(), &blo, &bhi);   /* the band as Antenna Check sweeps it */
+  cw.lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : blo;
+  cw.hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : bhi;
   if (cw.lo < sv_port_fmin_mhz()) cw.lo = sv_port_fmin_mhz();
   if (cw.hi > sv_port_fmax_mhz()) cw.hi = sv_port_fmax_mhz();
   cw.i = 0; cw.stage = CS_ATTACH; focus = 0;
