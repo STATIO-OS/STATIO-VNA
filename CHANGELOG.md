@@ -1,13 +1,23 @@
 # Changes
 
+## 1.4.3
+
+- Analyzer: moving a marker by hand opens a low strip over the marker
+  readouts instead of a box over the plot, so the whole trace, dips
+  included, stays in view and at full brightness while you turn the knob.
+  Same type sizes as before.
+- A new palette, Signal: the bright cyan of STATIO's Signal window style,
+  with its own lime, amber and red for pass, caution and fail.
+- First release on GitHub.
+
 ## 1.4.2
 
 - Settings shows the firmware version in large type on its own line,
   FIRMWARE ... STATIO VNA 1.4.2, above the hardware check. The version is
   kept in one place (`statio/src/sv_version.h`), which the USB `info` and
   `version` commands also use.
-- First public release. DeepElec gave written permission to publish their
-  RM68120 start-up with the firmware (see NOTICE.md).
+- DeepElec gave written permission to publish their RM68120 start-up with
+  the firmware (see NOTICE.md).
 
 ## 1.4.1
 

@@ -10,7 +10,7 @@ instrument: pick a job, read the answer, move on.
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.2** for the DeepVNA 101, hardware 3.2.
+**Version 1.4.3** for the DeepVNA 101, hardware 3.2.
 
 | | |
 |---|---|
@@ -98,8 +98,9 @@ desktop simulator in `statio/sim/`, so they match the analyzer pixel for pixel.
 
 ## Colors
 
-Seven palettes in Settings, Colors: Field (the default), Desert, Woodland,
-Navy, Urban, Daylight and Nebula. Settings, Light adds Night (dim red, keeps
+Eight palettes in Settings, Colors: Field (the default), Desert, Woodland,
+Navy, Urban, Daylight, Nebula and Signal (the bright cyan of STATIO's Signal
+window style). Settings, Light adds Night (dim red, keeps
 your night vision) and Sun (high contrast for glare) over any palette.
 
 ![The palettes](statio/docs/images/colors.png)
@@ -141,8 +142,8 @@ for this project and is published with their written permission.
 ## Which version is on my analyzer?
 
 Open Settings. The line under the settings reads FIRMWARE, then the version
-in large type (STATIO VNA 1.4.2). Over USB, the `version` command answers
-`STATIO-VNA-1.4.2`. Versions before 1.4.2 show it only over USB.
+in large type (STATIO VNA 1.4.3). Over USB, the `version` command answers
+`STATIO-VNA-1.4.3`. Versions before 1.4.2 show it only over USB.
 
 ## USB commands
 

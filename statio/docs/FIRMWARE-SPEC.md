@@ -56,7 +56,7 @@ returns at once when it misses. The finished tile goes to the panel in one
 
 - Colors: every color comes from six role colors (carbon, graphite, deep
   olive, field olive, sand, light sand) of the chosen palette: Field, Desert,
-  Woodland, Navy, Urban, Daylight or Nebula. Night and Sun replace the six with
+  Woodland, Navy, Urban, Daylight, Nebula or Signal. Night and Sun replace the six with
   fixed dim red and high-contrast sets. Pass, caution and fail keep their
   meaning in every palette.
 - Backdrop: flat carbon.

@@ -212,22 +212,25 @@ int main(void) {
   in(SV_IN_HOME, 0); turn(5); in(SV_IN_PRESS, 0); shot("17_log");
   in(SV_IN_HOME, 0); turn(-1); in(SV_IN_PRESS, 0); shot("18_settings");
   turn(1); in(SV_IN_PRESS, 0); turn(-1); shot("19_settings_colors");      /* LIGHT row: NIGHT */
-  in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); turn(-1); in(SV_IN_PRESS, 0); /* light back to NORMAL; COLORS back to FIELD needs 6 more */
-  for (int i = 0; i < 5; i++) in(SV_IN_PRESS, 0);
+  in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); turn(-1); in(SV_IN_PRESS, 0); /* light back to NORMAL; COLORS back to FIELD needs the rest */
+  for (int i = 0; i < SV_PAL_COUNT - 2; i++) in(SV_IN_PRESS, 0);
   in(SV_IN_HOME, 0); in(SV_IN_PRESS, 0);
   for (int pal = 0; pal < SV_PAL_COUNT; pal++) {
     char n[40]; snprintf(n, sizeof n, "p%d_%s", pal, sv_pal_names[pal]);
     sv_theme_set(pal, SV_LIGHT_NORMAL); shot(n);
   }
-  sv_theme_set(0, SV_LIGHT_NIGHT); shot("p7_NIGHT");
-  sv_theme_set(0, SV_LIGHT_SUN); shot("p8_SUN");
+  sv_theme_set(0, SV_LIGHT_NIGHT); shot("p_NIGHT");
+  sv_theme_set(0, SV_LIGHT_SUN); shot("p_SUN");
   in(SV_IN_HOME, 0);
   for (int pal = 0; pal < SV_PAL_COUNT; pal++) {
     char n[40]; snprintf(n, sizeof n, "h%d_%s", pal, sv_pal_names[pal]);
     sv_theme_set(pal, SV_LIGHT_NORMAL); shot(n);
   }
-  sv_theme_set(0, SV_LIGHT_NIGHT); shot("h7_NIGHT");
-  sv_theme_set(0, SV_LIGHT_SUN); shot("h8_SUN");
+  sv_theme_set(0, SV_LIGHT_NIGHT); shot("h_NIGHT");
+  sv_theme_set(0, SV_LIGHT_SUN); shot("h_SUN");
+  /* last, so the moved marker does not change the shots above */
+  sv_theme_set(0, SV_LIGHT_NORMAL); in(SV_IN_HOME, 0); turn(3); in(SV_IN_PRESS, 0); shot("20_analyzer");
+  in2(SV_IN_TOUCH, 723, 410); turn(-8); shot("20b_marker_move");
   printf("host time for the whole run: %.2f s\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
   return 0;
 }

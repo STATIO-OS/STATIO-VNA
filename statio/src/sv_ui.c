@@ -1038,8 +1038,30 @@ static void paint_keypad(void) {
 static sv_rect_t list_row(int k) { return R(123, MAIN_Y + 56 + k * 34, 400, 30); }
 static void paint_ov(void) {
   if (ov == OV_NONE) return;
-  if (sv_tile_hit(0, MAIN_Y, MAIN_W, MAIN_H)) sv_blend_rect(0, MAIN_Y, MAIN_W, MAIN_H, SV_HEX(0x05080c), 130);
+  /* Analyzer: the dial edit is a low strip over the marker readouts, so the
+     whole plot stays bright and uncovered while a marker is moved by hand. */
+  int strip = ov == OV_EDIT && scr == SV_SCR_NA;
+  if (!strip && sv_tile_hit(0, MAIN_Y, MAIN_W, MAIN_H)) sv_blend_rect(0, MAIN_Y, MAIN_W, MAIN_H, SV_HEX(0x05080c), 130);
   if (ov == OV_KEYPAD) { paint_keypad(); return; }
+  if (strip) {
+    sv_rect_t r = R(10, 352, 626, 94);
+    if (!sv_tile_hit(r.x - 6, r.y - 6, r.w + 12, r.h + 12)) return;
+    sv_glass(r.x, r.y, r.w, r.h, 14, 1);
+    sv_text(&sv_sb16, r.x + 16, r.y + 10, ed.title, sv_th->acct, 0);
+    char v[20]; fmtf(v, *ed.v, ed.dec);
+    int w = sv_text(&sv_sb44, r.x + 16, r.y + 36, v, sv_th->acct, 0);
+    sv_text(&sv_pr14, r.x + 24 + w, r.y + 60, ed.unit, sv_th->c3, 0);
+    int cw = 0; char s[3][12];
+    for (int i = 0; i < ed.nsteps; i++) { fmtf(s[i], ed.steps[i], ed.dec); cw += sv_text_w(&sv_pc12, s[i]) + 18 + 6; }
+    int x = r.x + r.w - 16 - cw + 6, cy = r.y + (r.h - 28) / 2 + 8;
+    sv_text(&sv_pc12, x - 40, cy + 6, "STEP", sv_th->c3, 0);
+    for (int i = 0; i < ed.nsteps; i++) {
+      int sw_ = sv_text_w(&sv_pc12, s[i]) + 18;
+      sv_rrect(x, cy, sw_, 28, 7, i == ed.si ? sv_th->c4 : sv_th->bar_top, 255, i == ed.si ? sv_th->c4 : sv_th->c2, 255);
+      sv_text(&sv_pc12, x + 9, cy + 6, s[i], i == ed.si ? sv_th->onacc : sv_th->c5, 0); x += sw_ + 6;
+    }
+    return;
+  }
   if (ov == OV_EDIT) {
     sv_rect_t r = R(14, MAIN_Y + 236, 400, 168);
     if (!sv_tile_hit(r.x - 6, r.y - 6, r.w + 12, r.h + 12)) return;

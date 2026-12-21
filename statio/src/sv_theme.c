@@ -13,11 +13,12 @@ static const uint32_t PAL[SV_PAL_COUNT][6] = {
   {0x0A0A0B, 0x28292B, 0x46494C, 0x7A7E82, 0xC2C4C2, 0xE8E9E6},   /* Urban */
   {0xFAFAFC, 0xECECF0, 0xD6D6DC, 0x8E8E96, 0x1F6FD1, 0x1C1C1E},   /* Daylight */
   {0x07060F, 0x1C1830, 0x3A2F63, 0x6B5BA8, 0xB79CF2, 0xE6DBFF},   /* Nebula */
+  {0x0E1014, 0x1F232B, 0x0B6F94, 0x5E6A80, 0x2BD9FE, 0xEEF1F6},   /* Signal: the STATIO bright window style */
 };
 /* Night and sun are the same whatever the palette. */
 static const uint32_t NIGHT[6] = {0x000000, 0x1A0705, 0x38100B, 0x6E1A12, 0xA3281C, 0xC23324};
 static const uint32_t SUN[6]   = {0xFFFFFF, 0xE6E3D8, 0xC9CBAF, 0x4A4D30, 0x1E1C12, 0x000000};
-const char *const sv_pal_names[SV_PAL_COUNT] = {"FIELD", "DESERT", "WOODLAND", "NAVY", "URBAN", "DAYLIGHT", "NEBULA"};
+const char *const sv_pal_names[SV_PAL_COUNT] = {"FIELD", "DESERT", "WOODLAND", "NAVY", "URBAN", "DAYLIGHT", "NEBULA", "SIGNAL"};
 const char *const sv_light_names[SV_LIGHT_COUNT] = {"NORMAL", "NIGHT", "SUN"};
 
 static sv_theme_t cur;
@@ -41,6 +42,8 @@ void sv_theme_set(int palette, int light) {
     t->hot = SV_HEX(0xd85a4e); t->ok = SV_HEX(0xa86a5c); t->cau = SV_HEX(0xc98d84); t->bad = SV_HEX(0xd85a4e);
   } else if (lite) {
     t->hot = SV_HEX(0xc2410c); t->ok = SV_HEX(0x157f45); t->cau = SV_HEX(0x9a6a05); t->bad = SV_HEX(0xc62f22);
+  } else if (palette == SV_PAL_SIGNAL) {     /* Signal's own status colors */
+    t->hot = SV_HEX(0xff8a3d); t->ok = SV_HEX(0xb8f250); t->cau = SV_HEX(0xffc53d); t->bad = SV_HEX(0xff5252);
   } else {
     t->hot = SV_HEX(0xd9822b); t->ok = SV_HEX(0x9db35e); t->cau = SV_HEX(0xd9a441); t->bad = SV_HEX(0xc9533e);
   }

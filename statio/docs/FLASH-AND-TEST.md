@@ -34,7 +34,7 @@ The application starts at 0x08010000, above the bootloader.
 
 - The STATIO VNA boot screen for about 2.5 s (a press skips it), then Home.
 - Check the version: Home, Settings. The line under the settings reads
-  FIRMWARE and STATIO VNA 1.4.2 in large type. If it is not there, the copy
+  FIRMWARE and STATIO VNA 1.4.3 in large type. If it is not there, the copy
   did not take (versions before 1.4.2 have no such line): flash again.
   The NanoVNA-F start screen may show for a moment before it.
 - If the screen stays dark or shows noise, switch off and go straight to
@@ -63,7 +63,7 @@ Work down the list; each line is a pass or a fail.
 | 13 | Analyzer, 100 to 200 MHz, S21 through a filter or attenuator | Trace and markers move as expected. |
 | 13a | Analyzer, START: tap 1 4 . 2 then MHz, then 1 2 0 then MHz | START takes any value the unit covers and goes straight on to STOP; the sweep runs 14.200 to 120.000. A value out of range is refused with the range shown. Double press switches to the dial for fine nudges. |
 | 13b | Calibrate, THIS SWEEP with the Analyzer at 14.2 to 120 MHz: open, short, load | Saved as THIS SWEEP; NEXT goes to the Analyzer, which shows CAL THIS SWEEP. |
-| 14 | Settings, Colors through all seven palettes, then Light: Night, Sun, Normal | Every screen follows. Switch off and on: the choice is kept. |
+| 14 | Settings, Colors through all eight palettes, then Light: Night, Sun, Normal | Every screen follows. Switch off and on: the choice is kept. |
 | 15 | Save Result on Antenna Check | Toast with the file name. Log lists it. If it says it failed, note it: the S1P save uses the SPI flash the public tree uses. |
 | 16 | Switch off and on | Settings and the HF ALL calibration are still there. |
 | 17 | Battery gauge, top right | Tank and percent within a few seconds of start. Yellow under 20 %, red with CHARGE under 10 %. A dash means no reading: `vbat` on the USB shell shows what the ADC gives. |
