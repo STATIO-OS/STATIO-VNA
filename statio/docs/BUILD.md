@@ -6,7 +6,8 @@ DeepVNA 101 bootloader layout in `gcc/`.
 
 ## What you need
 
-- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`.
+- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`. The 1.4.2
+  release was built with Arm GNU Toolchain 14.2.Rel1 on macOS.
 - STM32CubeF1 v1.8.0 from STMicroelectronics
   (github.com/STMicroelectronics/STM32CubeF1, tag `v1.8.0`). The build uses
   its HAL, USB device library, FatFs and FreeRTOS 10.0.1.
@@ -28,7 +29,7 @@ The result is `gcc/build/update.bin`. Flash it as described in
 | Code limit | 270 KB, so it stops at 0x08053800 |
 | Language area | 12 KB at 0x08053800: the chosen language's text, copied from `STATIO.LNG` |
 | Save area | config 0x08058000, slots 0 to 4 at 0x08058800 to 0x0805FFFF, slot 5 (this sweep) at 0x08056800 |
-| RAM | 64 KB; about 58 KB used, the rest is the interrupt stack |
+| RAM | 64 KB; about 60 KB used, the rest is the interrupt stack |
 | UI task stack | 4 KB (was 2 KB) for file saves |
 
 ## Display panels

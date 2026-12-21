@@ -76,7 +76,7 @@ Cortex-M3, soft float, `-Os`, linked into the public NanoVNA-F tree:
 
 | | Flash | RAM |
 |---|---|---|
-| Whole image (NanoVNA-F, STATIO, fonts, HAL, USB, FatFs, FreeRTOS) | 255 KB of 270 KB | 58 KB of 64 KB |
+| Whole image (NanoVNA-F, STATIO, fonts, HAL, USB, FatFs, FreeRTOS) | 247 KB of 270 KB | 60 KB of 64 KB |
 | STATIO part (renderer, palettes, analysis, screens, fonts, languages, glue) | about 104 KB | about 14 KB |
 | Tile buffer | 0 | reuses `lcd_buffer[4096]` |
 | Languages: text of the chosen language | 12 KB area in flash, outside the image | glyph cache 6.2 KB, in the STATIO part |
