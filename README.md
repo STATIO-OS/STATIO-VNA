@@ -47,13 +47,9 @@ The bench test and how to go back to the factory firmware are in
 
 - **Antenna Check.** SWR at the dip, the dip frequency, R + jX, 2:1 bandwidth
   and SWR at both band edges. Pass or fail against your SWR limit. SWR,
-  return loss, R + jX or Smith chart.
-- **Trim.** Set the target frequency and the length of the element (one leg
-  of a dipole). The TRIM view says whether the antenna is too long or too
-  short and how much to cut or add: from each leg of a dipole, at the end of a
-  vertical or wire, or how far to push in or pull out a telescopic whip. It
-  also gives the range of cuts that puts the target under your SWR limit, so
-  the first cut can be the safe one.
+  return loss, R + jX or Smith chart, plus a TRIM view that
+  estimates how much to lengthen or shorten the element to reach a target
+  frequency.
 - **Cable Test.** Distance to fault, with the worst fault and up to three
   faults marked, or one-way cable loss.
 - **Band Scan.** Every band in a group with its best SWR and how much of the
@@ -68,22 +64,20 @@ Values are typed on a pop-up keypad with kHz, MHz, cm, m and ft keys, so the
 knob is not worn out spinning in a frequency. The knob and touch both work
 everywhere.
 
-![Trim](statio/docs/images/trim.png)
-
 ## Screens
 
 | | |
 |---|---|
 | ![Home](statio/docs/images/screens/home.png) | ![Antenna Check](statio/docs/images/screens/antenna-check.png) |
 | **Home.** Pick a job with the knob or a tap. | **Antenna Check.** SWR at the dip, impedance, bandwidth, pass or fail. |
-| ![Trim, too long](statio/docs/images/screens/trim-too-long.png) | ![Trim, too short](statio/docs/images/screens/trim-too-short.png) |
-| **Trim, too long.** How much to cut from each leg of a dipole. | **Trim, too short.** How far to pull out a telescopic whip. |
 | ![Smith chart](statio/docs/images/screens/smith.png) | ![Band Scan](statio/docs/images/screens/band-scan.png) |
 | **Smith chart** with the band segment and the 2:1 circle. | **Band Scan.** Best SWR and how much of each band is under your limit. |
 | ![Cable Test](statio/docs/images/screens/cable-test.png) | ![Analyzer](statio/docs/images/screens/analyzer.png) |
 | **Cable Test.** Distance to fault with the three worst faults marked. | **Analyzer.** S11 and S21 with three markers. |
 | ![Analyzer at 23 cm](statio/docs/images/screens/analyzer-23cm.png) | ![Keypad](statio/docs/images/screens/keypad.png) |
 | **Analyzer, 1200 to 1300 MHz,** on the fifth harmonic. | **Keypad** with unit keys for every typed value. |
+| ![Trim, too long](statio/docs/images/screens/trim-too-long.png) | ![Trim, too short](statio/docs/images/screens/trim-too-short.png) |
+| **Trim, too long.** How much to cut from each leg of a dipole. | **Trim, too short.** How far to pull out a telescopic whip. |
 | ![Calibrate](statio/docs/images/screens/calibrate.png) | ![Settings](statio/docs/images/screens/settings.png) |
 | **Calibrate** by range, with a check of each standard. | **Settings,** with the hardware check on the bottom line. |
 
