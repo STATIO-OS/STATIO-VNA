@@ -136,6 +136,7 @@ static void in(int ev, int a) { sv_ui_input(ev, a, 0); pump(); sv_ui_service(); 
 static void turn(int n) { for (int i = 0; i < (n < 0 ? -n : n); i++) in(SV_IN_TURN, n < 0 ? -1 : 1); }
 static void shot(const char *n) { ms += 2000; sv_ui_redraw_all(); pump(); sv_ui_service(); save(n); }
 
+#define CALROW_Y(i) (34 + 10 + (i) * 47 + 20)
 static void in2(int ev, int a, int b) { sv_ui_input(ev, a, b); ms += 50; sv_ui_service(); }
 
 /* language file: STATIO.LNG in the working folder (or $SV_LNG), area in RAM */
@@ -239,6 +240,16 @@ int main(void) {
   /* the tag on Cable Test and Band Scan names the range those screens sweep */
   in(SV_IN_HOME, 0); turn(1); in(SV_IN_PRESS, 0); shot("22_cable_dtf_tag");
   in(SV_IN_HOME, 0); turn(2); in(SV_IN_PRESS, 0); shot("22b_scan_tag");
+  /* 1.4.5: the sweep stops while a pop-up is open; keypad keys act when the finger lands */
+  in(SV_IN_HOME, 0); turn(3); in(SV_IN_PRESS, 0); printf("analyzer paused=%d\n", req.paused);
+  in2(SV_IN_TOUCH, 720, 210); printf("keypad open paused=%d\n", req.paused);
+  in2(SV_IN_TOUCH_DOWN, 299, 284); shot("23_keypad_down_1"); in2(SV_IN_TOUCH, 299, 284);
+  in2(SV_IN_TOUCH_DOWN, 371, 284); in2(SV_IN_TOUCH, 371, 284); shot("23b_keypad_down_12");
+  in(SV_IN_BACK, 0); printf("keypad closed paused=%d\n", req.paused);
+  /* Calibrate: the first tap picks a row, the second starts it; a range that misses the last sweep says so */
+  in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0);
+  in2(SV_IN_TOUCH, 300, CALROW_Y(2)); shot("24_cal_first_tap");
+  in2(SV_IN_TOUCH, 300, CALROW_Y(2)); shot("24b_cal_second_tap");
   printf("host time for the whole run: %.2f s\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
   return 0;
 }

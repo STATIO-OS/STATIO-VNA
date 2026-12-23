@@ -1,5 +1,15 @@
 # Changes
 
+## 1.4.5
+
+- The sweep stops while the keypad or any other pop-up is open, and starts
+  again when it closes. Taps no longer wait behind the sweep or get lost.
+- Keypad keys act the moment your finger lands, not when it lifts.
+- Calibrate: the first tap on a range only picks it. Tap it again, or press
+  the knob, to start. The knob still turns to choose and presses to start.
+- Calibrate warns when the chosen range leaves out the range you last
+  measured, on the list and on the first step: NOT YOUR LAST SWEEP.
+
 ## 1.4.4
 
 - THIS BAND ONLY now works. It calibrated the band's own edges, but Antenna

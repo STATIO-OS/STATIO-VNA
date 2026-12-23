@@ -56,7 +56,8 @@ static void touch_poll(void) {
   if (!g_TP_Irq && !down) return;
   g_TP_Irq = 0;
   int st = touch_check();
-  if (st == TOUCH_PRESSED || st == TOUCH_DOWN) { touch_position(&tx, &ty); down = 1; }
+  if (st == TOUCH_PRESSED) { touch_position(&tx, &ty); down = 1; sv_ui_input(SV_IN_TOUCH_DOWN, tx * 2, ty * 2); }
+  else if (st == TOUCH_DOWN) { touch_position(&tx, &ty); down = 1; }
   else if (st == TOUCH_RELEASED) { down = 0; sv_ui_input(SV_IN_TOUCH, tx * 2, ty * 2); }  /* 400x240 map, 800x480 panel */
   else down = 0;
 }

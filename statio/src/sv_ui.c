@@ -146,9 +146,12 @@ static void ant_update(void) {
 
 /* --------------------------------------------------------- navigation */
 static void request(void);
+static char cal_warn[96]; static int cal_misses(void);
+static int cal_armed = -1;              /* Calibrate list: a first tap only picks the row */
+static float meas_lo, meas_hi; static int have_meas;   /* the range last swept on a measuring screen */
 static void go(int s, int push) {
   if (push && scr != SV_SCR_BOOT && scr != s && sp < 6) stack[sp++] = scr;
-  scr = s; focus = 0; ov = OV_NONE; have_sw = 0;
+  scr = s; focus = 0; ov = OV_NONE; have_sw = 0; cal_armed = -1;
   if (s == SV_SCR_CAL) cw.stage = CS_RANGE;
   if (s == SV_SCR_SCAN) { scan_i = 0; for (int i = 0; i < NB; i++) scan_r[i].done = 0; }
   request(); dirty_all = 1;
@@ -188,6 +191,8 @@ static int screen_range(float *lo, float *hi) {
 }
 static void request(void) {
   float lo, hi;
+  if (ov != OV_NONE) { sv_port_pause(1); return; }   /* a pop-up is open: the screen gets every touch */
+  if (screen_range(&lo, &hi)) { meas_lo = lo; meas_hi = hi; have_meas = 1; }
   sv_port_pause(hold);
   switch (scr) {
   case SV_SCR_ANT: screen_range(&lo, &hi); sv_port_sweep(lo, hi, SV_MAX_POINTS, 0); break;
@@ -322,7 +327,7 @@ static const char *hint_s(void) {
   case SV_SCR_ANT: case SV_SCR_NA: return "PRESS TO SELECT" DOT "HOLD = BACK" DOT "DOUBLE PRESS = HOLD SWEEP";
   case SV_SCR_CABLE: return "PORT 1 TO THE NEAR END" DOT "TURN TO MOVE" DOT "PRESS TO SELECT";
   case SV_SCR_SCAN: return "PRESS A BAND TO OPEN IT IN ANTENNA CHECK";
-  case SV_SCR_CAL: return cw.stage == CS_RANGE ? "TURN TO CHOOSE A RANGE" DOT "PRESS TO START" : "ATTACH THE PART" DOT "PRESS TO MEASURE" DOT "HOLD TO CANCEL";
+  case SV_SCR_CAL: return cw.stage == CS_RANGE ? "TAP OR TURN TO CHOOSE A RANGE" DOT "TAP AGAIN OR PRESS TO START" : "ATTACH THE PART" DOT "PRESS TO MEASURE" DOT "HOLD TO CANCEL";
   default: return "TURN TO MOVE" DOT "PRESS TO SELECT" DOT "HOLD = BACK";
   }
 }
@@ -942,6 +947,10 @@ static void paint_cal(void) {
   sv_text(&sv_sb16, x, y + 80, c, sv_th->c5, 0);
   sv_text(&sv_pr14, x, y + 114, d1, sv_th->c3, 0);
   sv_text(&sv_pr14, x, y + 134, d2, sv_th->c3, 0);
+  if (cw.stage == CS_ATTACH && cw.i == 0 && cal_misses()) {   /* this range leaves out what was just measured */
+    sv_text(&sv_pc12, x, y + 166, "NOT YOUR LAST SWEEP", sv_th->cau, 0);
+    sv_text(&sv_pr14, x, y + 186, cal_warn, sv_th->c3, 0);
+  }
   if (cw.stage == CS_ERROR) { char rw[56]; sv_port_cal_raw(rw, sizeof rw); sv_text(&sv_pc12, x, y + 160, rw, sv_th->c3, 0); }
   if (cw.stage == CS_MEASURE) { sv_rrect(x, y + 166, T.w - 36, 10, 5, sv_th->c0, 200, 0, 0); sv_rrect(x, y + 166, (T.w - 36) / 2, 10, 5, sv_th->c4, 255, 0, 0); }
   int cwd = (T.w - 36 - (cw.nsteps - 1) * 6) / cw.nsteps;
@@ -1212,15 +1221,28 @@ static void edit(const char *title, const char *unit, float *v, float lo, float 
   ed.steps[0] = s0; ed.steps[1] = s1; ed.steps[2] = s2; ed.nsteps = s2 > 0 ? 3 : 2; ed.si = 0; ed.dec = dec; ov = OV_EDIT; dirty_all = 1;
 }
 static float span_f;
+/* The range a Calibrate row covers, as cal_start() would save it. */
+static void cal_lohi(int range, float *lo, float *hi) {
+  float blo, bhi; sweep_range(curband(), &blo, &bhi);   /* the band as Antenna Check sweeps it */
+  *lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : blo;
+  *hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : bhi;
+  if (*lo < sv_port_fmin_mhz()) *lo = sv_port_fmin_mhz();
+  if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz();
+}
+static int cal_row_misses(int range) {     /* does this row leave out what was just measured? */
+  float lo, hi; if (!have_meas) return 0; cal_lohi(range, &lo, &hi);
+  return lo > meas_lo + 1e-3f || hi < meas_hi - 1e-3f;
+}
+static int cal_misses(void) {
+  if (!cal_row_misses(cw.range)) return 0;
+  char l[12], h[12]; fmhz(l, meas_lo); fmhz(h, meas_hi); TF(cal_warn, "%1 - %2 MHz is outside it.", l, h);
+  return 1;
+}
 static void cal_start(int range) {
   cw.range = range; cw.nsteps = 0;
   cw.steps[cw.nsteps++] = SV_STD_OPEN; cw.steps[cw.nsteps++] = SV_STD_SHORT; cw.steps[cw.nsteps++] = SV_STD_LOAD;
   if (cw.thru) cw.steps[cw.nsteps++] = SV_STD_THRU;
-  float blo, bhi; sweep_range(curband(), &blo, &bhi);   /* the band as Antenna Check sweeps it */
-  cw.lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : blo;
-  cw.hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : bhi;
-  if (cw.lo < sv_port_fmin_mhz()) cw.lo = sv_port_fmin_mhz();
-  if (cw.hi > sv_port_fmax_mhz()) cw.hi = sv_port_fmax_mhz();
+  cal_lohi(range, &cw.lo, &cw.hi);
   cw.i = 0; cw.stage = CS_ATTACH; focus = 0;
   sv_port_cal_begin(range, cw.lo, cw.hi);
 }
@@ -1361,6 +1383,14 @@ void sv_ui_input(int ev, int a, int b) {
   if (scr == SV_SCR_BOOT) { go(SV_SCR_HOME, 0); return; }
   if (ev == SV_IN_TURN && set.enc_rev) a = -a;
   if (ev == SV_IN_TURN || ev == SV_IN_PRESS) beep(3200, 4);
+  static int touch_used;                  /* the landing already pressed a key: drop its lift */
+  if (ev == SV_IN_TOUCH_DOWN) {
+    if (ov == OV_KEYPAD)
+      for (int k = 0; k < NKP; k++) { if (!kp_vis(k)) continue; sv_rect_t r = kp_rect(k);
+        if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { int was = ed.kf; ed.kf = k; dirty_add(kp_rect(was)); dirty_add(r); beep(3200, 4); touch_used = 1; kp_press(k); return; } }
+    return;
+  }
+  if (ev == SV_IN_TOUCH && touch_used) { touch_used = 0; return; }
   if (ov == OV_EDIT) {
     if (ev == SV_IN_TURN) { float v = *ed.v + a * ed.steps[ed.si]; v = v < ed.lo ? ed.lo : v > ed.hi ? ed.hi : v; *ed.v = roundf(v / ed.steps[ed.si]) * ed.steps[ed.si]; dirty_all = 1; return; }
     if (ev == SV_IN_RUN) { ed.si = (ed.si + 1) % ed.nsteps; dirty_all = 1; return; }
@@ -1388,6 +1418,7 @@ void sv_ui_input(int ev, int a, int b) {
   }
   switch (ev) {
   case SV_IN_TURN: if (scr == SV_SCR_CAL && cw.stage != CS_RANGE && cw.stage != CS_DONE) return;
+    cal_armed = -1;
     a = a > 0 ? 1 : -1;
     { int was = focus;
       focus = (focus + a) % nfocus(); if (focus < 0) focus += nfocus();
@@ -1401,7 +1432,12 @@ void sv_ui_input(int ev, int a, int b) {
     if (b >= HINT_Y) { if (a > 600 && a < 680) back(); else if (a >= 680 && a < 740) home(); else if (a >= 740) sv_ui_input(SV_IN_RUN, 0, 0); return; }
     for (int i = 0; i < nsk; i++) { sv_rect_t r = sk_rect(i); if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { focus = main_count() + i; action(SK[i].act); return; } }
     int m = main_count();
-    for (int i = 0; i < m; i++) { sv_rect_t r = main_rect(i); if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { focus = i; main_act(i); return; } }
+    for (int i = 0; i < m; i++) { sv_rect_t r = main_rect(i); if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) {
+      if (scr == SV_SCR_CAL && cw.stage == CS_RANGE && cal_armed != i) {   /* first tap picks the row, the second starts it */
+        int was = focus; focus = i; cal_armed = i; dirty_focus(was); dirty_focus(i);
+        if (cal_row_misses(i)) toast("DOES NOT COVER YOUR LAST SWEEP");
+        return; }
+      focus = i; main_act(i); return; } }
     break; }
   }
 }
@@ -1435,6 +1471,8 @@ void sv_ui_on_sweep(const sv_sweep_t *s) {
 /* ------------------------------------------------------------- service */
 void sv_ui_service(void) {
   static uint32_t boot_t;
+  static int ov_was;                        /* a pop-up opened or closed: hold or restart the sweep */
+  if ((ov != OV_NONE) != ov_was) { ov_was = ov != OV_NONE; if (ov_was) sv_port_pause(1); else request(); }
   if (scr == SV_SCR_BOOT) {                 /* boot screen: two and a half seconds, or a press */
     uint32_t now = sv_port_ms();
     if (!boot_t) boot_t = now ? now : 1;
@@ -1470,7 +1508,7 @@ void sv_ui_service(void) {
 }
 void sv_ui_redraw_all(void) { dirty_all = 1; }
 void sv_ui_diag_changed(void) { if (scr == SV_SCR_SET) dirty_add(DIAG_R); }
-int sv_ui_needs_idle(void) { return scr == SV_SCR_CAL && cw.pending; }
+int sv_ui_needs_idle(void) { return (scr == SV_SCR_CAL && cw.pending) || ov != OV_NONE; }
 
 void sv_ui_init(void) {
   sv_port_load_settings(&set);

@@ -15,8 +15,9 @@
  *   hold 2 s         SV_IN_HOME
  *   double press     SV_IN_RUN   (run / hold, or step size while editing)
  *   touch release    SV_IN_TOUCH (x, y)
+ *   touch lands      SV_IN_TOUCH_DOWN (x, y): keypad keys act on it
  */
-enum { SV_IN_TURN, SV_IN_PRESS, SV_IN_BACK, SV_IN_HOME, SV_IN_RUN, SV_IN_TOUCH };
+enum { SV_IN_TURN, SV_IN_PRESS, SV_IN_BACK, SV_IN_HOME, SV_IN_RUN, SV_IN_TOUCH, SV_IN_TOUCH_DOWN };
 
 void sv_ui_init(void);
 void sv_ui_input(int ev, int a, int b);
