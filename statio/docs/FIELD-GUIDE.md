@@ -1,6 +1,6 @@
 # DeepVNA 101 Field Guide
 
-English | [Español](es/FIELD-GUIDE.md) | [Deutsch](de/FIELD-GUIDE.md) | [Français](fr/FIELD-GUIDE.md) | [中文](zh/FIELD-GUIDE.md) | [日本語](ja/FIELD-GUIDE.md)
+English | [Español](es/FIELD-GUIDE.md) | [Deutsch](de/FIELD-GUIDE.md) | [Français](fr/FIELD-GUIDE.md) | [中文](zh/FIELD-GUIDE.md) | [日本語](ja/FIELD-GUIDE.md) | [Italiano](it/FIELD-GUIDE.md) | [Português](pt/FIELD-GUIDE.md)
 
 What you should see, when you should see it, and what it means when you don't.
 

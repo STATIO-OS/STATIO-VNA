@@ -1,8 +1,8 @@
 # STATIO VNA User Manual
 
-English | [Español](es/USER-MANUAL.md) | [Deutsch](de/USER-MANUAL.md) | [Français](fr/USER-MANUAL.md) | [中文](zh/USER-MANUAL.md) | [日本語](ja/USER-MANUAL.md)
+English | [Español](es/USER-MANUAL.md) | [Deutsch](de/USER-MANUAL.md) | [Français](fr/USER-MANUAL.md) | [中文](zh/USER-MANUAL.md) | [日本語](ja/USER-MANUAL.md) | [Italiano](it/USER-MANUAL.md) | [Português](pt/USER-MANUAL.md)
 
-For STATIO VNA 1.4.6 on the DeepVNA 101 (hardware 3.2).
+For STATIO VNA 1.4.7 on the DeepVNA 101 (hardware 3.2).
 
 This manual tells you what to do, what you should see when you do it, and what
 it means when you see something else. Work through sections 1 to 5 once. After
@@ -32,7 +32,7 @@ added for this manual.
 11. [Settings](#11-settings)
 12. [Every message and what to do](#12-every-message-and-what-to-do)
 13. [Troubleshooting](#13-troubleshooting)
-14. [Known limits in 1.4.6](#14-known-limits-in-146)
+14. [Known limits in 1.4.7](#14-known-limits-in-147)
 15. [Reference](#15-reference)
 16. [Quick card](#16-quick-card)
 
@@ -81,10 +81,10 @@ It does not write over the factory ones.
 | 1 | Download `update.bin` and `STATIO.LNG` from [Releases](https://github.com/STATIO-OS/STATIO-VNA/releases). | Two files. You only need `STATIO.LNG` for a language other than English. |
 | 2 | Switch the analyzer off. Connect USB-C to the computer. | Nothing on the analyzer screen. |
 | 3 | Press and hold the knob, and switch on. | A new disk on the computer. The analyzer shows its loader screen, not the normal start. |
-| 4 | Copy `update.bin` to the top level of that disk. Copy `STATIO.LNG` too if you need it. | The copy finishes. |
+| 4 | Copy `update.bin` to the top level of that disk. If you use a language other than English, copy `STATIO.LNG` too, at every update. | The copy finishes. |
 | 5 | Eject the disk on the computer. | The disk goes away. |
 | 6 | Switch off, then on. | A dark screen for a moment, the STATIO mark for about 2.5 seconds, then Home. |
-| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.6. |
+| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.7. |
 
 **If no disk appears:** the knob was not held down before the power came on, or
 the cable only charges. Try again with another cable.
@@ -682,7 +682,7 @@ Press a row to change it. Every change is saved at once.
 
 | Row | Choices | Notes |
 |---|---|---|
-| LANGUAGE | English, Español, Deutsch, Français, 中文, 日本語 | All but English need `STATIO.LNG` on the disk |
+| LANGUAGE | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | All but English need `STATIO.LNG` on the disk |
 | COLORS | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Looks only |
 | LIGHT | Normal, Night, Sun | Night is dim red and keeps your night vision. Sun is black on white for glare. |
 | UNITS | Meters, Feet | Lengths and distances |
@@ -777,7 +777,7 @@ Still stuck? Open an [issue](https://github.com/STATIO-OS/STATIO-VNA/issues).
 Include the version, the HARDWARE CHECK line, what you connected, what you did
 and what you saw. A photo of the screen helps most.
 
-## 14. Known limits in 1.4.6
+## 14. Known limits in 1.4.7
 
 | Limit | What to do about it |
 |---|---|

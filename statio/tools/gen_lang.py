@@ -23,8 +23,8 @@ import gen_fonts  # the firmware's built-in font list, in sv_font_t.id order
 
 CJK_DIR = os.environ.get("CJK_FONTS", os.path.join(HERE, "cjk"))
 CJK_TTF = {"zh": "NotoSansSC[wght].ttf", "ja": "NotoSansJP[wght].ttf"}
-LANGS = ["en", "es", "de", "fr", "zh", "ja"]          # index = SV_LANG_*
-NAMES = ["ENGLISH", "ESPAÑOL", "DEUTSCH", "FRANÇAIS", "中文", "日本語"]
+LANGS = ["en", "es", "de", "fr", "zh", "ja", "it", "pt"]          # index = SV_LANG_*
+NAMES = ["ENGLISH", "ESPAÑOL", "DEUTSCH", "FRANÇAIS", "中文", "日本語", "ITALIANO", "PORTUGUÊS"]
 NAMES_SCRIPT = {"中": "zh", "文": "zh", "日": "ja", "本": "ja", "語": "ja"}
 AREA_MAX = 12288
 CACHE_MAX = 992        # largest glyph slot the firmware cache takes (PC_SZ in sv_lang.c)

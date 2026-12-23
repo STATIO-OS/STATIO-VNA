@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include "sv_gfx.h"
 
-enum { SV_LANG_EN, SV_LANG_ES, SV_LANG_DE, SV_LANG_FR, SV_LANG_ZH, SV_LANG_JA, SV_LANG_COUNT };
+enum { SV_LANG_EN, SV_LANG_ES, SV_LANG_DE, SV_LANG_FR, SV_LANG_ZH, SV_LANG_JA, SV_LANG_IT, SV_LANG_PT, SV_LANG_COUNT };
 
 /* The text in the current language for an English string; the English
    string itself when there is no translation. */

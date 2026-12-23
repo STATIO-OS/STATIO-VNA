@@ -6,7 +6,7 @@ DeepVNA 101 bootloader layout in `gcc/`.
 
 ## What you need
 
-- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`. The 1.4.6
+- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`. The 1.4.7
   release was built with Arm GNU Toolchain 14.2.Rel1 on macOS.
 - STM32CubeF1 v1.8.0 from STMicroelectronics
   (github.com/STMicroelectronics/STM32CubeF1, tag `v1.8.0`). The build uses
@@ -86,8 +86,8 @@ the NT35510 start-up is tried and Settings, Hardware check shows `NO INIT`.
     cd statio/sim && make && mkdir -p out && ./statio-vna-sim
 
 Each screen is written to `out/` as a PPM image. With `STATIO.LNG` in the
-folder (or `SV_LNG` pointing at it), `SV_LANG_IDX=1` to `5` runs the same
-screens in Spanish, German, French, Chinese or Japanese.
+folder (or `SV_LNG` pointing at it), `SV_LANG_IDX=1` to `7` runs the same
+screens in Spanish, German, French, Chinese, Japanese, Italian or Portuguese.
 
 ## Languages
 
@@ -140,4 +140,4 @@ The NanoVNA-F commands stay. Added:
 
 - `scan {start Hz} {stop Hz} [points] [outmask]` up to 1001 points, 101 per
   sweep on one grid; outmask 1 frequency, 2 S11, 4 S21 (NanoVNA-H format).
-- `info`, `version` (`STATIO-VNA-1.4.6`), `vbat` (battery in mV).
+- `info`, `version` (`STATIO-VNA-1.4.7`), `vbat` (battery in mV).

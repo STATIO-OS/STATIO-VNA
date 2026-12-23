@@ -37,7 +37,8 @@ typedef struct {
 } pack_t;
 
 static const char *const NAMES[SV_LANG_COUNT] = {
-  "ENGLISH", "ESPA\xC3\x91OL", "DEUTSCH", "FRAN\xC3\x87" "AIS", "\xE4\xB8\xAD\xE6\x96\x87", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E"
+  "ENGLISH", "ESPA\xC3\x91OL", "DEUTSCH", "FRAN\xC3\x87" "AIS", "\xE4\xB8\xAD\xE6\x96\x87", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E",
+  "ITALIANO", "PORTUGU\xC3\x8AS"
 };
 
 static int cur;                                /* SV_LANG_* in use */

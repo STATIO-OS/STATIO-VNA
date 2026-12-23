@@ -34,7 +34,7 @@ The application starts at 0x08010000, above the bootloader.
 
 - The STATIO VNA boot screen for about 2.5 s (a press skips it), then Home.
 - Check the version: Home, Settings. The line under the settings reads
-  FIRMWARE and STATIO VNA 1.4.6 in large type. If it is not there, the copy
+  FIRMWARE and STATIO VNA 1.4.7 in large type. If it is not there, the copy
   did not take (versions before 1.4.2 have no such line): flash again.
   The NanoVNA-F start screen may show for a moment before it.
 - If the screen stays dark or shows noise, switch off and go straight to

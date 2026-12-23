@@ -1,4 +1,5 @@
-# Writes strings.tsv: English key, then Spanish, German, French, Simplified Chinese, Japanese.
+# Writes strings.tsv: English key, then Spanish, German, French, Simplified Chinese, Japanese,
+# then Italian and Brazilian Portuguese from it_pt.py.
 # Keys match the firmware text exactly: "·" is the middle dot, "\n" a line break,
 # %1..%4 are filled in by the firmware. Uppercase keys are shown in capitals.
 ROWS = [
@@ -363,12 +364,17 @@ ROWS = [
  "チップ固有の ID。\\nサポート用です。\\n箱やラベルの\\nシリアル番号\\nではありません。"),
 ("SWEEP RUNNING", "BARRIDO EN CURSO", "SWEEP LÄUFT", "BALAYAGE EN COURS", "扫描运行中", "掃引中"),
 ]
-import os
+import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+from it_pt import IT_PT          # Italian and Brazilian Portuguese, keyed by English
+missing = [r[0] for r in ROWS if r[0] not in IT_PT]
+assert not missing, missing
 with open(os.path.join(here, "strings.tsv"), "w", encoding="utf-8") as f:
-    f.write("en\tes\tde\tfr\tzh\tja\n")
+    f.write("en\tes\tde\tfr\tzh\tja\tit\tpt\n")
     for r in ROWS:
         assert len(r) == 6, r
+        r = r + IT_PT[r[0]]
         assert all("\t" not in c for c in r), r
         f.write("\t".join(r) + "\n")
 print(len(ROWS), "rows")

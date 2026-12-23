@@ -1,6 +1,6 @@
 # STATIO VNA Benutzerhandbuch
 
-Für STATIO VNA 1.4.6 auf dem DeepVNA 101 (Hardware 3.2).
+Für STATIO VNA 1.4.7 auf dem DeepVNA 101 (Hardware 3.2).
 
 Dieses Handbuch sagt Ihnen, was zu tun ist, was Sie dabei sehen sollten und was es bedeutet, wenn Sie etwas anderes sehen. Arbeiten Sie die Abschnitte 1 bis 5 einmal durch. Danach gehen Sie direkt zu der Aufgabe, die Sie brauchen.
 
@@ -25,7 +25,7 @@ Die Bildschirme in diesem Handbuch zeichnet der Oberflächencode der Firmware se
 11. [Einstellungen](#11-einstellungen)
 12. [Alle Meldungen und was zu tun ist](#12-alle-meldungen-und-was-zu-tun-ist)
 13. [Fehlersuche](#13-fehlersuche)
-14. [Bekannte Grenzen in 1.4.6](#14-bekannte-grenzen-in-146)
+14. [Bekannte Grenzen in 1.4.7](#14-bekannte-grenzen-in-147)
 15. [Nachschlagen](#15-nachschlagen)
 16. [Kurzkarte](#16-kurzkarte)
 
@@ -69,10 +69,10 @@ STATIO VNA hält seine Einstellungen und Kalibrierungen in einem eigenen Teil de
 | 1 | Laden Sie `update.bin` und `STATIO.LNG` von [Releases](https://github.com/STATIO-OS/STATIO-VNA/releases). | Zwei Dateien. `STATIO.LNG` brauchen Sie, damit das Gerät Deutsch anzeigt. |
 | 2 | Schalten Sie das Gerät aus. Verbinden Sie USB-C mit dem Computer. | Nichts auf dem Bildschirm des Geräts. |
 | 3 | Halten Sie den Drehknopf gedrückt und schalten Sie ein. | Ein neues Laufwerk am Computer. Das Gerät zeigt den Bildschirm des Laders, nicht den normalen Start. |
-| 4 | Kopieren Sie `update.bin` und `STATIO.LNG` in die oberste Ebene dieses Laufwerks. | Der Kopiervorgang wird fertig. |
+| 4 | Kopieren Sie `update.bin` und `STATIO.LNG` in die oberste Ebene dieses Laufwerks. Kopieren Sie bei jedem Update beide. | Der Kopiervorgang wird fertig. |
 | 5 | Werfen Sie das Laufwerk am Computer aus. | Das Laufwerk verschwindet. |
 | 6 | Aus- und wieder einschalten. | Kurz ein dunkler Bildschirm, etwa 2.5 Sekunden das STATIO-Zeichen, dann der Startbildschirm. |
-| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.4.6. |
+| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.4.7. |
 
 **Wenn kein Laufwerk erscheint:** Der Knopf war beim Einschalten noch nicht gedrückt, oder das Kabel kann nur laden. Versuchen Sie es mit einem anderen Kabel noch einmal.
 
@@ -221,12 +221,12 @@ Solange MESSUNG angezeigt wird, lassen Sie die Hände vom Kabel. Eine Kalibrieru
 
 ### Wenn der Bereich nicht passt
 
-Das Gerät merkt sich den letzten Sweep auf einem Messbildschirm. Deckt der gewählte Bereich ihn nicht ab, werden Sie gewarnt. In Version 1.4.6 erscheinen diese beiden Hinweise auf Englisch:
+Das Gerät merkt sich den letzten Sweep auf einem Messbildschirm. Deckt der gewählte Bereich ihn nicht ab, werden Sie gewarnt. Sie sehen:
 
 | Sie sehen | Wann |
 |---|---|
-| DOES NOT COVER YOUR LAST SWEEP (deckt Ihren letzten Sweep nicht ab) | Beim ersten Tippen auf den Bereich |
-| NOT YOUR LAST SWEEP (nicht Ihr letzter Sweep) und die Frequenzen, die außerhalb liegen | Bei Schritt 1, bevor Sie den Offen-Standard aufschrauben |
+| DECKT IHREN LETZTEN SWEEP NICHT AB | Beim ersten Tippen auf den Bereich |
+| NICHT IHR LETZTER SWEEP und die Frequenzen, die außerhalb liegen | Bei Schritt 1, bevor Sie den Offen-Standard aufschrauben |
 
 ![Wenn der Bereich nicht passt](images/manual/cal-warn-step.png)
 
@@ -561,7 +561,7 @@ Drücken Sie auf eine Zeile, um sie zu ändern. Jede Änderung wird sofort gespe
 
 | Zeile | Auswahl | Hinweise |
 |---|---|---|
-| SPRACHE | English, Español, Deutsch, Français, 中文, 日本語 | Alle außer Englisch brauchen `STATIO.LNG` auf dem Laufwerk |
+| SPRACHE | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Alle außer Englisch brauchen `STATIO.LNG` auf dem Laufwerk |
 | FARBEN | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Ändert nur das Aussehen |
 | LICHT | NORMAL, NACHT, SONNE | NACHT ist gedämpftes Rot und schont die Nachtsicht. SONNE ist Schwarz auf Weiß gegen Blendung. |
 | EINHEITEN | METER, FUSS | Längen und Entfernungen |
@@ -582,9 +582,9 @@ STANDARD setzt Farben, Licht, Einheiten, Kabel, Knopf, Ton und Limit zurück. Sp
 | Eintrag | Was es ist |
 |---|---|
 | **HARDWARE** | Das Gerät, für das diese Firmware gebaut ist: DeepVNA 101, HW 3.2. Es wird nicht aus Ihrem Gerät gelesen und beweist also nicht, welche Platine Sie haben. |
-| **UNIT ID** | 24 Buchstaben und Ziffern, die zum Prozessor im Gerät gehören. Keine zwei sind gleich. |
+| **GERÄTE-ID** | 24 Buchstaben und Ziffern, die zum Prozessor im Gerät gehören. Keine zwei sind gleich. |
 
-Die Unit ID unterscheidet ein Gerät vom anderen, wenn Sie um Hilfe bitten. Sie ist **nicht** die Seriennummer auf der Schachtel oder dem Etikett. Die im Bild ist erfunden. In Version 1.4.6 ist der Text in diesem Feld auf Englisch.
+Die GERÄTE-ID unterscheidet ein Gerät vom anderen, wenn Sie um Hilfe bitten. Sie ist **nicht** die Seriennummer auf der Schachtel oder dem Etikett. Die im Bild ist erfunden.
 
 ### Die zwei Zeilen unten
 
@@ -609,7 +609,7 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 | MESSUNG | Wartet auf den ersten Sweep | Warten Sie. Bleibt es stehen, suchen Sie nach dem Feld HALT. |
 | SWEEP ANGEHALTEN / SWEEP LÄUFT | Sie haben doppelt gedrückt | Noch einmal doppelt drücken schaltet um |
 | OHNE KAL | Keine gespeicherte Kalibrierung deckt diesen Sweep ab | Kalibrieren Sie einen Bereich, der ihn enthält |
-| DOES NOT COVER YOUR LAST SWEEP / NOT YOUR LAST SWEEP | Der gewählte Bereich enthält nicht, was Sie zuletzt gemessen haben | Wählen Sie einen passenden, oder machen Sie weiter, wenn Sie etwas anderes messen wollen (Abschnitt 5) |
+| DECKT IHREN LETZTEN SWEEP NICHT AB / NICHT IHR LETZTER SWEEP | Der gewählte Bereich enthält nicht, was Sie zuletzt gemessen haben | Wählen Sie einen passenden, oder machen Sie weiter, wenn Sie etwas anderes messen wollen (Abschnitt 5) |
 | KEINE LAST | Port 1 sieht offen | Prüfen Sie die Verbindungen |
 | KURZ | Port 1 sieht einen Kurzschluss | Suchen Sie eine lose Litze in den Steckern |
 | FLACHER VERLAUF | Überall niedriges SWR | Normal bei einer Kunstlast |
@@ -649,7 +649,7 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 
 Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Nennen Sie die Version, die Zeile HARDWARE-PRÜFUNG, was Sie angeschlossen haben, was Sie getan und was Sie gesehen haben. Am meisten hilft ein Foto des Bildschirms.
 
-## 14. Bekannte Grenzen in 1.4.6
+## 14. Bekannte Grenzen in 1.4.7
 
 | Grenze | Was Sie tun können |
 |---|---|
@@ -660,7 +660,6 @@ Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/ST
 | 101 Punkte auf dem Bildschirm | Verengen Sie den Sweep, um Einzelheiten zu sehen |
 | Über 810 MHz ist das Signal schwächer, und die Werte werden noch mit der Werksfirmware verglichen | Nehmen Sie sie als Anhaltspunkt |
 | Kalibrierungen und Dateien haben kein Datum | Machen Sie sich Notizen |
-| Einige neue Texte erscheinen auf Englisch: die Warnungen zum letzten Sweep, die Hinweiszeile unter KALIBRIEREN und das Feld rechts unter EINSTELLUNGEN | Dieses Handbuch erklärt sie (Abschnitte 5 und 11) |
 
 ## 15. Nachschlagen
 

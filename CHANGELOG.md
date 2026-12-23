@@ -1,5 +1,20 @@
 # Changes
 
+## 1.4.7
+
+- Languages: the text added in 1.4.5 and 1.4.6 is now translated. That covers
+  the Calibrate hint, NOT YOUR LAST SWEEP and the line under it, the HARDWARE
+  and UNIT ID panel and its note, FIRMWARE, THIS BAND ONLY and DOES NOT COVER
+  YOUR LAST SWEEP.
+- Two new languages: Italiano and Português (Brazilian). Pick them in
+  Settings, Language.
+- Chinese and Japanese: GOOD TO GO now reads 天线合格 and アンテナ良好, which
+  say the antenna passed. The old wording could be read as permission to
+  transmit.
+- New STATIO.LNG. Copy it to the analyzer along with update.bin.
+- The translations are machine made and have not been checked by native
+  speakers. Corrections are welcome.
+
 ## 1.4.6
 
 - Start-up: the stock NanoVNA-F screen no longer flashes before STATIO VNA.

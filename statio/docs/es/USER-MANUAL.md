@@ -1,6 +1,6 @@
 # Manual de usuario de STATIO VNA
 
-Para STATIO VNA 1.4.6 en el DeepVNA 101 (hardware 3.2).
+Para STATIO VNA 1.4.7 en el DeepVNA 101 (hardware 3.2).
 
 Este manual le dice qué hacer, qué debe ver al hacerlo y qué significa si ve otra cosa. Recorra las secciones 1 a 5 una vez. Después, vaya directamente a la tarea que necesite.
 
@@ -25,7 +25,7 @@ Las pantallas de este manual las dibuja el propio código de interfaz del firmwa
 11. [Ajustes](#11-ajustes)
 12. [Todos los mensajes y qué hacer](#12-todos-los-mensajes-y-qué-hacer)
 13. [Solución de problemas](#13-solución-de-problemas)
-14. [Límites conocidos de la 1.4.6](#14-límites-conocidos-de-la-146)
+14. [Límites conocidos de la 1.4.7](#14-límites-conocidos-de-la-147)
 15. [Referencia](#15-referencia)
 16. [Tarjeta rápida](#16-tarjeta-rápida)
 
@@ -69,10 +69,10 @@ STATIO VNA guarda sus ajustes y calibraciones en su propia parte de la memoria. 
 | 1 | Descargue `update.bin` y `STATIO.LNG` de [Releases](https://github.com/STATIO-OS/STATIO-VNA/releases). | Dos archivos. `STATIO.LNG` hace falta para usar el analizador en español. |
 | 2 | Apague el analizador. Conecte el USB-C a la computadora. | Nada en la pantalla del analizador. |
 | 3 | Mantenga pulsada la perilla y encienda. | Un disco nuevo en la computadora. El analizador muestra la pantalla del cargador, no el arranque normal. |
-| 4 | Copie `update.bin` y `STATIO.LNG` en la raíz de ese disco. | La copia termina. |
+| 4 | Copie `update.bin` y `STATIO.LNG` en la raíz de ese disco. Copie los dos en cada actualización. | La copia termina. |
 | 5 | Expulse el disco en la computadora. | El disco desaparece. |
 | 6 | Apague y vuelva a encender. | La pantalla oscura un momento, el símbolo de STATIO unos 2.5 segundos y luego Inicio. |
-| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.4.6. |
+| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.4.7. |
 
 **Si no aparece ningún disco:** la perilla no estaba pulsada antes de encender, o el cable solo sirve para cargar. Pruebe otra vez con otro cable.
 
@@ -221,12 +221,12 @@ Mientras diga MIDIENDO, no toque el cable. La calibración queda guardada en el 
 
 ### Cuando avisa de que el rango no coincide
 
-El analizador recuerda el último barrido que hizo en una pantalla de medida. Si el rango que elige no lo cubre, le avisa. En la versión 1.4.6 estos dos avisos aparecen en inglés:
+El analizador recuerda el último barrido que hizo en una pantalla de medida. Si el rango que elige no lo cubre, le avisa. Verá:
 
 | Ve | Cuándo |
 |---|---|
-| DOES NOT COVER YOUR LAST SWEEP (no cubre su último barrido) | Al tocar el rango por primera vez |
-| NOT YOUR LAST SWEEP (no es su último barrido), y las frecuencias que quedan fuera | En el paso 1, antes de poner el abierto |
+| NO CUBRE SU ÚLTIMO BARRIDO | Al tocar el rango por primera vez |
+| NO ES SU ÚLTIMO BARRIDO, y las frecuencias que quedan fuera | En el paso 1, antes de poner el abierto |
 
 ![Cuando avisa de que el rango no coincide](images/manual/cal-warn-step.png)
 
@@ -561,7 +561,7 @@ Pulse una fila para cambiarla. Cada cambio se guarda al momento.
 
 | Fila | Opciones | Notas |
 |---|---|---|
-| IDIOMA | English, Español, Deutsch, Français, 中文, 日本語 | Todos menos el inglés necesitan `STATIO.LNG` en el disco |
+| IDIOMA | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Todos menos el inglés necesitan `STATIO.LNG` en el disco |
 | COLORES | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Solo cambia el aspecto |
 | LUZ | NORMAL, NOCHE, SOL | NOCHE es rojo tenue y conserva su visión nocturna. SOL es negro sobre blanco, para el resplandor. |
 | UNIDADES | METROS, PIES | Longitudes y distancias |
@@ -582,9 +582,9 @@ VALORES INICIALES restablece los colores, la luz, las unidades, el cable, la per
 | Elemento | Qué es |
 |---|---|
 | **HARDWARE** | El analizador para el que está hecho este firmware: DeepVNA 101, HW 3.2. No se lee de su equipo, así que no demuestra qué placa tiene. |
-| **UNIT ID** | 24 letras y números que pertenecen al procesador interno. No hay dos iguales. |
+| **ID DEL EQUIPO** | 24 letras y números que pertenecen al procesador interno. No hay dos iguales. |
 
-El Unit ID sirve para distinguir un analizador de otro cuando pide ayuda. **No** es el número de serie de la caja ni de la etiqueta. El de la imagen es inventado. En la versión 1.4.6 el texto de este panel aparece en inglés.
+El ID DEL EQUIPO sirve para distinguir un analizador de otro cuando pide ayuda. **No** es el número de serie de la caja ni de la etiqueta. El de la imagen es inventado.
 
 ### Las dos líneas de abajo
 
@@ -609,7 +609,7 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | BARRIENDO | Espera el primer barrido | Espere. Si no desaparece, busque la etiqueta PAUSA. |
 | BARRIDO EN PAUSA / BARRIDO EN CURSO | Hizo una doble pulsación | Otra doble pulsación lo cambia de nuevo |
 | SIN CAL | Ninguna calibración guardada cubre este barrido | Calibre un rango que lo contenga |
-| DOES NOT COVER YOUR LAST SWEEP / NOT YOUR LAST SWEEP | El rango que eligió calibrar no contiene lo último que midió | Elija uno que sí, o siga si va a medir otra cosa (sección 5) |
+| NO CUBRE SU ÚLTIMO BARRIDO / NO ES SU ÚLTIMO BARRIDO | El rango que eligió calibrar no contiene lo último que midió | Elija uno que sí, o siga si va a medir otra cosa (sección 5) |
 | SIN CARGA | El puerto 1 ve un abierto | Revise las conexiones |
 | CORTO | El puerto 1 ve un corto | Busque un hilo suelto en los conectores |
 | RESPUESTA PLANA | ROE baja en todas partes | Normal con una carga ficticia |
@@ -649,7 +649,7 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 
 ¿Sigue sin funcionar? Abra un [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Incluya la versión, la línea HARDWARE, qué conectó, qué hizo y qué vio. Lo que más ayuda es una foto de la pantalla.
 
-## 14. Límites conocidos de la 1.4.6
+## 14. Límites conocidos de la 1.4.7
 
 | Límite | Qué hacer |
 |---|---|
@@ -660,7 +660,6 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | 101 puntos en pantalla | Estreche el barrido para ver detalles |
 | Por encima de 810 MHz hay menos señal, y las lecturas aún se están comparando con el firmware de fábrica | Tómelas como orientación |
 | Las calibraciones y los archivos no llevan fecha | Tome notas |
-| Algunos textos nuevos aparecen en inglés: los avisos sobre el último barrido, la línea de ayuda de CALIBRAR y el panel de AJUSTES | Este manual explica su significado (secciones 5 y 11) |
 
 ## 15. Referencia
 

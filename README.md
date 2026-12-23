@@ -10,13 +10,13 @@ answer, move on.
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.6** for the DeepVNA 101, hardware 3.2.
+**Version 1.4.7** for the DeepVNA 101, hardware 3.2.
 
 | | |
 |---|---|
 | Hardware | DeepVNA 101 (HW3.2), STM32F103, Si5351, either display panel |
 | Range | 50 kHz to 1350 MHz, 101 points per sweep on screen |
-| Languages | English, Español, Deutsch, Français, 中文, 日本語 |
+| Languages | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português |
 | Base | NanoVNA-F by BH5HNU, commit `d572917` |
 | License | GPL-3.0 |
 
@@ -61,6 +61,8 @@ In other languages:
 | Français | [open](statio/docs/fr/USER-MANUAL.md) | [open](statio/docs/fr/FIELD-GUIDE.md) | [PDF](statio/docs/fr/QUICK-START.pdf) |
 | 中文 | [open](statio/docs/zh/USER-MANUAL.md) | [open](statio/docs/zh/FIELD-GUIDE.md) | [PDF](statio/docs/zh/QUICK-START.pdf) |
 | 日本語 | [open](statio/docs/ja/USER-MANUAL.md) | [open](statio/docs/ja/FIELD-GUIDE.md) | [PDF](statio/docs/ja/QUICK-START.pdf) |
+| Italiano | [open](statio/docs/it/USER-MANUAL.md) | [open](statio/docs/it/FIELD-GUIDE.md) | [PDF](statio/docs/it/QUICK-START.pdf) |
+| Português | [open](statio/docs/pt/USER-MANUAL.md) | [open](statio/docs/pt/FIELD-GUIDE.md) | [PDF](statio/docs/pt/QUICK-START.pdf) |
 
 The English guides are the master copies. The others are translations that have not
 yet been checked by native speakers. Corrections are welcome in Issues.
@@ -123,8 +125,8 @@ your night vision) and Sun (high contrast for glare) over any palette.
 
 ## Languages
 
-English, Spanish, German, French, Simplified Chinese and Japanese. English is
-built in. The other five come in one file, `STATIO.LNG`, copied to the
+English, Spanish, German, French, Simplified Chinese, Japanese, Italian and
+Brazilian Portuguese. English is built in. The other seven come in one file, `STATIO.LNG`, copied to the
 analyzer's disk next to `update.bin`; then pick one in Settings, Language.
 Band names, cable types, units and the palette names stay as they are.
 
@@ -158,8 +160,8 @@ for this project and is published with their written permission.
 ## Which version is on my analyzer?
 
 Open Settings. The line under the settings reads FIRMWARE, then the version
-in large type (STATIO VNA 1.4.6). Over USB, the `version` command answers
-`STATIO-VNA-1.4.6`. Versions before 1.4.2 show it only over USB.
+in large type (STATIO VNA 1.4.7). Over USB, the `version` command answers
+`STATIO-VNA-1.4.7`. Versions before 1.4.2 show it only over USB.
 
 ## USB commands
 

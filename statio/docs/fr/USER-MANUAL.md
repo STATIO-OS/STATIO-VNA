@@ -1,6 +1,6 @@
 # Manuel de l’utilisateur STATIO VNA
 
-Pour STATIO VNA 1.4.6 sur le DeepVNA 101 (matériel 3.2).
+Pour STATIO VNA 1.4.7 sur le DeepVNA 101 (matériel 3.2).
 
 Ce manuel vous dit quoi faire, ce que vous devez voir en le faisant et ce que cela signifie si vous voyez autre chose. Suivez une fois les sections 1 à 5. Ensuite, allez directement à la tâche dont vous avez besoin.
 
@@ -25,7 +25,7 @@ Les écrans de ce manuel sont dessinés par le code d’interface du micrologici
 11. [Réglages](#11-réglages)
 12. [Tous les messages et quoi faire](#12-tous-les-messages-et-quoi-faire)
 13. [Dépannage](#13-dépannage)
-14. [Limites connues de la 1.4.6](#14-limites-connues-de-la-146)
+14. [Limites connues de la 1.4.7](#14-limites-connues-de-la-147)
 15. [Référence](#15-référence)
 16. [Carte rapide](#16-carte-rapide)
 
@@ -69,10 +69,10 @@ STATIO VNA garde ses réglages et ses étalonnages dans sa propre partie de la m
 | 1 | Téléchargez `update.bin` et `STATIO.LNG` depuis les [Releases](https://github.com/STATIO-OS/STATIO-VNA/releases). | Deux fichiers. `STATIO.LNG` est nécessaire pour utiliser l’analyseur en français. |
 | 2 | Éteignez l’analyseur. Reliez l’USB-C à l’ordinateur. | Rien sur l’écran de l’analyseur. |
 | 3 | Maintenez la molette enfoncée et allumez. | Un nouveau disque sur l’ordinateur. L’analyseur affiche l’écran de son chargeur, pas le démarrage normal. |
-| 4 | Copiez `update.bin` et `STATIO.LNG` à la racine de ce disque. | La copie se termine. |
+| 4 | Copiez `update.bin` et `STATIO.LNG` à la racine de ce disque. Copiez les deux à chaque mise à jour. | La copie se termine. |
 | 5 | Éjectez le disque sur l’ordinateur. | Le disque disparaît. |
 | 6 | Éteignez, puis rallumez. | Un écran noir un instant, le symbole STATIO environ 2.5 secondes, puis l’accueil. |
-| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique FIRMWARE, STATIO VNA 1.4.6. |
+| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique MICROLOGICIEL, STATIO VNA 1.4.7. |
 
 **Si aucun disque n’apparaît :** la molette n’était pas enfoncée avant la mise sous tension, ou le câble ne fait que charger. Réessayez avec un autre câble.
 
@@ -221,12 +221,12 @@ Tant que MESURE est affiché, ne touchez pas le câble. L’étalonnage est gard
 
 ### Quand la gamme ne correspond pas
 
-L’analyseur se souvient du dernier balayage fait sur un écran de mesure. Si la gamme choisie ne le couvre pas, il vous avertit. Dans la version 1.4.6, ces deux messages s’affichent en anglais :
+L’analyseur se souvient du dernier balayage fait sur un écran de mesure. Si la gamme choisie ne le couvre pas, il vous avertit. Vous voyez :
 
 | Vous voyez | Quand |
 |---|---|
-| DOES NOT COVER YOUR LAST SWEEP (ne couvre pas votre dernier balayage) | Au premier toucher sur la gamme |
-| NOT YOUR LAST SWEEP (pas votre dernier balayage), et les fréquences qui sont en dehors | À l’étape 1, avant de placer l’ouvert |
+| NE COUVRE PAS VOTRE DERNIER BALAYAGE | Au premier toucher sur la gamme |
+| PAS VOTRE DERNIER BALAYAGE, et les fréquences qui sont en dehors | À l’étape 1, avant de placer l’ouvert |
 
 ![Quand la gamme ne correspond pas](images/manual/cal-warn-step.png)
 
@@ -561,7 +561,7 @@ Appuyez sur une ligne pour la changer. Chaque changement est enregistré aussit�
 
 | Ligne | Choix | Notes |
 |---|---|---|
-| LANGUE | English, Español, Deutsch, Français, 中文, 日本語 | Toutes sauf l’anglais ont besoin de `STATIO.LNG` sur le disque |
+| LANGUE | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Toutes sauf l’anglais ont besoin de `STATIO.LNG` sur le disque |
 | COULEURS | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Ne change que l’apparence |
 | LUMIÈRE | NORMAL, NUIT, SOLEIL | NUIT est un rouge sombre qui préserve la vision nocturne. SOLEIL est en noir sur blanc, contre l’éblouissement. |
 | UNITÉS | MÈTRES, PIEDS | Longueurs et distances |
@@ -581,14 +581,14 @@ PAR DÉFAUT remet les couleurs, la lumière, les unités, le câble, la molette,
 
 | Élément | Ce que c’est |
 |---|---|
-| **HARDWARE** | L’analyseur pour lequel ce micrologiciel est fait : DeepVNA 101, HW 3.2. Ce n’est pas lu dans votre appareil, donc cela ne prouve pas quelle carte vous avez. |
-| **UNIT ID** | 24 lettres et chiffres qui appartiennent au processeur interne. Il n’y en a pas deux pareils. |
+| **MATÉRIEL** | L’analyseur pour lequel ce micrologiciel est fait : DeepVNA 101, HW 3.2. Ce n’est pas lu dans votre appareil, donc cela ne prouve pas quelle carte vous avez. |
+| **ID APPAREIL** | 24 lettres et chiffres qui appartiennent au processeur interne. Il n’y en a pas deux pareils. |
 
-L’Unit ID sert à distinguer un analyseur d’un autre quand vous demandez de l’aide. Ce **n’est pas** le numéro de série de la boîte ou de l’étiquette. Celui de l’image est inventé. Dans la version 1.4.6, le texte de ce panneau est en anglais.
+L’ID APPAREIL sert à distinguer un analyseur d’un autre quand vous demandez de l’aide. Ce **n’est pas** le numéro de série de la boîte ou de l’étiquette. Celui de l’image est inventé.
 
 ### Les deux lignes du bas
 
-**FIRMWARE** est la version en service.
+**MICROLOGICIEL** est la version en service.
 
 **TEST MATÉRIEL**, sur la ligne du bas, est un autotest actualisé environ chaque seconde. Vous devez voir :
 
@@ -609,7 +609,7 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 | BALAYAGE | Attend le premier balayage | Attendez. S’il reste affiché, cherchez l’étiquette PAUSE. |
 | BALAYAGE EN PAUSE / BALAYAGE EN COURS | Vous avez fait un double appui | Un autre double appui inverse l’état |
 | NON ÉTAL | Aucun étalonnage enregistré ne couvre ce balayage | Étalonnez une gamme qui le contient |
-| DOES NOT COVER YOUR LAST SWEEP / NOT YOUR LAST SWEEP | La gamme choisie ne contient pas votre dernière mesure | Prenez-en une qui la contient, ou continuez si vous allez mesurer autre chose (section 5) |
+| NE COUVRE PAS VOTRE DERNIER BALAYAGE / PAS VOTRE DERNIER BALAYAGE | La gamme choisie ne contient pas votre dernière mesure | Prenez-en une qui la contient, ou continuez si vous allez mesurer autre chose (section 5) |
 | PAS DE CHARGE | Le port 1 voit un circuit ouvert | Vérifiez les branchements |
 | COURT | Le port 1 voit un court-circuit | Cherchez un brin égaré dans les connecteurs |
 | RÉPONSE PLATE | ROS faible partout | Normal avec une charge fictive |
@@ -649,7 +649,7 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 
 Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Indiquez la version, la ligne TEST MATÉRIEL, ce que vous avez branché, ce que vous avez fait et ce que vous avez vu. Le plus utile est une photo de l’écran.
 
-## 14. Limites connues de la 1.4.6
+## 14. Limites connues de la 1.4.7
 
 | Limite | Que faire |
 |---|---|
@@ -660,7 +660,6 @@ Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/is
 | 101 points à l’écran | Resserrez le balayage pour voir les détails |
 | Au-dessus de 810 MHz, le signal est plus faible et les mesures sont encore comparées au micrologiciel d’usine | Prenez-les comme une indication |
 | Ni les étalonnages ni les fichiers n’ont de date | Gardez une note |
-| Quelques textes récents s’affichent en anglais : les avertissements sur le dernier balayage, la ligne d’aide de ÉTALONNER et le panneau de RÉGLAGES | Ce manuel en donne le sens (sections 5 et 11) |
 
 ## 15. Référence
 
