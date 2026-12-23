@@ -332,3 +332,11 @@ void sv_glue_diag_update(void) {
   sv_ui_diag_changed();
 }
 const char *sv_port_diag(void) { return diag; }
+/* The STM32F103's 96-bit unique ID (reference manual RM0008, 30.2). */
+const char *sv_port_unit_id(void) {
+  static char s[25];
+  if (!s[0]) { static const char H[] = "0123456789ABCDEF"; const volatile uint32_t *u = (const volatile uint32_t *)0x1FFFF7E8;
+    for (int w = 0; w < 3; w++) for (int b = 0; b < 8; b++) s[w * 8 + b] = H[(u[2 - w] >> (28 - 4 * b)) & 15];
+    s[24] = 0; }
+  return s;
+}

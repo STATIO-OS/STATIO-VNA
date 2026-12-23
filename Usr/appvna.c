@@ -2258,8 +2258,11 @@ void app_init(void)
   /* LCD 初始化 */
   nt35510_init();
   osDelay(100);    //
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_3, 1500);
+  {                /* STATIO: the screen is STATIO's from here, so the stock screen never draws */
+    extern volatile uint8_t lcd_statio_owns;
+    lcd_statio_owns = 1;
+  }
+  /* STATIO: the backlight comes on after the first STATIO screen is drawn (below) */
   // HAL_GPIO_WritePin(LED_PWM_GPIO_Port, LED_PWM_Pin, GPIO_PIN_SET);
 
   // ctp_init();
@@ -2295,6 +2298,8 @@ void app_init(void)
     extern void sv_glue_init(void);
     sv_glue_init();
   }
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);            /* backlight on: the start screen appears whole */
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_3, 1500);
 
   BEEP_ON();
   osDelay(100);

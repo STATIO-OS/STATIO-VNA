@@ -351,12 +351,29 @@ static void paint_soft(void) {
   for (int i = 0; i < 6; i++) {
     sv_rect_t r = sk_rect(i);
     if (!sv_tile_hit(r.x - 4, r.y - 4, r.w + 8, r.h + 8)) continue;
+    if (i >= nsk && scr == SV_SCR_SET) continue;          /* Settings: the unit panel sits there */
     if (i >= nsk) { sv_rrect(r.x, r.y, r.w, r.h, 10, 0xFFFF, 4, sv_th->c2, 70); continue; }
     int f = focused_sk(i);
     sv_glass(r.x, r.y, r.w, r.h, 10, f);
     if (SK[i].on) sv_fill(r.x + 4, r.y + 12, 3, r.h - 24, sv_th->hot);
     sv_text(&sv_pc12, r.x + 12, r.y + 8, SK[i].k, sv_th->c3, 0);
     sv_text(&sv_sb20, r.x + 12, r.y + 30, SK[i].v, SK[i].dis ? sv_th->c3 : f ? sv_th->acct : SK[i].on ? sv_th->hot : sv_th->c5, 0);
+  }
+  if (scr == SV_SCR_SET) {                /* this unit: the hardware it is built for, and the chip's own ID */
+    sv_rect_t r = R(651, 108, 144, 335);
+    if (!sv_tile_hit(r.x - 4, r.y - 4, r.w + 8, r.h + 8)) return;
+    sv_glass(r.x, r.y, r.w, r.h, 10, 0);
+    int x = r.x + 12, y = r.y + 10;
+    sv_text(&sv_pc12, x, y, "HARDWARE", sv_th->c3, 0);
+    sv_text(&sv_pc15, x, y + 18, "DEEPVNA 101", sv_th->c5, 0);
+    sv_text(&sv_pc15, x, y + 38, "HW 3.2", sv_th->c5, 0);
+    sv_text(&sv_pc12, x, y + 72, "UNIT ID", sv_th->c3, 0);
+    const char *id = sv_port_unit_id();
+    if (!id || !id[0]) sv_text(&sv_pc15, x, y + 90, "NOT KNOWN", sv_th->c5, 0);
+    else for (int l = 0; l < 3 && (int)strlen(id) >= l * 8 + 8; l++) {    /* 24 digits: three lines of 4 + 4 */
+      char g[10]; memcpy(g, id + l * 8, 4); g[4] = ' '; memcpy(g + 5, id + l * 8 + 4, 4); g[9] = 0;
+      sv_text(&sv_pc15, x, y + 90 + l * 20, g, sv_th->acct, 0); }
+    sv_lines(&sv_pr14, x, y + 162, 18, "The chip's own ID,\nfor support. It is\nnot the serial\nnumber on the box\nor the label.", sv_th->c3);
   }
 }
 

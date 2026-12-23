@@ -6,7 +6,7 @@ DeepVNA 101 bootloader layout in `gcc/`.
 
 ## What you need
 
-- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`. The 1.4.5
+- `arm-none-eabi-gcc` (GNU Arm Embedded toolchain) and `make`. The 1.4.6
   release was built with Arm GNU Toolchain 14.2.Rel1 on macOS.
 - STM32CubeF1 v1.8.0 from STMicroelectronics
   (github.com/STMicroelectronics/STM32CubeF1, tag `v1.8.0`). The build uses
@@ -140,4 +140,4 @@ The NanoVNA-F commands stay. Added:
 
 - `scan {start Hz} {stop Hz} [points] [outmask]` up to 1001 points, 101 per
   sweep on one grid; outmask 1 frequency, 2 S11, 4 S21 (NanoVNA-H format).
-- `info`, `version` (`STATIO-VNA-1.4.5`), `vbat` (battery in mV).
+- `info`, `version` (`STATIO-VNA-1.4.6`), `vbat` (battery in mV).

@@ -4,5 +4,5 @@
  */
 #ifndef SV_VERSION_H
 #define SV_VERSION_H
-#define SV_FW_VERSION "1.4.5"
+#define SV_FW_VERSION "1.4.6"
 #endif

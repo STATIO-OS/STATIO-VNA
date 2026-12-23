@@ -18,6 +18,7 @@ float sv_port_fmin_mhz(void);
 float sv_port_fmax_mhz(void);
 int   sv_port_battery_mv(void);
 void  sv_port_cal_raw(char *out, int len);
+const char *sv_port_unit_id(void);           /* the processor's own ID as hex digits, "" when not known */
 const char *sv_port_diag(void);              /* one-line hardware check, empty when not supported */   /* last cal reading, for the wrong-standard screen */   /* battery voltage in mV, 0 when not known */
 
 /* Ask for a sweep. The firmware calls sv_ui_on_sweep() when it has one, and

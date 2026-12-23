@@ -1,5 +1,14 @@
 # Changes
 
+## 1.4.6
+
+- Start-up: the stock NanoVNA-F screen no longer flashes before STATIO VNA.
+  The screen stays dark until the STATIO start screen is drawn, then appears
+  whole instead of drawing from the top down.
+- Settings shows the hardware this firmware is built for (DeepVNA 101,
+  HW 3.2) and a Unit ID read from the processor, for support. The Unit ID is
+  the chip's own ID, not the serial number on the box or the label.
+
 ## 1.4.5
 
 - The sweep stops while the keypad or any other pop-up is open, and starts

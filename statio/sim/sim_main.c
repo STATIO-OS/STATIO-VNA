@@ -51,6 +51,7 @@ void sv_port_beep(int hz, int d) { (void)hz; (void)d; }
 float sv_port_fmin_mhz(void) { return .05f; }
 float sv_port_fmax_mhz(void) { return 1350; }
 int sv_port_battery_mv(void) { return 3920; }
+const char *sv_port_unit_id(void) { return "0D4F0B36A2E71C5904C83E17"; }
 const char *sv_port_diag(void) { return "CODEC 1500/S  REF 18342  SIG 9120  SI5351 OK  AIC OK  ADC 1489/1902  LCD RM68120"; }
 void sv_port_cal_raw(char *o, int n) { strncpy(o, "RAW 0.93 AT 178 DEG  MATCH +0.98", (size_t)n - 1); o[n - 1] = 0; }
 
