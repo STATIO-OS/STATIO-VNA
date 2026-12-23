@@ -1,4 +1,4 @@
-# STATIO VNA
+# # STATIO VNA: alternative firmware for the DeepVNA 101 (HW3.2)
 STATIO VNA is free, open source firmware for the DeepVNA 101 handheld antenna
 analyzer and vector network analyzer (HW3.2), built on the open NanoVNA-F
 firmware. It turns the analyzer into a field instrument: pick a job, read the
