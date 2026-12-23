@@ -45,10 +45,25 @@ The bench test and how to go back to the factory firmware are in
 
 ## Manuals
 
+- [Quick Start Guide](statio/docs/QUICK-START.pdf): one page to print, with every menu
+  and key on a map.
 - [STATIO VNA User Manual](statio/docs/USER-MANUAL.md): every screen, what you
   should see at each step, and what to do when you see something else.
 - [DeepVNA 101 Field Guide](statio/docs/FIELD-GUIDE.md): the common jobs, step by
   step, for the factory firmware and STATIO VNA side by side.
+
+In other languages:
+
+| | User Manual | Field Guide | Quick Start |
+|---|---|---|---|
+| Español | [open](statio/docs/es/USER-MANUAL.md) | [open](statio/docs/es/FIELD-GUIDE.md) | [PDF](statio/docs/es/QUICK-START.pdf) |
+| Deutsch | [open](statio/docs/de/USER-MANUAL.md) | [open](statio/docs/de/FIELD-GUIDE.md) | [PDF](statio/docs/de/QUICK-START.pdf) |
+| Français | [open](statio/docs/fr/USER-MANUAL.md) | [open](statio/docs/fr/FIELD-GUIDE.md) | [PDF](statio/docs/fr/QUICK-START.pdf) |
+| 中文 | [open](statio/docs/zh/USER-MANUAL.md) | [open](statio/docs/zh/FIELD-GUIDE.md) | [PDF](statio/docs/zh/QUICK-START.pdf) |
+| 日本語 | [open](statio/docs/ja/USER-MANUAL.md) | [open](statio/docs/ja/FIELD-GUIDE.md) | [PDF](statio/docs/ja/QUICK-START.pdf) |
+
+The English guides are the master copies. The others are translations that have not
+yet been checked by native speakers. Corrections are welcome in Issues.
 
 ## What it does
 

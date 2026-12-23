@@ -1,6 +1,8 @@
 # STATIO VNA User Manual
 
-For STATIO VNA 1.4.4 on the DeepVNA 101 (hardware 3.2).
+English | [Español](es/USER-MANUAL.md) | [Deutsch](de/USER-MANUAL.md) | [Français](fr/USER-MANUAL.md) | [中文](zh/USER-MANUAL.md) | [日本語](ja/USER-MANUAL.md)
+
+For STATIO VNA 1.4.6 on the DeepVNA 101 (hardware 3.2).
 
 This manual tells you what to do, what you should see when you do it, and what
 it means when you see something else. Work through sections 1 to 5 once. After
@@ -30,7 +32,7 @@ added for this manual.
 11. [Settings](#11-settings)
 12. [Every message and what to do](#12-every-message-and-what-to-do)
 13. [Troubleshooting](#13-troubleshooting)
-14. [Known limits in 1.4.4](#14-known-limits-in-144)
+14. [Known limits in 1.4.6](#14-known-limits-in-146)
 15. [Reference](#15-reference)
 16. [Quick card](#16-quick-card)
 
@@ -47,7 +49,7 @@ added for this manual.
 | PORT 1 | Sends the test signal and listens for what comes back. Every antenna and cable job uses this port alone. |
 | PORT 2 | Listens to what comes through. Only used for S21 in the Analyzer: filters, attenuators, amplifiers with enough attenuation. |
 | Knob | Turn, press, hold. It does everything the touch screen does. |
-| Touch screen | Tap a tile, a row or a key. It answers when you lift your finger. |
+| Touch screen | Tap a tile, a row or a key. Keypad keys answer as soon as you touch them. Everything else answers when you lift your finger. |
 | Power switch | On and off. |
 | USB-C | Charging, the analyzer's disk (section 2) and the USB console (section 15). |
 
@@ -81,8 +83,8 @@ It does not write over the factory ones.
 | 3 | Press and hold the knob, and switch on. | A new disk on the computer. The analyzer shows its loader screen, not the normal start. |
 | 4 | Copy `update.bin` to the top level of that disk. Copy `STATIO.LNG` too if you need it. | The copy finishes. |
 | 5 | Eject the disk on the computer. | The disk goes away. |
-| 6 | Switch off, then on. | The STATIO mark for about 2.5 seconds, then Home. |
-| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.4. |
+| 6 | Switch off, then on. | A dark screen for a moment, the STATIO mark for about 2.5 seconds, then Home. |
+| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.6. |
 
 **If no disk appears:** the knob was not held down before the power came on, or
 the cable only charges. Try again with another cable.
@@ -90,7 +92,7 @@ the cable only charges. Try again with another cable.
 **If the version line shows the old number:** the copy did not finish before the
 power went off. Do it again and wait for the eject.
 
-**If the screen stays dark or shows noise:** go back to the factory firmware.
+**If the screen stays dark for more than a few seconds, or shows noise:** go back to the factory firmware.
 The loader is a separate program and is not touched by an update.
 
 ### Go back to the factory firmware
@@ -105,7 +107,8 @@ This is what you see, in order.
 
 | When | You see | What it means |
 |---|---|---|
-| 0 to 2.5 s | The STATIO mark and "DEEPVNA 101 · HW 3.2" | Starting. Press the knob to skip it. |
+| First moment | A dark screen | Normal. The screen lights when the start picture is ready. |
+| About 2.5 s | The STATIO mark and "DEEPVNA 101 · HW 3.2", all at once | Starting. Press the knob to skip it. |
 | Then | Home, with the ANTENNA tile lit | Ready. |
 | Top right | An amber dot and CAL 0 OF 4 RANGES | Normal on a new install. Nothing is calibrated yet. |
 | Far right | A battery and a percent | Yellow under 20 percent. Red with the word CHARGE under 10 percent. Two dashes mean it has no reading. |
@@ -160,6 +163,10 @@ RUNNING.
 
 **If a reading will not change when you move the antenna, look for the HOLD
 tag first.**
+
+The sweep also waits while the keypad, the band list or any other box is open on
+the screen. That is normal, and no HOLD tag shows. It starts again when the box
+closes.
 
 ### Type a number
 
@@ -234,8 +241,14 @@ measurement.
 
 ### Step by step
 
-Open CALIBRATE from Home, turn to a range and press. Leave ADD THRU on NO unless
-you will measure S21 (see below).
+Open CALIBRATE from Home. Leave ADD THRU on NO unless you will measure S21 (see
+below). Then start a range:
+
+- **With the knob:** turn to the range and press.
+- **By touch:** tap the range once to highlight it, check that it is the one you
+  want, then tap it again to start.
+
+![Choosing a range](images/manual/cal-fresh.png)
 
 | Step | You see | You do | Then you see |
 |---|---|---|---|
@@ -255,6 +268,26 @@ along you are.*
 
 While it says MEASURING, keep your hands off the cable. A calibration is saved
 in the analyzer and is still there after you switch off.
+
+### When it says the range does not match
+
+The analyzer remembers the last sweep you made on a measuring screen. If the
+range you choose does not cover it, you are warned:
+
+| You see | When |
+|---|---|
+| DOES NOT COVER YOUR LAST SWEEP | On the first tap on the range |
+| NOT YOUR LAST SWEEP, and the frequencies that are outside it | On step 1, before you attach the open |
+
+![The range does not cover the last sweep](images/manual/cal-warn-step.png)
+
+*20 meters was measured last, and VHF / UHF was chosen. That calibration would
+not help on 20 meters.*
+
+It is only a warning. If you are about to measure something else, carry on. If you meant to calibrate
+for what you just measured, hold the knob to cancel and choose a range that
+covers it. After Cable Test, expect the warning on the standard ranges, and use
+THIS SWEEP (section 7).
 
 ### When it refuses a part
 
@@ -486,7 +519,9 @@ climbs in a smooth curve.
 
 ### Calibrate for cable work
 
-The four standard ranges do not cover the Cable Test sweeps. Use THIS SWEEP.
+The standard ranges do not cover the Cable Test sweeps. Use THIS SWEEP. The one
+exception is FAULTS at a very long span: from about 190 meters, HF ALL covers it
+on any cable in the list.
 
 1. In the Analyzer, set START to 1 MHz and STOP to 500 MHz.
 2. Open CALIBRATE, choose THIS SWEEP, and do open, short and load.
@@ -506,7 +541,7 @@ the figure here:
 *STOP frequency in MHz.*
 
 **Expect NO CAL here until you do this.** The tag at the top follows the cable
-sweep on the screen, and the four standard ranges do not cover it. When THIS
+sweep on the screen, and at normal spans no standard range covers it. When THIS
 SWEEP covers it, the tag reads CAL THIS SWEEP. If it goes back to NO CAL after
 you change SPAN, CABLE or VIEW, the new sweep runs higher than your calibration.
 
@@ -600,7 +635,8 @@ between. Going back to S11 sets the range to 1 to 60 MHz.
 - M1 starts on AUTO and follows the best SWR, or the highest point in S21. M2
   and M3 start at one quarter and three quarters of the sweep.
 - To move one: press MARKER to pick it, press MOVE, then turn. The value shows in
-  a strip under the plot so the trace stays in view. Press to set.
+  a strip under the plot so the trace stays in view. The trace stands still while
+  you turn. Press to set, and the sweep starts again.
 - Once moved, a marker stays at that frequency. To put all three back on AUTO,
   press MEASURE twice. That also resets the range.
 
@@ -663,6 +699,17 @@ not touch your language or your calibrations.
 | ![Night](images/manual/night.png) | ![Sun](images/manual/sun.png) |
 | *Night* | *Sun* |
 
+### The panel on the right
+
+| Item | What it is |
+|---|---|
+| **HARDWARE** | The analyzer this firmware is made for: DeepVNA 101, HW 3.2. It is not read from your unit, so it does not prove which board you have. |
+| **UNIT ID** | 24 letters and digits that belong to the processor inside. No two are the same. |
+
+The Unit ID is there so you can tell one analyzer from another when you ask for
+help. It is **not** the serial number on the box or the label. The ID in the
+picture is made up.
+
 ### The two lines at the bottom
 
 **FIRMWARE** is the version you are running.
@@ -688,6 +735,7 @@ problem.
 | SWEEPING | Waiting for the first sweep | Wait. If it stays, check for the HOLD tag. |
 | SWEEP HELD / SWEEP RUNNING | You double pressed | Double press again to change it back |
 | NO CAL | No saved calibration covers this sweep | Calibrate a range that holds it |
+| DOES NOT COVER YOUR LAST SWEEP / NOT YOUR LAST SWEEP | The range you chose to calibrate does not hold what you last measured | Choose a range that does, or carry on if you will measure something else (section 5) |
 | NO LOAD | Port 1 sees an open | Check the connections |
 | SHORT | Port 1 sees a short | Check the connectors for a stray strand |
 | FLAT RESPONSE | Low SWR everywhere | Normal for a dummy load |
@@ -710,7 +758,8 @@ problem.
 
 | Problem | Try this, in order |
 |---|---|
-| The reading does not change | Look for the HOLD tag. Double press. |
+| The reading does not change | Look for the HOLD tag. Double press. If a keypad or list is open, close it. |
+| A tap on a range in Calibrate does not start it | Tap it again. The first tap only highlights it. |
 | SWR looks wrong | Look for NO CAL. Then put the load on: it must read close to 1.00. If it does not, calibrate again. |
 | SWR changes when you touch or move the cable | Tighten the connectors. If it still moves, the outside of the coax is part of the antenna. Add a choke at the feedpoint and measure again. |
 | The dip is nowhere near the band | Try Band Scan, or a wide sweep in the Analyzer, to find where the antenna really is |
@@ -728,11 +777,11 @@ Still stuck? Open an [issue](https://github.com/STATIO-OS/STATIO-VNA/issues).
 Include the version, the HARDWARE CHECK line, what you connected, what you did
 and what you saw. A photo of the screen helps most.
 
-## 14. Known limits in 1.4.4
+## 14. Known limits in 1.4.6
 
 | Limit | What to do about it |
 |---|---|
-| The standard ranges do not cover Cable Test | Calibrate THIS SWEEP (section 7) |
+| The standard ranges do not cover Cable Test, except at very long spans | Calibrate THIS SWEEP (section 7) |
 | The tag at the end of a VHF/UHF or SERVICE scan reads NO CAL | Open the band in Antenna Check and read the tag there |
 | THIS BAND ONLY holds one band at a time | Use HF ALL or another full range to cover several |
 | The Log shows nine names and no details | Read the files on a computer |

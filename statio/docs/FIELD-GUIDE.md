@@ -1,5 +1,7 @@
 # DeepVNA 101 Field Guide
 
+English | [Español](es/FIELD-GUIDE.md) | [Deutsch](de/FIELD-GUIDE.md) | [Français](fr/FIELD-GUIDE.md) | [中文](zh/FIELD-GUIDE.md) | [日本語](ja/FIELD-GUIDE.md)
+
 What you should see, when you should see it, and what it means when you don't.
 
 This guide is for anyone with a DeepVNA 101, on the **factory firmware** or on
@@ -139,7 +141,7 @@ the antenna or cable will connect: at the end of your jumper if you use one.
 |---|---|---|---|
 | Choose the range | STIMULUS, START and STOP | CALIBRATE, pick a range | |
 | Clear the old one | CAL, RESET | Not needed | Factory: the letters on the left go away |
-| Start | CAL, CALIBRATE | Press the range | |
+| Start | CAL, CALIBRATE | Press the range, or tap it twice | STATIO warns you if the range does not cover your last sweep |
 | Open on port 1 | Wait 3 seconds. OPEN. | Press | Factory: the highlight moves to the next item. STATIO: it asks for the next part. |
 | Short on port 1 | Wait 3 seconds. SHORT. | Press | The same |
 | Load on port 1 | Wait 3 seconds. LOAD. | Press | The same. STATIO finishes here with a green check. |
