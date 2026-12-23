@@ -1,8 +1,8 @@
 # STATIO VNA
-
-A new interface for the DeepVNA 101 handheld vector network analyzer (HW3.2),
-built on the open NanoVNA-F firmware. It turns the analyzer into a field
-instrument: pick a job, read the answer, move on.
+STATIO VNA is free, open source firmware for the DeepVNA 101 handheld antenna
+analyzer and vector network analyzer (HW3.2), built on the open NanoVNA-F
+firmware. It turns the analyzer into a field instrument: pick a job, read the
+answer, move on.
 
 ![STATIO VNA on a DeepVNA 101](statio/docs/images/photo-home.jpg)
 
@@ -23,7 +23,7 @@ instrument: pick a job, read the answer, move on.
 A special thank you to Leon Huang at DeepElec. His help made STATIO VNA
 possible, and he gave his blessing to publish it as open source.
 
-## Install it
+## Install it (how to update the DeepVNA 101 firmware)
 
 STATIO VNA installs exactly the way DeepElec designed the DeepVNA 101 to take
 firmware: a file copied to the analyzer's own USB disk. No extra software, no
@@ -130,7 +130,7 @@ against the factory firmware.
 ## Building from source
 
 See [statio/docs/BUILD.md](statio/docs/BUILD.md). Installing is covered in
-[Install it](#install-it) above.
+[Install it](#install-it-how-to-update-the-deepvna-101-firmware) above.
 
 ## Display panels
 
