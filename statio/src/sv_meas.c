@@ -67,6 +67,11 @@ void sv_ant_analyze(const sv_sweep_t *s, float lo, float hi, float limit, sv_ant
   a->shrt = mn > 12 && zm < 5;
   a->flat = (mx - mn) < .06f && mn < 1.2f;
   a->edge = di < 3 ? 1 : di > n - 4 ? 2 : 0;
+  /* |S11| clearly over 1 means the correction is wrong (a standard was off
+     or wrong during calibration), not that the antenna is bad. */
+  int over = 0;
+  for (int i = 0; i < n; i++) if (s->s11[i][0] * s->s11[i][0] + s->s11[i][1] * s->s11[i][1] > 1.05f * 1.05f) over++;
+  a->badcal = s->calibrated && (over * 10 >= n || a->dip_r < -0.5f);
 }
 
 int sv_trim(float dip, float target, float elem_m, float *delta_m, float *pct) {
@@ -103,7 +108,9 @@ void sv_trim_plan(const sv_sweep_t *s, const sv_ant_t *a, float target, float li
   p->aim_m = elem * (1 - p->dip_mhz / target);
   p->win_ok = p->near_ok = p->far_ok = 0; p->at_edge = a->edge != 0;
   p->near_m = p->far_m = p->aim_m; p->w_lo = s->freq_hz[0] / 1e6f; p->w_hi = s->freq_hz[n - 1] / 1e6f;
-  if (a->open || a->shrt || a->flat) { p->state = 2; return; }
+  /* No dip worth the name (SWR over 10 at its best) or an impossible reading:
+     no length advice, it would only be a guess. */
+  if (a->open || a->shrt || a->flat || a->badcal || a->dip_swr > 10) { p->state = 2; return; }
   int lo_ok = 0, hi_ok = 0;
   if (a->dip_swr <= lim) {
     int l = d, r = d;

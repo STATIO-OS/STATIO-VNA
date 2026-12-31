@@ -282,10 +282,14 @@ static int batt_gauge(int xr, int y) {
   sv_text(&sv_pc12, bx + 30 + 10, y + 3, t, p < 0 ? sv_th->c3 : p < 20 ? c : sv_th->c5, 0);
   return x;
 }
-static void tri_marker(float x, float y, const char *lab, sv_color_t c) {
+/* top: the plot's top edge. A label that would climb over the chart title
+   goes beside the triangle instead of above it. */
+static void tri_marker(float x, float y, sv_rect_t r, const char *lab, sv_color_t c) {
   if (y < 30) y = 30;
   sv_tri(x, y - 3, x - 6, y - 13, x + 6, y - 13, c);
-  sv_text(&sv_pc12, (int)x, (int)y - 29, lab, c, 1);
+  if ((int)y - 29 >= r.y) sv_text(&sv_pc12, (int)x, (int)y - 29, lab, c, 1);
+  else if ((int)x + 9 + sv_text_w(&sv_pc12, lab) <= r.x + r.w) sv_text(&sv_pc12, (int)x + 9, (int)y - 16, lab, c, 0);
+  else sv_text(&sv_pc12, (int)x - 9, (int)y - 16, lab, c, 2);
 }
 
 /* status bar */
@@ -675,12 +679,13 @@ static void paint_ant_plot(void) {
     xy[2 * i] = PX(&p, sw.freq_hz[i] / 1e6f); xy[2 * i + 1] = PY(&p, v);
   }
   sv_polyline(xy, n, 2.4f, sv_th->c4, 1);
-  tri_marker(xy[2 * ant.dip_i], xy[2 * ant.dip_i + 1], "DIP", sv_th->c5);
+  tri_marker(xy[2 * ant.dip_i], xy[2 * ant.dip_i + 1], p.r, "DIP", sv_th->c5);
 }
 static void paint_ant_warn(void) {
   const char *h = 0, *m = 0; sv_color_t c = sv_th->cau;
   if (!have_sw) return;
-  if (ant.open) { h = "NO LOAD"; m = "Nothing is answering on port 1."; c = sv_th->bad; }
+  if (ant.badcal) { h = "BAD CAL"; m = "Impossible reading. Redo the calibration."; c = sv_th->bad; }
+  else if (ant.open) { h = "NO LOAD"; m = "Nothing is answering on port 1."; c = sv_th->bad; }
   else if (ant.shrt) { h = "SHORT"; m = "Port 1 sees a dead short."; c = sv_th->bad; }
   else if (ant.flat) { h = "FLAT RESPONSE"; m = "Dummy load or lossy feedline?"; }
   else if (!sw.calibrated) { h = "NO CAL"; m = "No saved calibration covers this band."; }
@@ -746,7 +751,7 @@ static void paint_cable(void) {
     if (xy_stale(4)) for (int j = 0; j < SV_DTF_BINS; j++) { xy[2 * j] = PX(&p, cab_span * u * j / (SV_DTF_BINS - 1)); xy[2 * j + 1] = PY(&p, dtf_db[j]); }
     sv_polyline(xy, SV_DTF_BINS, 2.2f, sv_th->c4, 1);
     { int ord[3], nf = fault_order(ord);
-      for (int i = 0; i < nf; i++) { int k = ord[i]; char l[4] = "F1"; l[1] = (char)('1' + i); tri_marker(PX(&p, faults[k].d_m * u), PY(&p, -faults[k].rl_db), l, sv_th->c5); } }
+      for (int i = 0; i < nf; i++) { int k = ord[i]; char l[4] = "F1"; l[1] = (char)('1' + i); tri_marker(PX(&p, faults[k].d_m * u), PY(&p, -faults[k].rl_db), p.r, l, sv_th->c5); } }
     sv_text(&sv_pc12, p.r.x + 4, p.r.y + 3, set.units_ft ? "FEET" : "METERS", sv_th->c3, 0);
   } else {
     int n = sw.n; static uint32_t top_fr; static float top_c;
@@ -864,13 +869,19 @@ static void paint_na(void) {
       else if (na_fmt == F_LOG) { p.y0 = -40; p.y1 = 0; for (int i = 0; i < 5; i++) yt[ny++] = -10.f * i; }
       else if (na_fmt == F_SWR) { p.y0 = 1; p.y1 = 10; float T[] = {1, 2, 4, 6, 8, 10}; for (int i = 0; i < 6; i++) yt[ny++] = T[i]; }
       else if (na_fmt == F_PHASE) { p.y0 = -180; p.y1 = 180; for (int i = 0; i < 5; i++) yt[ny++] = -180 + 90.f * i; }
-      else { p.y0 = 0; p.y1 = 300; float T[] = {0, 50, 100, 200, 300}; for (int i = 0; i < 5; i++) yt[ny++] = T[i]; }
+      else { p.y0 = -150; p.y1 = 300; float T[] = {-150, -100, -50, 0, 50, 100, 200, 300}; for (int i = 0; i < 8; i++) yt[ny++] = T[i]; }
       axes(&p, p.x1 - p.x0 > 50 ? 0 : 1, yt, ny, 0, 0);
       if (!na_s21 && na_fmt == F_SWR) sv_hdash(p.r.x, p.r.x + p.r.w, (int)PY(&p, 2), sv_th->bad, 6, 4);
       float *xy = XY;
+      if (!na_s21 && na_fmt == F_RX) {      /* X first, under R, with its own color */
+        sv_hdash(p.r.x, p.r.x + p.r.w, (int)PY(&p, 0), sv_th->c3, 2, 3);
+        if (xy_stale(9)) for (int i = 0; i < sw.n; i++) { float r_, x_; sv_z(sw.s11[i], &r_, &x_); x_ = x_ < p.y0 ? p.y0 : x_ > p.y1 ? p.y1 : x_; xy[2 * i] = PX(&p, sw.freq_hz[i] / 1e6f); xy[2 * i + 1] = PY(&p, x_); }
+        sv_polyline(xy, sw.n, 2, sv_th->vio, 0);
+        sv_text(&sv_pc12, p.r.x + 6, p.r.y + 3, "R  RESISTANCE", sv_th->c4, 0); sv_text(&sv_pc12, p.r.x + 96, p.r.y + 3, "X  REACTANCE", sv_th->vio, 0);
+      }
       if (xy_stale(8)) for (int i = 0; i < sw.n; i++) { float v = na_val(i, 0); v = v < p.y0 ? p.y0 : v > p.y1 ? p.y1 : v; xy[2 * i] = PX(&p, sw.freq_hz[i] / 1e6f); xy[2 * i + 1] = PY(&p, v); }
       sv_polyline(xy, sw.n, 2, sv_th->c4, 1);
-      for (int k = 0; k < 3; k++) { int i = na_mk_idx(k); char l[4] = "M1"; l[1] = (char)('1' + k); tri_marker(xy[2 * i], xy[2 * i + 1], l, k == na_amk ? sv_th->c5 : sv_th->c3); }
+      for (int k = 0; k < 3; k++) { int i = na_mk_idx(k); char l[4] = "M1"; l[1] = (char)('1' + k); tri_marker(xy[2 * i], xy[2 * i + 1], p.r, l, k == na_amk ? sv_th->c5 : sv_th->c3); }
     }
   }
   for (int k = 0; k < 3; k++) {
@@ -890,7 +901,31 @@ static void paint_na(void) {
 }
 
 /* calibration */
-static const char *STDN[] = {"OPEN", "SHORT", "LOAD", "THRU", "NOTHING"};
+/* Every reading is measured against the load, so an open or a short is never
+   kept as one. A load that is only off in part of the range is the operator's
+   call. A short kept over a wrong open step is still refused at the load. */
+static int cal_can_force(void) {
+  return cw.stage == CS_ERROR && (cw.steps[cw.i] != SV_STD_LOAD || cw.seen == SV_STD_LOADPART);
+}
+static const char *STDN[] = {"OPEN", "SHORT", "LOAD", "THRU", "NOTHING", "LOAD", "LOAD"};   /* by SV_STD_* */
+/* The part drawn on port 1 (or the thru cable), with its name beside it so the
+   shapes need no legend. lift > 0 holds it above the port with an arrow down. */
+static void cal_part(int px, int by, int std, int lift, sv_color_t nc) {
+  if (std == SV_STD_NONE) return;            /* nothing found: leave the ports bare */
+  const char *n = STDN[std];  /* sv_text translates it: once only */ int y = by - lift;
+  if (std == SV_STD_THRU) {
+    for (float t = 0; t < .99f; t += .05f) { float a = 3.14159f * t, a2 = 3.14159f * (t + .05f); sv_line(px + 68 - 68 * cosf(a), y - 28 - 70 * sinf(a), px + 68 - 68 * cosf(a2), y - 28 - 70 * sinf(a2), 8, sv_th->c4, 255); }
+    sv_text(sv_text_w(&sv_sb20, n) <= 108 ? &sv_sb20 : &sv_pc12, px + 68, y - 60, n, nc, 1);
+    if (lift) { sv_tri(px - 10, by - 48, px + 10, by - 48, px, by - 32, sv_th->c4); sv_tri(px + 126, by - 48, px + 146, by - 48, px + 136, by - 32, sv_th->c4); }
+    return;
+  }
+  sv_fill(px - 13, y - 62, 26, 34, sv_th->c3);
+  if (std == SV_STD_SHORT) sv_fill(px - 13, y - 74, 26, 12, sv_th->c5);
+  else if (std == SV_STD_OPEN) sv_fill(px - 9, y - 74, 18, 12, sv_th->c2);
+  else { sv_fill(px - 10, y - 92, 20, 30, sv_th->c2); sv_text(&sv_pc12, px, y - 85, "50", sv_th->c5, 1); }
+  sv_text(sv_text_w(&sv_sb20, n) <= 172 ? &sv_sb20 : &sv_pc12, px + 26, y - 56, n, nc, 0);
+  if (lift) sv_tri(px - 12, by - 52, px + 12, by - 52, px, by - 32, sv_th->c4);
+}
 static sv_rect_t cal_row(int i) { return R(10, MAIN_Y + 10 + i * 47, 626, 40); }
 static void paint_cal(void) {
   if (cw.stage == CS_RANGE) {
@@ -930,18 +965,9 @@ static void paint_cal(void) {
     sv_text(&sv_sb20, bx + 120, by + 66, lab, cw.stage == CS_DONE ? sv_th->ok : sv_th->c4, 1);
     int px = bx + 52;
     if (cw.stage == CS_DONE) { sv_disc(A.x + 145, A.y + 90, 34, sv_th->ok, 255); sv_line(A.x + 127, A.y + 90, A.x + 139, A.y + 102, 7, sv_th->ontag, 255); sv_line(A.x + 139, A.y + 102, A.x + 161, A.y + 78, 7, sv_th->ontag, 255); }
-    else if (cw.stage == CS_ATTACH) {
-      sv_color_t c = sv_th->c4;
-      if (thru) { sv_fill(px - 4, by - 80, 8, 28, c); sv_tri(px - 12, by - 54, px + 12, by - 54, px, by - 36, c); sv_fill(px + 132, by - 80, 8, 28, c); sv_tri(px + 124, by - 54, px + 148, by - 54, px + 136, by - 36, c); }
-      else { sv_fill(px - 4, by - 110, 8, 56, c); sv_tri(px - 16, by - 58, px + 16, by - 58, px, by - 34, c); }
-    } else {
-      int show = cw.stage == CS_ERROR && cw.seen != SV_STD_NONE ? cw.seen : st;
-      if (thru) for (float t = 0; t < 1; t += .05f) { float a = 3.14159f * t, a2 = 3.14159f * (t + .05f); sv_line(px + 68 - 68 * cosf(a), by - 28 - 70 * sinf(a), px + 68 - 68 * cosf(a2), by - 28 - 70 * sinf(a2), 8, sv_th->c4, 255); }
-      else { sv_fill(px - 13, by - 62, 26, 34, sv_th->c3);
-        if (show == SV_STD_SHORT) sv_fill(px - 13, by - 74, 26, 12, sv_th->c5);
-        else if (show == SV_STD_LOAD) { sv_fill(px - 10, by - 92, 20, 30, sv_th->c2); sv_text(&sv_pc12, px, by - 85, "50", sv_th->c5, 1); }
-        else sv_fill(px - 9, by - 74, 18, 12, sv_th->c2); }
-    }
+    else if (cw.stage == CS_ATTACH) cal_part(px, by, st, 34, sv_th->acct);     /* the part to put on, above the port */
+    else if (cw.stage == CS_ERROR) cal_part(px, by, cw.seen, 0, sv_th->bad);   /* what is on the port, as it reads */
+    else cal_part(px, by, st, 0, sv_th->acct);
   }
   if (!sv_tile_hit(T.x - 4, T.y - 4, T.w + 8, T.h + 8)) return;
   sv_glass(T.x, T.y, T.w, T.h, 10, 0);
@@ -950,12 +976,21 @@ static void paint_cal(void) {
   char k[8]; fmtf(k, (float)(cw.i + 1), 0); char kk[8]; fmtf(kk, (float)cw.nsteps, 0);
   TF(a, "STEP %1 OF %2", k, kk); cat(a, DOT); cat(a, nm);
   sv_color_t bc = sv_th->acct, ac = sv_th->c3;
-  const char *d1 = "", *d2 = "";
+  const char *d1 = "", *d2 = ""; static char part[80];
   switch (cw.stage) {
-  case CS_ATTACH: strcpy(b, _(STDN[st])); strcpy(c, _(thru ? "CABLE PORT 1 TO PORT 2" : "ON PORT 1")); d1 = thru ? "Connect the thru cable between the ports." : "Put the standard on port 1, finger tight."; d2 = "Press the knob when it is on."; break;
-  case CS_MEASURE: strcpy(b, _(STDN[st])); strcpy(c, _("MEASURING")); d1 = "Hold still. Do not touch the cable."; break;
-  case CS_ERROR: strcpy(a, _("WRONG STANDARD")); ac = sv_th->bad; strcpy(b, _(STDN[cw.seen])); bc = sv_th->bad; TF(c, "EXPECTED %1", _(STDN[st]), 0);
-    d1 = "Swap in the right part and press the knob."; d2 = "If the part is right, choose Use anyway."; break;
+  case CS_ATTACH: strcpy(b, STDN[st]); strcpy(c, _(thru ? "CABLE PORT 1 TO PORT 2" : "ON PORT 1")); d1 = thru ? "Connect the thru cable between the ports." : "Put the standard on port 1, finger tight."; d2 = "Press the knob when it is on."; break;
+  case CS_MEASURE: strcpy(b, STDN[st]); strcpy(c, _("MEASURING")); d1 = "Hold still. Do not touch the cable."; break;
+  case CS_ERROR: strcpy(a, _("WRONG STANDARD")); ac = sv_th->bad; strcpy(b, STDN[cw.seen]); bc = sv_th->bad; TF(c, "EXPECTED %1", _(STDN[st]), 0);
+    d1 = "Swap in the right part and press the knob.";
+    d2 = st == SV_STD_LOAD ? "Every reading depends on it. Try another load." : "If the part is right, choose Use anyway.";
+    if (cw.seen == SV_STD_LOADFIRST) {      /* the part at fault went on a step ago */
+      TF(a, "WRONG STANDARD IN STEP %1", "1", 0); TF(c, "EXPECTED %1", _("OPEN"), 0);
+      d1 = "Step 1 was measured with the load on."; d2 = "Press the knob to go back and redo it."; }
+    else if (cw.seen == SV_STD_LOADPART) {
+      strcpy(a, _("CHECK THE LOAD")); strcpy(c, _("NOT 50 OHMS EVERYWHERE"));
+      float pl, ph; char l[12], h[12]; sv_port_cal_part(&pl, &ph); fmhz(l, pl); fmhz(h, ph);
+      TF(part, "It is off near %1 - %2 MHz.", l, h); d1 = part; d2 = "Tighten it, or try another load."; }
+    break;
   default: strcpy(a, _("CALIBRATION SAVED")); strcpy(b, nm); bc = sv_th->ok; fmhz(c, cw.lo); cat(c, " - "); char t[12]; fmhz(t, cw.hi); cat(c, t); cat(c, " MHz"); d1 = "Every band inside this range now uses it."; break;
   }
   sv_text(&sv_pc12, x, y, a, ac, 0);
@@ -1203,8 +1238,10 @@ static void soft_fill(void) {
     if (cw.stage == CS_RANGE) { sk(0, "ADD THRU", cw.thru ? "YES" : "NO", A_THRU); SK[0].on = (uint8_t)cw.thru; nsk = 1; }
     else if (cw.stage == CS_DONE) { sk(0, "NEXT", cw.range == 5 ? "ANALYZER" : "ANTENNA", A_NEXT); sk(1, "ANOTHER", "RANGE", A_ANOTHER); nsk = 2; }
     else { sk(0, "MEASURE", cw.stage == CS_MEASURE ? "BUSY" : "PRESS", A_MEASURE); nsk = 1;
-      if (cw.stage == CS_ERROR) sk(nsk++, "USE ANYWAY", "SAVE IT", A_FORCE);
-      sk(nsk++, "REDO", "PREV STEP", A_REDO); sk(nsk++, "CANCEL", "EXIT", A_CANCEL); }
+      if (cw.stage == CS_ERROR && cw.seen == SV_STD_LOADFIRST) { nsk = 0; sk(nsk++, "REDO", "PREV STEP", A_REDO); }   /* measuring again cannot help: go back first */
+      if (cal_can_force()) sk(nsk++, "USE ANYWAY", "SAVE IT", A_FORCE);
+      if (cw.stage != CS_ERROR || cw.seen != SV_STD_LOADFIRST) sk(nsk++, "REDO", "PREV STEP", A_REDO);
+      sk(nsk++, "CANCEL", "EXIT", A_CANCEL); }
     break;
   case SV_SCR_SET: sk(0, "DEFAULTS", "RESTORE", A_DEFAULTS); nsk = 1; break;
   default: break;
@@ -1291,7 +1328,7 @@ static void action(int a) {
   case A_MOVE: if (have_sw) { if (na_mk[na_amk] <= 0) na_mk[na_amk] = sw.freq_hz[na_mk_idx(na_amk)] / 1e6f; float st = (na_hi - na_lo) / 200; edit("MARKER", "MHz", &na_mk[na_amk], na_lo, na_hi, st, st * 10, 0, 3); } break;
   case A_THRU: cw.thru = !cw.thru; break;
   case A_MEASURE: if (cw.stage == CS_ATTACH || cw.stage == CS_ERROR) { cw.stage = CS_MEASURE; cw.pending = 1; cw.force = 0; } break;
-  case A_FORCE: if (cw.stage == CS_ERROR) { cw.stage = CS_MEASURE; cw.pending = 1; cw.force = 1; } break;
+  case A_FORCE: if (cal_can_force()) { cw.stage = CS_MEASURE; cw.pending = 1; cw.force = 1; } break;
   case A_REDO: if (cw.i > 0 && cw.stage != CS_MEASURE) { cw.i--; cw.stage = CS_ATTACH; } break;
   case A_CANCEL: back(); break;
   case A_NEXT: sp = 0; stack[sp++] = SV_SCR_HOME; go(cw.range == 5 ? SV_SCR_NA : SV_SCR_ANT, 0); break;
@@ -1499,7 +1536,7 @@ void sv_ui_service(void) {
     cw.pending = 0;
     soft_fill(); sv_paint_region(R(0, 0, SV_LCD_W, SV_LCD_H), paint_all);   /* show MEASURING first */
     int seen = sv_port_cal_measure(cw.steps[cw.i], cw.force);
-    if (seen != cw.steps[cw.i] && !cw.force) { cw.stage = CS_ERROR; cw.seen = seen; beep(400, 220); }
+    if (seen != cw.steps[cw.i]) { cw.stage = CS_ERROR; cw.seen = seen; beep(400, 220); }
     else { beep(1800, 40); cw.i++;
       if (cw.i >= cw.nsteps) { sv_port_cal_finish(cw.range); cw.stage = CS_DONE; beep(2200, 120); }
       else cw.stage = CS_ATTACH; }

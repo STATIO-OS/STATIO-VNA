@@ -1,6 +1,6 @@
 # STATIO VNA Benutzerhandbuch
 
-Für STATIO VNA 1.4.7 auf dem DeepVNA 101 (Hardware 3.2).
+Für STATIO VNA 1.4.9 auf dem DeepVNA 101 (Hardware 3.2).
 
 Dieses Handbuch sagt Ihnen, was zu tun ist, was Sie dabei sehen sollten und was es bedeutet, wenn Sie etwas anderes sehen. Arbeiten Sie die Abschnitte 1 bis 5 einmal durch. Danach gehen Sie direkt zu der Aufgabe, die Sie brauchen.
 
@@ -25,7 +25,7 @@ Die Bildschirme in diesem Handbuch zeichnet der Oberflächencode der Firmware se
 11. [Einstellungen](#11-einstellungen)
 12. [Alle Meldungen und was zu tun ist](#12-alle-meldungen-und-was-zu-tun-ist)
 13. [Fehlersuche](#13-fehlersuche)
-14. [Bekannte Grenzen in 1.4.7](#14-bekannte-grenzen-in-147)
+14. [Bekannte Grenzen in 1.4.9](#14-bekannte-grenzen-in-149)
 15. [Nachschlagen](#15-nachschlagen)
 16. [Kurzkarte](#16-kurzkarte)
 
@@ -72,7 +72,7 @@ STATIO VNA hält seine Einstellungen und Kalibrierungen in einem eigenen Teil de
 | 4 | Kopieren Sie `update.bin` und `STATIO.LNG` in die oberste Ebene dieses Laufwerks. Kopieren Sie bei jedem Update beide. | Der Kopiervorgang wird fertig. |
 | 5 | Werfen Sie das Laufwerk am Computer aus. | Das Laufwerk verschwindet. |
 | 6 | Aus- und wieder einschalten. | Kurz ein dunkler Bildschirm, etwa 2.5 Sekunden das STATIO-Zeichen, dann der Startbildschirm. |
-| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.4.7. |
+| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.4.9. |
 
 **Wenn kein Laufwerk erscheint:** Der Knopf war beim Einschalten noch nicht gedrückt, oder das Kabel kann nur laden. Versuchen Sie es mit einem anderen Kabel noch einmal.
 
@@ -219,6 +219,28 @@ Passen Kalibrierteil und Kabel nicht zusammen, nehmen Sie den Adapter Buchse auf
 
 Solange MESSUNG angezeigt wird, lassen Sie die Hände vom Kabel. Eine Kalibrierung bleibt im Gerät gespeichert, auch nach dem Ausschalten.
 
+### Was die Bilder der Teile bedeuten
+
+![Was die Bilder der Teile bedeuten](images/manual/cal-parts.png)
+
+| Bild | Teil |
+|---|---|
+| Schmale dunkle Kappe | OFFEN |
+| Helle Kappe, so breit wie der Anschluss | KURZ |
+| Hoher dunkler Block mit einer 50 | LAST, 50 Ohm |
+| Gebogenes Kabel zwischen den beiden Ports | DURCHGANG |
+
+Der Name steht neben jedem Bild. Die Farben ändern sich mit der Palette, die Formen nicht.
+
+| Bildschirm | Das Bild zeigt |
+|---|---|
+| Das Gerät wartet auf Sie | Das Teil, das Sie aufschrauben sollen, über dem Port mit einem Pfeil |
+| MESSUNG | Das Teil, das verlangt wurde |
+| FALSCHER STANDARD, Name in Rot | Das Teil, das das Gerät am Port vermutet. Das gewünschte steht hinter ERWARTET. |
+| FALSCHER STANDARD, NICHTS | Leere Ports. Das Durchgangskabel wurde nicht gefunden. |
+
+Das Bild ist kein Foto Ihres Zubehörs. **Prüfen Sie die Beschriftung auf dem Teil selbst.**
+
 ### Wenn der Bereich nicht passt
 
 Das Gerät merkt sich den letzten Sweep auf einem Messbildschirm. Deckt der gewählte Bereich ihn nicht ab, werden Sie gewarnt. Sie sehen:
@@ -249,12 +271,17 @@ Das Gerät vergleicht jedes Teil mit den vorherigen. Sitzt das falsche Teil am P
 | 5 | Der unkorrigierte Messwert. Nützlich, wenn Sie ein Problem melden. |
 | 6 | Der aktuelle Schritt |
 | 7 | **MESSUNG.** Tauschen Sie das Teil und drücken Sie hier, um es noch einmal zu versuchen. |
-| 8 | **TROTZDEM.** Behält den Messwert, wie er ist. |
+| 8 | **TROTZDEM.** Behält den Messwert, wie er ist. Wird beim Schritt LAST nicht angeboten, wenn dort OFFEN oder KURZ erkannt wird. |
 | 9 | **WIEDERHOLEN.** Geht einen Schritt zurück. |
 
 Eine Ablehnung heißt fast immer, dass noch das alte Teil sitzt, das Teil locker ist oder beschädigt ist. Ziehen Sie es fest und versuchen Sie es erneut, bevor Sie TROTZDEM wählen. Wird Ihre Last jedes Mal abgelehnt, liegt es wohl an der Last.
 
-Das erste Teil kann es nicht prüfen, weil noch der Vergleich fehlt. **Sehen Sie selbst nach, ob es der Offen-Standard ist, bevor Sie drücken.**
+Auch das erste Teil wird geprüft. Ein Kurzschluss oder eine Last beim Schritt OFFEN wird abgelehnt. Ein leerer Port sieht fast genauso aus wie der Offen-Standard. Das Gerät kann Ihnen also nicht sagen, ob Sie ihn vergessen haben. **Sehen Sie nach, bevor Sie drücken.**
+
+Hier können zwei weitere Meldungen erscheinen, vorerst auf Englisch:
+
+- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (Last prüfen, nicht überall 50 Ohm). Die Last ist im größten Teil des Bereichs gut und weicht nahe den angezeigten Frequenzen ab. Ziehen Sie sie fest oder nehmen Sie eine andere. Wenn Sie TROTZDEM wählen, verlassen Sie sich nahe diesen Frequenzen nicht auf die Werte.
+- **WRONG STANDARD IN STEP 1** (falscher Standard in Schritt 1). Beim Schritt OFFEN war die Last aufgeschraubt. Drücken Sie den Drehknopf, um zurückzugehen und den Schritt zu wiederholen.
 
 ### Prüfen, ob es geklappt hat
 
@@ -340,6 +367,7 @@ Drücken Sie ANSICHT, um weiterzuschalten.
 | KURZ, rot | Innenleiter und Schirm berühren sich | Suchen Sie nach einer losen Litze im Stecker oder Wasser in der Leitung. Manche Antennen sind für Gleichstrom absichtlich ein Kurzschluss, sollten auf ihrem eigenen Band aber nicht so aussehen. |
 | FLACHER VERLAUF, gelb | Fast überall dasselbe niedrige SWR | Normal bei einer Kunstlast. Bei einer Antenne deutet es auf eine sehr verlustreiche Leitung hin. |
 | OHNE KAL, gelb | Keine gespeicherte Kalibrierung deckt diesen Sweep ab | Kalibrieren Sie den Bereich, in dem dieses Band liegt |
+| BAD CAL, rot | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu und prüfen Sie dabei jedes Teil |
 
 | | |
 |---|---|
@@ -504,7 +532,7 @@ Der allgemeine Messbildschirm: beliebiger Start, beliebiger Stopp, drei Marker.
 | SWR | 1 bis 10 | Ein Tal unter der gestrichelten Linie |
 | SMITH | Das Diagramm, dazu Impedanz, SWR, Rückflussdämpfung, Reflexion und die Serien-L oder -C des Markers | Der Marker nahe der Mitte |
 | PHASE | -180 bis 180 Grad | Sie dreht sich durch den Dip. Ein Sprung von -180 auf 180 ist nur der Skalenrand, kein Fehler. |
-| R+JX | Nur der Wirkwiderstand, 0 bis 300 Ohm. Der Blindwiderstand steht bei den Markerwerten. | Nahe 50 am Dip |
+| R+JX | Wirk- und Blindwiderstand, -150 bis 300 Ohm. Die gepunktete Linie ist null. | Am Dip der Wirkwiderstand nahe 50 und der Blindwiderstand beim Nulldurchgang |
 
 ![S11: was zurückkommt](images/manual/na-smith.png)
 
@@ -613,9 +641,11 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 | KEINE LAST | Port 1 sieht offen | Prüfen Sie die Verbindungen |
 | KURZ | Port 1 sieht einen Kurzschluss | Suchen Sie eine lose Litze in den Steckern |
 | FLACHER VERLAUF | Überall niedriges SWR | Normal bei einer Kunstlast |
-| PRÜFEN, Kein brauchbarer Dip | Offen, kurzgeschlossen oder flach: Es gibt nichts zu raten | Prüfen Sie Kabel, Speisepunkt und Band |
+| PRÜFEN, Kein brauchbarer Dip | Offen, Kurzschluss, flach, ein bestes SWR über 10 oder ein unmöglicher Messwert: Es gibt nichts zu empfehlen | Prüfen Sie Kabel, Speisepunkt und Band |
 | KÜRZEN, LÄNGER, EINFAHREN oder AUSZIEHEN und eine Länge | Die Änderung, die den Dip auf Ihr Ziel bringt | Siehe "Die Antenne abgleichen" in Abschnitt 6 |
+| BAD CAL, Impossible reading | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu (Abschnitt 5) |
 | FALSCHER STANDARD, ERWARTET ... | Das Teil am Port sieht falsch aus | Tauschen oder festziehen, dann MESSUNG drücken |
+| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | Die Last weicht in einem Teil des Bereichs ab | Festziehen oder eine andere Last nehmen (Abschnitt 5) |
 | KALIBRIERUNG ABGEBROCHEN | Sie haben vor dem Ende abgebrochen | Nichts wurde gespeichert. Fangen Sie neu an. |
 | KALIBRIERUNG GESPEICHERT | Fertig | Mit der Last prüfen (Abschnitt 5) |
 | ÄLTER, NEU | DIESER SWEEP wurde für einen Bereich gespeichert, der den der Analyse nicht mehr abdeckt | Normal, wenn Sie START MHZ oder STOPP MHZ geändert oder aus- und eingeschaltet haben. Die alte gilt weiter für Sweeps, die hineinpassen. |
@@ -639,7 +669,7 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 | Der Dip liegt weit außerhalb des Bandes | Suchen Sie mit BANDSCAN oder einem breiten Sweep in der ANALYSE, wo die Antenne wirklich liegt |
 | Das SWR ist gut, aber die Antenne hört nichts | Die Dämpfung einer langen oder nassen Leitung lässt jedes SWR besser aussehen. Messen Sie die Dämpfung im KABELTEST, oder messen Sie am Speisepunkt. |
 | Der Messwert springt | Ein starker Sender in der Nähe kann in Port 1 gelangen. Wechseln Sie den Ort oder warten Sie. |
-| Die Kalibrierung lehnt Kurzschluss oder Last ab | Ziehen Sie das Teil fest. Prüfen Sie, ob das alte abgenommen ist. Messen Sie mit WIEDERHOLEN den Offen-Standard noch einmal. |
+| Die Kalibrierung lehnt ein Teil ab | Ziehen Sie das Teil fest. Prüfen Sie, ob das alte abgenommen ist. Messen Sie mit WIEDERHOLEN den Offen-Standard noch einmal. |
 | SPEICHERN FEHLGESCHLAGEN | Das Laufwerk ist vielleicht voll. Kopieren Sie die Dateien, löschen Sie sie und speichern Sie noch einmal. |
 | Die Sprache wechselt nicht | Kopieren Sie `STATIO.LNG` noch einmal, werfen Sie das Laufwerk aus und starten Sie neu |
 | Die Berührung trifft daneben | Nehmen Sie den Drehknopf. Er kann alles. |
@@ -649,7 +679,7 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 
 Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Nennen Sie die Version, die Zeile HARDWARE-PRÜFUNG, was Sie angeschlossen haben, was Sie getan und was Sie gesehen haben. Am meisten hilft ein Foto des Bildschirms.
 
-## 14. Bekannte Grenzen in 1.4.7
+## 14. Bekannte Grenzen in 1.4.9
 
 | Grenze | Was Sie tun können |
 |---|---|
@@ -660,6 +690,7 @@ Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/ST
 | 101 Punkte auf dem Bildschirm | Verengen Sie den Sweep, um Einzelheiten zu sehen |
 | Über 810 MHz ist das Signal schwächer, und die Werte werden noch mit der Werksfirmware verglichen | Nehmen Sie sie als Anhaltspunkt |
 | Kalibrierungen und Dateien haben kein Datum | Machen Sie sich Notizen |
+| Einige neue Meldungen in 1.4.9, etwa CHECK THE LOAD und BAD CAL, erscheinen auf Englisch | Die Bedeutung steht in den Abschnitten 5 und 12 |
 
 ## 15. Nachschlagen
 

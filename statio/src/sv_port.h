@@ -10,7 +10,9 @@
 #include <stdint.h>
 #include "sv_meas.h"
 
-enum { SV_STD_OPEN, SV_STD_SHORT, SV_STD_LOAD, SV_STD_THRU, SV_STD_NONE };
+enum { SV_STD_OPEN, SV_STD_SHORT, SV_STD_LOAD, SV_STD_THRU, SV_STD_NONE,
+       SV_STD_LOADPART,     /* load step: a load over most of the range, off in part of it */
+       SV_STD_LOADFIRST };  /* short step: the open step was measured with the load on */
 
 uint32_t sv_port_ms(void);
 void  sv_port_beep(int hz, int ms);
@@ -29,11 +31,13 @@ void  sv_port_pause(int paused);
 /* Calibration. slot 0..4 is a saved calibration; cal_begin() sets the sweep to
    the range and clears the working terms; cal_measure() returns what the port
    reads as before it keeps the standard (SV_STD_*), and keeps it only when it
-   matches or force is set; cal_finish() computes the terms and saves the slot.
+   matches or force is set (an open or short is never kept as the load, forced
+   or not); cal_finish() computes the terms and saves the slot.
    cal_slot_for() returns the saved slot covering a range, or -1. */
 void  sv_port_cal_begin(int slot, float lo_mhz, float hi_mhz);
 int   sv_port_cal_measure(int std, int force);
 int   sv_port_cal_finish(int slot);
+void  sv_port_cal_part(float *lo, float *hi);   /* after SV_STD_LOADPART: the worst part of the range, MHz */
 int   sv_port_cal_slot_for(float lo_mhz, float hi_mhz);
 int   sv_port_cal_slot_range(int slot, float *lo, float *hi);   /* range a saved slot was calibrated over; 0 if empty */
 int   sv_port_cal_saved(int slot, char *when, int len);   /* 1 when the slot holds a calibration */

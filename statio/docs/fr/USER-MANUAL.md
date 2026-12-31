@@ -1,6 +1,6 @@
 # Manuel de l’utilisateur STATIO VNA
 
-Pour STATIO VNA 1.4.7 sur le DeepVNA 101 (matériel 3.2).
+Pour STATIO VNA 1.4.9 sur le DeepVNA 101 (matériel 3.2).
 
 Ce manuel vous dit quoi faire, ce que vous devez voir en le faisant et ce que cela signifie si vous voyez autre chose. Suivez une fois les sections 1 à 5. Ensuite, allez directement à la tâche dont vous avez besoin.
 
@@ -25,7 +25,7 @@ Les écrans de ce manuel sont dessinés par le code d’interface du micrologici
 11. [Réglages](#11-réglages)
 12. [Tous les messages et quoi faire](#12-tous-les-messages-et-quoi-faire)
 13. [Dépannage](#13-dépannage)
-14. [Limites connues de la 1.4.7](#14-limites-connues-de-la-147)
+14. [Limites connues de la 1.4.9](#14-limites-connues-de-la-149)
 15. [Référence](#15-référence)
 16. [Carte rapide](#16-carte-rapide)
 
@@ -72,7 +72,7 @@ STATIO VNA garde ses réglages et ses étalonnages dans sa propre partie de la m
 | 4 | Copiez `update.bin` et `STATIO.LNG` à la racine de ce disque. Copiez les deux à chaque mise à jour. | La copie se termine. |
 | 5 | Éjectez le disque sur l’ordinateur. | Le disque disparaît. |
 | 6 | Éteignez, puis rallumez. | Un écran noir un instant, le symbole STATIO environ 2.5 secondes, puis l’accueil. |
-| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique MICROLOGICIEL, STATIO VNA 1.4.7. |
+| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique MICROLOGICIEL, STATIO VNA 1.4.9. |
 
 **Si aucun disque n’apparaît :** la molette n’était pas enfoncée avant la mise sous tension, ou le câble ne fait que charger. Réessayez avec un autre câble.
 
@@ -219,6 +219,28 @@ Ouvrez ÉTALONNER depuis l’accueil. Laissez AJOUTER TRAV. sur NON, sauf si vou
 
 Tant que MESURE est affiché, ne touchez pas le câble. L’étalonnage est gardé dans l’analyseur, même après l’arrêt.
 
+### Ce que signifient les dessins des pièces
+
+![Ce que signifient les dessins des pièces](images/manual/cal-parts.png)
+
+| Dessin | Pièce |
+|---|---|
+| Capuchon sombre et étroit | OUVERT |
+| Capuchon clair, aussi large que le connecteur | COURT |
+| Bloc sombre et haut marqué 50 | CHARGE, 50 ohms |
+| Câble courbe entre les deux ports | TRAVERSÉE |
+
+Le nom est écrit à côté de chaque dessin. Les couleurs changent avec la palette, pas les formes.
+
+| Écran | Le dessin montre |
+|---|---|
+| L’analyseur vous attend | La pièce à mettre, au-dessus du port avec une flèche |
+| MESURE | La pièce demandée |
+| MAUVAIS ÉTALON, nom en rouge | La pièce que l’analyseur pense voir sur le port. Celle qu’il veut est indiquée après ATTENDU. |
+| MAUVAIS ÉTALON, RIEN | Les ports nus. Le câble de traversée n’a pas été trouvé. |
+
+Le dessin n’est pas une photo de votre kit. **Vérifiez le marquage sur la pièce elle-même.**
+
 ### Quand la gamme ne correspond pas
 
 L’analyseur se souvient du dernier balayage fait sur un écran de mesure. Si la gamme choisie ne le couvre pas, il vous avertit. Vous voyez :
@@ -249,12 +271,17 @@ L’analyseur compare chaque pièce aux précédentes. Si la mauvaise pièce est
 | 5 | La mesure brute. Utile si vous signalez un problème. |
 | 6 | L’étape en cours |
 | 7 | **MESURE.** Changez la pièce, puis appuyez ici pour réessayer. |
-| 8 | **UTILISER.** Garde la mesure telle quelle. |
+| 8 | **UTILISER.** Garde la mesure telle quelle. N’est pas proposé à l’étape CHARGE quand il voit un ouvert ou un court-circuit. |
 | 9 | **REFAIRE.** Revient d’une étape. |
 
 Un refus signifie presque toujours que l’ancienne pièce est encore en place, que la pièce est desserrée ou qu’elle est abîmée. Resserrez-la et réessayez avant de choisir UTILISER. Si votre charge est refusée à chaque fois, méfiez-vous de la charge.
 
-Il ne peut pas vérifier la première pièce, car il n’a encore rien pour la comparer. **Vérifiez vous-même que c’est bien l’ouvert avant d’appuyer.**
+La première pièce est vérifiée aussi. Un court-circuit ou une charge à l’étape OUVERT est refusé. Un port sans rien dessus ressemble presque exactement à l’ouvert : l’analyseur ne peut donc pas vous dire si vous avez oublié de le mettre. **Regardez avant d’appuyer.**
+
+Deux autres messages peuvent apparaître ici, en anglais pour l’instant :
+
+- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (vérifiez la charge, pas 50 ohms partout). La charge est bonne sur presque toute la gamme et mauvaise près des fréquences affichées. Resserrez-la ou essayez-en une autre. Si vous choisissez UTILISER, ne vous fiez pas aux mesures près de ces fréquences.
+- **WRONG STANDARD IN STEP 1** (mauvais étalon à l’étape 1). La charge était en place à l’étape OUVERT. Appuyez sur la molette pour revenir et refaire cette étape.
 
 ### Vérifier que cela a marché
 
@@ -340,6 +367,7 @@ Appuyez sur VUE pour passer de l’un à l’autre.
 | COURT, rouge | Le centre et la tresse se touchent | Cherchez un brin égaré dans un connecteur ou de l’eau dans la ligne. Certaines antennes sont en court-circuit en continu par conception, mais ne doivent pas y ressembler sur leur propre bande. |
 | RÉPONSE PLATE, jaune | Presque le même ROS faible partout | Normal pour une charge fictive. Avec une antenne, soupçonnez une ligne à fortes pertes. |
 | NON ÉTAL, jaune | Aucun étalonnage enregistré ne couvre ce balayage | Étalonnez la gamme qui contient cette bande |
+| BAD CAL, rouge | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage en vérifiant chaque pièce |
 
 | | |
 |---|---|
@@ -504,7 +532,7 @@ L’écran de mesure à tout faire : n’importe quel début, n’importe quelle
 | SWR | 1 à 10 | Une vallée sous la ligne pointillée |
 | SMITH | L’abaque, avec l’impédance, le ROS, l’affaiblissement de retour, la réflexion et la L ou C série du marqueur | Le marqueur près du centre |
 | PHASE | -180 à 180 degrés | Elle tourne au passage du creux. Un saut de -180 à 180 est le bord de l’échelle, pas un défaut. |
-| R+JX | La résistance seule, 0 à 300 ohms. La réactance est dans les valeurs des marqueurs. | Proche de 50 au creux |
+| R+JX | Résistance et réactance, de -150 à 300 ohms. La ligne pointillée est le zéro. | Au creux, la résistance proche de 50 et la réactance qui passe par zéro |
 
 ![S11 : ce qui revient](images/manual/na-smith.png)
 
@@ -613,9 +641,11 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 | PAS DE CHARGE | Le port 1 voit un circuit ouvert | Vérifiez les branchements |
 | COURT | Le port 1 voit un court-circuit | Cherchez un brin égaré dans les connecteurs |
 | RÉPONSE PLATE | ROS faible partout | Normal avec une charge fictive |
-| VÉRIFIER, Pas de creux utilisable | Ouvert, court-circuit ou plat : aucun conseil possible | Vérifiez le câble, le point d’alimentation et la bande |
+| VÉRIFIER, Pas de creux utilisable | Ouvert, court-circuit, plat, un meilleur ROS supérieur à 10 ou une mesure impossible : rien à conseiller | Vérifiez le câble, le point d’alimentation et la bande |
 | COUPER, RALLONGER, RENTRER ou SORTIR et une longueur | Le changement qui amène le creux sur votre cible | Voir « Accorder l’antenne » à la section 6 |
+| BAD CAL, Impossible reading | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage (section 5) |
 | MAUVAIS ÉTALON, ATTENDU ... | La pièce sur le port ne semble pas être la bonne | Changez-la ou resserrez-la, puis MESURE |
+| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | La charge est mauvaise sur une partie de la gamme | Resserrez-la ou essayez-en une autre (section 5) |
 | ÉTALONNAGE ANNULÉ | Vous êtes sorti avant la fin | Rien n’a été enregistré. Recommencez. |
 | ÉTALONNAGE ENREGISTRÉ | Terminé | Vérifiez avec la charge (section 5) |
 | ANCIENNE, REFAIRE | CE BALAYAGE a été enregistré pour une gamme qui ne couvre plus celle de l’Analyseur | Normal après un changement de DÉBUT MHZ ou FIN MHZ, ou après un arrêt. L’ancien sert encore pour les balayages qui y tiennent. |
@@ -639,7 +669,7 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 | Le creux est très loin de la bande | Essayez BALAYAGE BANDES, ou un balayage large dans ANALYSEUR, pour trouver où se trouve vraiment l’antenne |
 | Le ROS est bon mais l’antenne n’entend rien | La perte d’une ligne longue ou mouillée rend tout ROS plus flatteur. Mesurez la perte dans TEST CÂBLE, ou mesurez au point d’alimentation. |
 | La mesure saute | Un émetteur puissant tout proche peut entrer dans le port 1. Déplacez-vous ou attendez. |
-| L’étalonnage refuse le court-circuit ou la charge | Resserrez la pièce. Vérifiez que l’ancienne est retirée. Utilisez REFAIRE pour mesurer de nouveau l’ouvert. |
+| L’étalonnage refuse une pièce | Resserrez la pièce. Vérifiez que l’ancienne est retirée. Utilisez REFAIRE pour mesurer de nouveau l’ouvert. |
 | ÉCHEC D'ENREGISTREMENT | Le disque est peut-être plein. Copiez les fichiers, supprimez-les et enregistrez de nouveau. |
 | La langue ne change pas | Copiez `STATIO.LNG` de nouveau, éjectez le disque et redémarrez |
 | Le toucher tombe à côté | Utilisez la molette. Elle fait tout. |
@@ -649,7 +679,7 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 
 Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Indiquez la version, la ligne TEST MATÉRIEL, ce que vous avez branché, ce que vous avez fait et ce que vous avez vu. Le plus utile est une photo de l’écran.
 
-## 14. Limites connues de la 1.4.7
+## 14. Limites connues de la 1.4.9
 
 | Limite | Que faire |
 |---|---|
@@ -660,6 +690,7 @@ Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/is
 | 101 points à l’écran | Resserrez le balayage pour voir les détails |
 | Au-dessus de 810 MHz, le signal est plus faible et les mesures sont encore comparées au micrologiciel d’usine | Prenez-les comme une indication |
 | Ni les étalonnages ni les fichiers n’ont de date | Gardez une note |
+| Quelques nouveaux messages de la 1.4.9, comme CHECK THE LOAD et BAD CAL, s’affichent en anglais | Leur sens est donné aux sections 5 et 12 |
 
 ## 15. Référence
 

@@ -1,6 +1,6 @@
 # Manual de usuario de STATIO VNA
 
-Para STATIO VNA 1.4.7 en el DeepVNA 101 (hardware 3.2).
+Para STATIO VNA 1.4.9 en el DeepVNA 101 (hardware 3.2).
 
 Este manual le dice qué hacer, qué debe ver al hacerlo y qué significa si ve otra cosa. Recorra las secciones 1 a 5 una vez. Después, vaya directamente a la tarea que necesite.
 
@@ -25,7 +25,7 @@ Las pantallas de este manual las dibuja el propio código de interfaz del firmwa
 11. [Ajustes](#11-ajustes)
 12. [Todos los mensajes y qué hacer](#12-todos-los-mensajes-y-qué-hacer)
 13. [Solución de problemas](#13-solución-de-problemas)
-14. [Límites conocidos de la 1.4.7](#14-límites-conocidos-de-la-147)
+14. [Límites conocidos de la 1.4.9](#14-límites-conocidos-de-la-149)
 15. [Referencia](#15-referencia)
 16. [Tarjeta rápida](#16-tarjeta-rápida)
 
@@ -72,7 +72,7 @@ STATIO VNA guarda sus ajustes y calibraciones en su propia parte de la memoria. 
 | 4 | Copie `update.bin` y `STATIO.LNG` en la raíz de ese disco. Copie los dos en cada actualización. | La copia termina. |
 | 5 | Expulse el disco en la computadora. | El disco desaparece. |
 | 6 | Apague y vuelva a encender. | La pantalla oscura un momento, el símbolo de STATIO unos 2.5 segundos y luego Inicio. |
-| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.4.7. |
+| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.4.9. |
 
 **Si no aparece ningún disco:** la perilla no estaba pulsada antes de encender, o el cable solo sirve para cargar. Pruebe otra vez con otro cable.
 
@@ -219,6 +219,28 @@ Abra CALIBRAR desde Inicio. Deje AÑADIR PASANTE en NO, salvo que vaya a medir S
 
 Mientras diga MIDIENDO, no toque el cable. La calibración queda guardada en el analizador y sigue ahí después de apagarlo.
 
+### Qué significan los dibujos de las piezas
+
+![Qué significan los dibujos de las piezas](images/manual/cal-parts.png)
+
+| Dibujo | Pieza |
+|---|---|
+| Tapa oscura y estrecha | ABIERTO |
+| Tapa clara, tan ancha como el conector | CORTO |
+| Bloque oscuro y alto con un 50 | CARGA, 50 ohmios |
+| Cable curvo entre los dos puertos | PASANTE |
+
+El nombre aparece junto a cada dibujo. Los colores cambian con la paleta. Las formas no.
+
+| Pantalla | El dibujo muestra |
+|---|---|
+| Esperando a que usted actúe | La pieza que debe poner, encima del puerto y con una flecha |
+| MIDIENDO | La pieza que se le pidió |
+| PATRÓN INCORRECTO, con el nombre en rojo | La pieza que el analizador cree que está en el puerto. La que quiere aparece después de SE ESPERABA. |
+| PATRÓN INCORRECTO, NADA | Los puertos vacíos. No encontró el cable pasante. |
+
+El dibujo no es una foto de su kit. **Mire la marca de la propia pieza.**
+
 ### Cuando avisa de que el rango no coincide
 
 El analizador recuerda el último barrido que hizo en una pantalla de medida. Si el rango que elige no lo cubre, le avisa. Verá:
@@ -249,12 +271,17 @@ El analizador compara cada pieza con las anteriores. Si en el puerto está la pi
 | 5 | La lectura sin corregir. Útil si informa de un problema. |
 | 6 | El paso en el que está |
 | 7 | **MEDIDA.** Cambie la pieza y pulse aquí para intentarlo otra vez. |
-| 8 | **USAR IGUAL.** Conserva la lectura tal como está. |
+| 8 | **USAR IGUAL.** Conserva la lectura tal como está. No se ofrece en el paso CARGA cuando ve un abierto o un corto. |
 | 9 | **REPETIR.** Vuelve un paso atrás. |
 
 Un rechazo casi siempre significa que sigue puesta la pieza anterior, que la pieza está floja o que está dañada. Apriétela y pruebe otra vez antes de elegir USAR IGUAL. Si le rechaza la carga siempre, sospeche de la carga.
 
-No puede comprobar la primera pieza, porque todavía no tiene con qué compararla. **Mire usted mismo que es el abierto antes de pulsar.**
+También comprueba la primera pieza. En el paso ABIERTO rechaza un corto o una carga. Un puerto sin nada puesto se ve casi igual que el abierto, así que el analizador no puede avisarle si olvidó ponerlo. **Mire antes de pulsar.**
+
+Aquí pueden aparecer otros dos mensajes, por ahora en inglés:
+
+- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (revise la carga, no es de 50 ohmios en todo el rango). La carga está bien en casi todo el rango y mal cerca de las frecuencias que se muestran. Apriétela o pruebe otra. Si elige USAR IGUAL, no se fíe de las lecturas cerca de esas frecuencias.
+- **WRONG STANDARD IN STEP 1** (patrón incorrecto en el paso 1). La carga estaba puesta en el paso ABIERTO. Pulse la perilla para volver y repetir ese paso.
 
 ### Compruebe que funcionó
 
@@ -340,6 +367,7 @@ Pulse VISTA para pasar de una a otra.
 | CORTO, rojo | El centro y la malla se tocan | Busque un hilo suelto en un conector o agua en la línea. Algunas antenas son un corto en continua por diseño, pero no deben verse como corto en su propia banda. |
 | RESPUESTA PLANA, amarillo | Casi la misma ROE baja en todas partes | Normal con una carga ficticia. Con una antena, sospeche de una línea con muchas pérdidas. |
 | SIN CAL, amarillo | Ninguna calibración guardada cubre este barrido | Calibre el rango que contiene esta banda |
+| BAD CAL, rojo | Una lectura que ninguna antena puede dar | Repita la calibración y compruebe cada pieza |
 
 | | |
 |---|---|
@@ -504,7 +532,7 @@ La pantalla de uso general: cualquier inicio, cualquier fin, tres marcadores.
 | SWR | 1 a 10 | Un valle por debajo de la línea discontinua |
 | SMITH | La carta, con la impedancia, la ROE, la pérdida de retorno, la reflexión y la L o C en serie del marcador | El marcador cerca del centro |
 | FASE | -180 a 180 grados | Gira al pasar por el mínimo. Un salto de -180 a 180 es la escala que da la vuelta, no una falla. |
-| R+JX | Solo la resistencia, 0 a 300 ohmios. La reactancia está en las lecturas de los marcadores. | Cerca de 50 en el mínimo |
+| R+JX | Resistencia y reactancia, de -150 a 300 ohmios. La línea de puntos es el cero. | En el mínimo, resistencia cerca de 50 y reactancia cruzando por cero |
 
 ![S11: lo que vuelve](images/manual/na-smith.png)
 
@@ -613,9 +641,11 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | SIN CARGA | El puerto 1 ve un abierto | Revise las conexiones |
 | CORTO | El puerto 1 ve un corto | Busque un hilo suelto en los conectores |
 | RESPUESTA PLANA | ROE baja en todas partes | Normal con una carga ficticia |
-| REVISAR, Sin mínimo útil | Abierto, corto o plano: no hay nada que aconsejar | Revise el cable, el punto de alimentación y la banda |
+| REVISAR, Sin mínimo útil | Abierto, corto, plana, una ROE mínima mayor que 10 o una lectura imposible: no hay nada que aconsejar | Revise el cable, el punto de alimentación y la banda |
 | CORTAR, ALARGAR, RECOGER o EXTENDER y una longitud | El cambio que lleva el mínimo a su objetivo | Vea "Ajustar la antena" en la sección 6 |
+| BAD CAL, Impossible reading | Una lectura que ninguna antena puede dar | Repita la calibración (sección 5) |
 | PATRÓN INCORRECTO, SE ESPERABA ... | La pieza del puerto no parece la correcta | Cámbiela o apriétela y pulse MEDIDA |
+| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | La carga falla en una parte del rango | Apriétela o pruebe otra (sección 5) |
 | CALIBRACIÓN CANCELADA | Salió antes de terminar | No se guardó nada. Empiece otra vez. |
 | CALIBRACIÓN GUARDADA | Hecho | Compruébelo con la carga (sección 5) |
 | VIEJO, REPETIR | ESTE BARRIDO se guardó para un rango que ya no cubre el del Analizador | Normal después de cambiar INICIO MHZ o FIN MHZ, o de apagar y encender. La antigua sigue sirviendo para los barridos que quepan en ella. |
@@ -639,7 +669,7 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | El mínimo está muy lejos de la banda | Pruebe BARRIDO BANDAS, o un barrido ancho en ANALIZADOR, para encontrar dónde está realmente la antena |
 | La ROE es buena pero la antena no recibe nada | La pérdida de una línea larga o mojada hace que cualquier ROE parezca mejor. Mida la pérdida en PRUEBA DE CABLE, o mida en el punto de alimentación. |
 | La lectura salta | Un transmisor fuerte cercano puede entrar en el puerto 1. Muévase o espere a que termine. |
-| La calibración rechaza el corto o la carga | Apriete la pieza. Compruebe que quitó la anterior. Use REPETIR para medir otra vez el abierto. |
+| La calibración rechaza una pieza | Apriete la pieza. Compruebe que quitó la anterior. Use REPETIR para medir otra vez el abierto. |
 | NO SE PUDO GUARDAR | El disco puede estar lleno. Copie los archivos, bórrelos y guarde otra vez. |
 | El idioma no cambia | Copie `STATIO.LNG` otra vez, expulse el disco y reinicie |
 | El toque cae en otro sitio | Use la perilla. Lo hace todo. |
@@ -649,7 +679,7 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 
 ¿Sigue sin funcionar? Abra un [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Incluya la versión, la línea HARDWARE, qué conectó, qué hizo y qué vio. Lo que más ayuda es una foto de la pantalla.
 
-## 14. Límites conocidos de la 1.4.7
+## 14. Límites conocidos de la 1.4.9
 
 | Límite | Qué hacer |
 |---|---|
@@ -660,6 +690,7 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | 101 puntos en pantalla | Estreche el barrido para ver detalles |
 | Por encima de 810 MHz hay menos señal, y las lecturas aún se están comparando con el firmware de fábrica | Tómelas como orientación |
 | Las calibraciones y los archivos no llevan fecha | Tome notas |
+| Algunos mensajes nuevos de la 1.4.9, como CHECK THE LOAD y BAD CAL, aparecen en inglés | Vea su significado en las secciones 5 y 12 |
 
 ## 15. Referencia
 

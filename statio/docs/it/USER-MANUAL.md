@@ -1,6 +1,6 @@
 # Manuale d’uso di STATIO VNA
 
-Per STATIO VNA 1.4.7 sul DeepVNA 101 (hardware 3.2).
+Per STATIO VNA 1.4.9 sul DeepVNA 101 (hardware 3.2).
 
 Questo manuale spiega che cosa fare, che cosa si deve vedere mentre lo si fa e che cosa significa se si vede altro. Seguire una volta le sezioni da 1 a 5. Poi andare direttamente al lavoro che serve.
 
@@ -25,7 +25,7 @@ Le schermate di questo manuale sono disegnate dal codice di interfaccia del firm
 11. [Impostazioni](#11-impostazioni)
 12. [Tutti i messaggi e che cosa fare](#12-tutti-i-messaggi-e-che-cosa-fare)
 13. [Soluzione dei problemi](#13-soluzione-dei-problemi)
-14. [Limiti noti della 1.4.7](#14-limiti-noti-della-147)
+14. [Limiti noti della 1.4.9](#14-limiti-noti-della-149)
 15. [Riferimenti](#15-riferimenti)
 16. [Scheda rapida](#16-scheda-rapida)
 
@@ -72,7 +72,7 @@ STATIO VNA conserva impostazioni e calibrazioni in una propria parte della memor
 | 4 | Copiare `update.bin` e `STATIO.LNG` nella cartella principale di quel disco. Copiarli entrambi a ogni aggiornamento. | La copia termina. |
 | 5 | Espellere il disco dal computer. | Il disco scompare. |
 | 6 | Spegnere e riaccendere. | Schermo scuro per un momento, il simbolo STATIO per circa 2.5 secondi, poi la schermata iniziale. |
-| 7 | Girare fino a SETTINGS e premere. Nella riga LANGUAGE, premere finché si legge ITALIANO. | La riga in basso dice FIRMWARE, STATIO VNA 1.4.7. |
+| 7 | Girare fino a SETTINGS e premere. Nella riga LANGUAGE, premere finché si legge ITALIANO. | La riga in basso dice FIRMWARE, STATIO VNA 1.4.9. |
 
 **Se non compare nessun disco:** la manopola non era premuta prima dell’accensione, oppure il cavo serve solo per la ricarica. Riprovare con un altro cavo.
 
@@ -219,6 +219,28 @@ Aprire CALIBRARE dalla schermata iniziale. Lasciare AGGIUNGI PASSANTE su NO, a m
 
 Finché dice MISURA IN CORSO, non toccare il cavo. La calibrazione resta salvata nell’analizzatore anche dopo lo spegnimento.
 
+### Che cosa significano i disegni dei pezzi
+
+![Che cosa significano i disegni dei pezzi](images/manual/cal-parts.png)
+
+| Disegno | Pezzo |
+|---|---|
+| Cappuccio scuro e stretto | APERTO |
+| Cappuccio chiaro, largo quanto il connettore | CORTO |
+| Blocco scuro e alto con un 50 | CARICO, 50 ohm |
+| Cavo curvo fra le due porte | PASSANTE |
+
+Il nome è scritto accanto a ogni disegno. I colori cambiano con la tavolozza, le forme no.
+
+| Schermata | Il disegno mostra |
+|---|---|
+| In attesa | Il pezzo da montare, sopra la porta con una freccia |
+| MISURA IN CORSO | Il pezzo richiesto |
+| STANDARD ERRATO, nome in rosso | Il pezzo che secondo l’analizzatore è sulla porta. Quello che vuole è scritto dopo ATTESO. |
+| STANDARD ERRATO, NULLA | Le porte vuote. Il cavo passante non è stato trovato. |
+
+Il disegno non è una foto del proprio kit. **Controllare la scritta sul pezzo stesso.**
+
 ### Quando avvisa che la gamma non corrisponde
 
 L’analizzatore ricorda l’ultima scansione fatta in una schermata di misura. Se la gamma scelta non la copre, avvisa:
@@ -249,12 +271,17 @@ L’analizzatore confronta ogni pezzo con i precedenti. Se sulla porta c’è il
 | 5 | La lettura non corretta. Utile per segnalare un problema. |
 | 6 | Il passo in corso |
 | 7 | **MISURA.** Cambiare il pezzo, poi premere qui per riprovare. |
-| 8 | **USA COMUNQUE.** Tiene la lettura così com’è. |
+| 8 | **USA COMUNQUE.** Tiene la lettura così com’è. Non viene offerto al passo CARICO quando vede un aperto o un corto. |
 | 9 | **RIPETI.** Torna indietro di un passo. |
 
 Un rifiuto significa quasi sempre che è ancora montato il pezzo precedente, che il pezzo è lento o che è danneggiato. Stringerlo e riprovare prima di scegliere USA COMUNQUE. Se il carico viene rifiutato ogni volta, sospettare del carico.
 
-Non può controllare il primo pezzo, perché non ha ancora nulla con cui confrontarlo. **Controllare di persona che sia l’aperto prima di premere.**
+Controlla anche il primo pezzo. Un corto o un carico al passo APERTO viene rifiutato. Una porta senza nulla montato appare quasi uguale all’aperto, quindi l’analizzatore non può dire se ci si è dimenticati di montarlo. **Guardare prima di premere.**
+
+Qui possono comparire altri due messaggi, per ora in inglese:
+
+- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (controllare il carico, non è 50 ohm dappertutto). Il carico va bene in quasi tutta la gamma e male vicino alle frequenze indicate. Stringerlo o provarne un altro. Se si sceglie USA COMUNQUE, non fidarsi delle letture vicino a quelle frequenze.
+- **WRONG STANDARD IN STEP 1** (standard errato al passo 1). Al passo APERTO era montato il carico. Premere la manopola per tornare indietro e rifare quel passo.
 
 ### Verificare che abbia funzionato
 
@@ -340,6 +367,7 @@ Premere VISTA per passare dall’uno all’altro.
 | CORTO, rosso | Il centrale e la calza si toccano | Cercare un filo della calza fuori posto in un connettore, o acqua nella linea. Alcune antenne sono un corto in continua per progetto, ma non devono apparire in corto sulla propria banda. |
 | RISPOSTA PIATTA, giallo | Quasi lo stesso ROS basso dappertutto | Normale con un carico fittizio. Con un’antenna, sospettare una linea con molte perdite. |
 | NON CAL, giallo | Nessuna calibrazione salvata copre questa scansione | Calibrare la gamma che contiene questa banda |
+| BAD CAL, rosso | Una lettura che nessuna antenna può dare | Rifare la calibrazione controllando ogni pezzo |
 
 | | |
 |---|---|
@@ -504,7 +532,7 @@ La schermata per uso generale: qualsiasi inizio, qualsiasi fine, tre marker.
 | SWR | da 1 a 10 | Una valle sotto la linea tratteggiata |
 | SMITH | La carta, con impedenza, ROS, perdita di ritorno, riflessione e L o C in serie del marker | Il marker vicino al centro |
 | FASE | da -180 a 180 gradi | Gira passando per il minimo. Un salto da -180 a 180 è la scala che ricomincia, non un guasto. |
-| R+JX | Solo la resistenza, da 0 a 300 ohm. La reattanza è nelle letture dei marker. | Vicino a 50 al minimo |
+| R+JX | Resistenza e reattanza, da -150 a 300 ohm. La linea punteggiata è lo zero. | Al minimo, resistenza vicina a 50 e reattanza che passa per zero |
 
 ![S11: ciò che torna indietro](images/manual/na-smith.png)
 
@@ -613,9 +641,11 @@ Se qualcosa non va, annotare l’intera riga e includerla quando si segnala il p
 | NESSUN CARICO | La porta 1 vede un aperto | Controllare i collegamenti |
 | CORTO | La porta 1 vede un corto | Cercare un filo fuori posto nei connettori |
 | RISPOSTA PIATTA | ROS basso dappertutto | Normale con un carico fittizio |
-| VERIFICARE, Nessun minimo utile | Aperto, corto o piatto: non c’è nulla da consigliare | Controllare cavo, punto di alimentazione e banda |
+| VERIFICARE, Nessun minimo utile | Aperto, corto, piatta, un ROS minimo oltre 10 o una lettura impossibile: non c’è nulla da consigliare | Controllare cavo, punto di alimentazione e banda |
 | TAGLIA, ALLUNGA, RIENTRA o ESTENDI e una lunghezza | La modifica che porta il minimo sulla frequenza obiettivo | Vedere "Regolare l’antenna" nella sezione 6 |
+| BAD CAL, Impossible reading | Una lettura che nessuna antenna può dare | Rifare la calibrazione (sezione 5) |
 | STANDARD ERRATO, ATTESO ... | Il pezzo sulla porta non sembra quello giusto | Cambiarlo o stringerlo, poi premere MISURA |
+| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | Il carico non va bene in una parte della gamma | Stringerlo o provarne un altro (sezione 5) |
 | CALIBRAZIONE ANNULLATA | Si è usciti prima della fine | Non è stato salvato nulla. Ricominciare. |
 | CALIBRAZIONE SALVATA | Fatto | Verificarla con il carico (sezione 5) |
 | VECCHIA, RIPETI | QUESTA SCANSIONE è stata salvata per una gamma che non copre più quella di ANALIZZATORE | Normale dopo aver cambiato INIZIO MHZ o FINE MHZ, o dopo uno spegnimento. La vecchia vale ancora per le scansioni che ci stanno dentro. |
@@ -639,7 +669,7 @@ Se qualcosa non va, annotare l’intera riga e includerla quando si segnala il p
 | Il minimo è molto lontano dalla banda | Provare SCANSIONE BANDE, o una scansione larga in ANALIZZATORE, per trovare dov’è davvero l’antenna |
 | Il ROS è buono ma l’antenna non riceve nulla | La perdita di una linea lunga o bagnata fa sembrare migliore qualsiasi ROS. Misurare la perdita in TEST CAVO, o misurare al punto di alimentazione. |
 | La lettura salta | Un trasmettitore forte nelle vicinanze può entrare nella porta 1. Spostarsi o aspettare che smetta. |
-| La calibrazione rifiuta il corto o il carico | Stringere il pezzo. Controllare di aver tolto il precedente. Usare RIPETI per rimisurare l’aperto. |
+| La calibrazione rifiuta un pezzo | Stringere il pezzo. Controllare di aver tolto il precedente. Usare RIPETI per rimisurare l’aperto. |
 | SALVATAGGIO NON RIUSCITO | Il disco può essere pieno. Copiare i file, cancellarli e salvare di nuovo. |
 | La lingua non cambia | Copiare di nuovo `STATIO.LNG`, espellere il disco e riavviare |
 | Il tocco cade nel punto sbagliato | Usare la manopola. Fa tutto. |
@@ -649,7 +679,7 @@ Se qualcosa non va, annotare l’intera riga e includerla quando si segnala il p
 
 Non funziona ancora? Aprire un [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Indicare la versione, la riga VERIFICA HARDWARE, che cosa era collegato, che cosa si è fatto e che cosa si è visto. Una foto dello schermo è l’aiuto migliore.
 
-## 14. Limiti noti della 1.4.7
+## 14. Limiti noti della 1.4.9
 
 | Limite | Che cosa fare |
 |---|---|
@@ -660,6 +690,7 @@ Non funziona ancora? Aprire un [issue](https://github.com/STATIO-OS/STATIO-VNA/i
 | 101 punti sullo schermo | Restringere la scansione per vedere i dettagli |
 | Sopra 810 MHz c’è meno segnale, e le letture sono ancora in fase di confronto con il firmware di fabbrica | Considerarle indicative |
 | Calibrazioni e file salvati non hanno data | Prendere nota |
+| Alcuni messaggi nuovi della 1.4.9, come CHECK THE LOAD e BAD CAL, compaiono in inglese | Il significato è nelle sezioni 5 e 12 |
 
 ## 15. Riferimenti
 

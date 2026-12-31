@@ -2,7 +2,7 @@
 
 English | [Español](es/USER-MANUAL.md) | [Deutsch](de/USER-MANUAL.md) | [Français](fr/USER-MANUAL.md) | [中文](zh/USER-MANUAL.md) | [日本語](ja/USER-MANUAL.md) | [Italiano](it/USER-MANUAL.md) | [Português](pt/USER-MANUAL.md)
 
-For STATIO VNA 1.4.7 on the DeepVNA 101 (hardware 3.2).
+For STATIO VNA 1.4.9 on the DeepVNA 101 (hardware 3.2).
 
 This manual tells you what to do, what you should see when you do it, and what
 it means when you see something else. Work through sections 1 to 5 once. After
@@ -32,7 +32,7 @@ added for this manual.
 11. [Settings](#11-settings)
 12. [Every message and what to do](#12-every-message-and-what-to-do)
 13. [Troubleshooting](#13-troubleshooting)
-14. [Known limits in 1.4.7](#14-known-limits-in-147)
+14. [Known limits in 1.4.9](#14-known-limits-in-149)
 15. [Reference](#15-reference)
 16. [Quick card](#16-quick-card)
 
@@ -84,7 +84,7 @@ It does not write over the factory ones.
 | 4 | Copy `update.bin` to the top level of that disk. If you use a language other than English, copy `STATIO.LNG` too, at every update. | The copy finishes. |
 | 5 | Eject the disk on the computer. | The disk goes away. |
 | 6 | Switch off, then on. | A dark screen for a moment, the STATIO mark for about 2.5 seconds, then Home. |
-| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.7. |
+| 7 | Turn to SETTINGS and press. | The line at the bottom reads FIRMWARE, STATIO VNA 1.4.9. |
 
 **If no disk appears:** the knob was not held down before the power came on, or
 the cable only charges. Try again with another cable.
@@ -259,8 +259,8 @@ below). Then start a range:
 
 ![Asking for the open](images/manual/cal-attach-open.png)
 
-*Step 1. The arrow shows which port. The three boxes at the bottom show how far
-along you are.*
+*Step 1. The picture shows the part to put on, and the arrow shows which port. The
+three boxes at the bottom show how far along you are.*
 
 ![Calibration saved](images/manual/cal-done.png)
 
@@ -268,6 +268,29 @@ along you are.*
 
 While it says MEASURING, keep your hands off the cable. A calibration is saved
 in the analyzer and is still there after you switch off.
+
+### What the part pictures mean
+
+![What the part pictures mean](images/manual/cal-parts.png)
+
+| Picture | Part |
+|---|---|
+| Narrow dark cap | OPEN |
+| Wide bright cap, as wide as the connector | SHORT |
+| Tall dark block with 50 on it | LOAD, 50 ohms |
+| Curved cable between the two ports | THRU |
+
+The name is printed beside each picture. The colors change with the palette. The
+shapes do not.
+
+| Screen | The picture shows |
+|---|---|
+| Waiting for you | The part to put on, held above the port with an arrow |
+| MEASURING | The part you were asked for |
+| WRONG STANDARD, name in red | The part the analyzer thinks is on the port. The one it wants is after EXPECTED. |
+| WRONG STANDARD, NOTHING | Bare ports. The thru cable was not found. |
+
+The picture is not a photo of your kit. **Check the marking on the part itself.**
 
 ### When it says the range does not match
 
@@ -305,15 +328,24 @@ the port, it tells you.
 | 5 | The raw reading. Useful if you report a problem. |
 | 6 | The step you are on |
 | 7 | **MEASURE.** Swap the part, then press this to try again. |
-| 8 | **USE ANYWAY.** Keeps the reading as it is. |
+| 8 | **USE ANYWAY.** Keeps the reading as it is. Not offered at the LOAD step when it sees an open or a short. |
 | 9 | **REDO.** Goes back one step. |
 
 A refusal almost always means the old part is still on, the part is loose, or
 the part is damaged. Tighten it and try again before you choose USE ANYWAY. If
 your load is refused every time, suspect the load.
 
-It cannot check the first part, because it has nothing yet to compare it with.
-**Look at the open yourself before you press.**
+The first part is checked too. A short or a load at the OPEN step is refused. An
+open port with nothing on it looks almost the same as the open, so the analyzer
+cannot tell you if you forgot to put the open on. **Look before you press.**
+
+Two other messages can appear here:
+
+- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE.** The load is good over most of the
+  range and off near the frequencies shown. Tighten it, or try another load. If
+  you choose USE ANYWAY, do not trust readings near those frequencies.
+- **WRONG STANDARD IN STEP 1.** The load was on at the OPEN step. Press the knob to
+  go back and do that step again.
 
 ### Prove it worked
 
@@ -408,6 +440,7 @@ Press VIEW to step through them.
 | SHORT, red | Center and shield are touching | Look for a stray strand in a connector or water in the line. Some antennas are a short at DC by design, but should not read as a short on their own band. |
 | FLAT RESPONSE, yellow | Almost the same low SWR everywhere | Normal with a dummy load. With an antenna, suspect a very lossy feedline. |
 | NO CAL, yellow | No saved calibration covers this sweep | Calibrate the range that holds this band |
+| BAD CAL, red | A reading no antenna can give | Do the calibration again, and check each part as you go |
 
 | | |
 |---|---|
@@ -603,7 +636,7 @@ The general purpose screen: any start, any stop, three markers.
 | SWR | 1 to 10 | A valley under the dashed line |
 | SMITH | The chart, with the marker's impedance, SWR, return loss, reflection and series L or C | The marker near the center |
 | PHASE | -180 to 180 degrees | It swings through the dip. A jump from -180 to 180 is the scale wrapping round, not a fault. |
-| R+JX | Resistance only, 0 to 300 ohms. The reactance is in the marker readouts. | Near 50 at the dip |
+| R+JX | Resistance and reactance, from -150 to 300 ohms. The dotted line is zero. | At the dip, resistance near 50 and reactance crossing zero |
 
 ![Smith chart in the Analyzer](images/manual/na-smith.png)
 
@@ -739,9 +772,11 @@ problem.
 | NO LOAD | Port 1 sees an open | Check the connections |
 | SHORT | Port 1 sees a short | Check the connectors for a stray strand |
 | FLAT RESPONSE | Low SWR everywhere | Normal for a dummy load |
-| CHECK SETUP, No usable dip | Open, short or flat, so there is nothing to advise on | Check the cable, the feedpoint and the band |
+| CHECK SETUP, No usable dip | Open, short, flat, a best SWR over 10, or an impossible reading, so there is nothing to advise on | Check the cable, the feedpoint and the band |
 | CUT, ADD, PUSH IN or PULL OUT and a length | The change that puts the dip on your target | See Adjust the antenna in section 6 |
+| BAD CAL, Impossible reading | A reading no antenna can give | Do the calibration again (section 5) |
 | WRONG STANDARD, EXPECTED ... | The part on the port does not look right | Swap or tighten it, then MEASURE |
+| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | The load is off in part of the range | Tighten it or try another load (section 5) |
 | CALIBRATION CANCELLED | You left before the end | Nothing was saved. Start again. |
 | CALIBRATION SAVED | Done | Prove it with the load (section 5) |
 | OLDER RANGE, REDO | THIS SWEEP was saved for a range that does not cover the Analyzer now | Normal after you change START or STOP, or switch off and on. The old one still works for sweeps inside it. |
@@ -765,7 +800,7 @@ problem.
 | The dip is nowhere near the band | Try Band Scan, or a wide sweep in the Analyzer, to find where the antenna really is |
 | SWR is good but the antenna hears nothing | Loss in a long or wet feedline makes any SWR look better. Measure the loss in Cable Test, or measure at the feedpoint. |
 | The reading jumps around | A strong transmitter nearby can get into port 1. Move, or wait for it to stop. |
-| Calibration refuses the short or load | Tighten the part. Check you removed the last one. Use REDO to measure the open again. |
+| Calibration refuses a part | Tighten the part. Check you removed the last one. Use REDO to measure the open again. |
 | SAVE FAILED | The disk may be full. Copy the files off and delete them, then save again. |
 | The language will not change | Copy `STATIO.LNG` again, eject, and restart |
 | Touch lands in the wrong place | Use the knob. It does everything. |
@@ -777,7 +812,7 @@ Still stuck? Open an [issue](https://github.com/STATIO-OS/STATIO-VNA/issues).
 Include the version, the HARDWARE CHECK line, what you connected, what you did
 and what you saw. A photo of the screen helps most.
 
-## 14. Known limits in 1.4.7
+## 14. Known limits in 1.4.9
 
 | Limit | What to do about it |
 |---|---|

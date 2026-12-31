@@ -110,7 +110,8 @@ static void pump(void) {
 static struct { int saved; float lo, hi; char when[24]; } slot[6] = {{1, 1, 60, ""}, {1, 100, 500, ""}};
 static int attached = SV_STD_OPEN, cal_slot; static float cal_lo, cal_hi;
 void sv_port_cal_begin(int s, float lo, float hi) { cal_slot = s; cal_lo = lo; cal_hi = hi; }
-int sv_port_cal_measure(int std, int force) { (void)force; ms += 1300; return attached == std || force ? std : attached; }
+int sv_port_cal_measure(int std, int force) { (void)force; ms += 1300; return attached == std || (force && (std != SV_STD_LOAD || attached == SV_STD_LOADPART)) ? std : attached; }
+void sv_port_cal_part(float *lo, float *hi) { *lo = 840; *hi = 950; }
 int sv_port_cal_finish(int s) { slot[s].saved = 1; slot[s].lo = cal_lo; slot[s].hi = cal_hi; slot[s].when[0] = 0; return 0; }
 int sv_port_cal_slot_for(float lo, float hi) {
   int best = -1;
@@ -251,6 +252,15 @@ int main(void) {
   in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0);
   in2(SV_IN_TOUCH, 300, CALROW_Y(2)); shot("24_cal_first_tap");
   in2(SV_IN_TOUCH, 300, CALROW_Y(2)); shot("24b_cal_second_tap");
+  /* Calibrate: a load at the short step, a load at the open step, and a load bad in part of the range */
+  in(SV_IN_BACK, 0); in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0); turn(2); in(SV_IN_PRESS, 0);
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_LOAD; in(SV_IN_PRESS, 0); shot("25_cal_load_at_short");
+  attached = SV_STD_LOADFIRST; in(SV_IN_PRESS, 0); shot("25b_cal_load_was_open");
+  in(SV_IN_PRESS, 0); shot("25c_cal_back_to_open");
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_SHORT; in(SV_IN_PRESS, 0);
+  attached = SV_STD_LOADPART; in(SV_IN_PRESS, 0); shot("25d_cal_load_part");
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); shot("25e_cal_open_at_load");
+  attached = SV_STD_LOADPART; in(SV_IN_PRESS, 0); in2(SV_IN_TOUCH, 720, 142); shot("25f_cal_part_kept");
   printf("host time for the whole run: %.2f s\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
   return 0;
 }

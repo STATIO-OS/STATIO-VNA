@@ -29,6 +29,7 @@ typedef struct {
   float e1, e2;                 /* SWR at the band edges */
   float pct;                    /* fraction of the band at or under the limit */
   uint8_t open, shrt, flat, edge;   /* edge: 0 none, 1 dip at the low end, 2 high end */
+  uint8_t badcal;               /* reflection over 1 (negative resistance): no passive antenna does that */
 } sv_ant_t;
 
 typedef struct { float d_m, rl_db; } sv_fault_t;

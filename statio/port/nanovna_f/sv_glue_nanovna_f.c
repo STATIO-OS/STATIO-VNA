@@ -21,6 +21,7 @@
 #include "spi_flash.h"
 #include "sv_ui.h"
 #include "sv_port.h"
+#include "sv_lang.h"
 #include "sv_s1p.h"
 
 extern volatile uint8_t lcd_statio_owns;
@@ -101,7 +102,7 @@ void sv_port_load_settings(sv_settings_t *s) {
   s->ant = config.sv_set[8] < 3 ? config.sv_set[8] : 0;
   s->elem_cm = (uint16_t)(config.sv_set[9] | config.sv_set[10] << 8);
   s->target_khz = config.sv_set[11] | (uint32_t)config.sv_set[12] << 8 | (uint32_t)config.sv_set[13] << 16;
-  s->lang = config.sv_set[14] < 6 ? config.sv_set[14] : 0;
+  s->lang = config.sv_set[14] < SV_LANG_COUNT ? config.sv_set[14] : 0;
 }
 void sv_port_save_settings(const sv_settings_t *s) {
   int l = (int)(s->limit * 10 + 0.5f);

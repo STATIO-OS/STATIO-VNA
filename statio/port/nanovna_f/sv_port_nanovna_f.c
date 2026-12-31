@@ -76,10 +76,16 @@ static float cal_lo, cal_hi;
    read near zero, it reads e00, and the open and short sit either side of it.
    Each standard is therefore judged against the ones already measured, point
    by point across the sweep (they all rotate together with frequency):
-     short step: refused only when it reads the same as the open
+     short step: refused when it reads the same as the open. An open and a
+                 short read about the same size and a load far smaller, so a
+                 much smaller reading is a load, on now or in the open step
      load step:  must sit near the open/short midpoint, measured against
-                 half their spread; otherwise it is whichever end it leans to
-   The first standard has nothing to compare with and is taken as given. */
+                 half their spread; otherwise it is whichever end it leans to.
+                 Checked again in five parts of the range, so a load that is
+                 only good over some of it is not hidden by the average
+   The open and short steps are also checked on their own, see low_end(). */
+#define LOAD_PARTS 5
+static float part_lo, part_hi;             /* worst part of the range at the load step, MHz */
 static float raw_mag, raw_ph, raw_val; static const char *raw_lbl = "";
 static int classify(int std) {
   int n = sweep_points;
@@ -95,29 +101,41 @@ static int classify(int std) {
   const float (*O)[2] = (const float (*)[2])cal_data[CAL_OPEN];
   const float (*S)[2] = (const float (*)[2])cal_data[CAL_SHORT];
   if (std == SV_STD_SHORT && have_o) {      /* same as the open? */
-    float d = 0, r = 0;
+    float d = 0, r = 0, s = 0;
     for (int i = 0; i < n; i++) {
       float a = measured[0][i][0] - O[i][0], b = measured[0][i][1] - O[i][1];
       d += sqrtf(a * a + b * b); r += sqrtf(O[i][0] * O[i][0] + O[i][1] * O[i][1]);
+      s += sqrtf(measured[0][i][0] * measured[0][i][0] + measured[0][i][1] * measured[0][i][1]);
     }
     raw_val = r > 0 ? d / r : 0; raw_lbl = "  APART FROM OPEN ";
-    return raw_val < 0.15f ? SV_STD_OPEN : SV_STD_SHORT;
+    if (raw_val < 0.15f) return SV_STD_OPEN;
+    if (s < 0.4f * r) { raw_val = s / r; raw_lbl = "  SIZE TO OPEN "; return SV_STD_LOAD; }
+    if (r < 0.4f * s) { raw_val = r / s; raw_lbl = "  OPEN TO THIS "; return SV_STD_LOADFIRST; }
+    return SV_STD_SHORT;
   }
   if (std == SV_STD_LOAD && have_o && have_s) {
-    float off = 0, half = 0, lean = 0;
+    float off = 0, half = 0, lean = 0, po[LOAD_PARTS] = {0}, ph[LOAD_PARTS] = {0};
     for (int i = 0; i < n; i++) {
       float mr = (O[i][0] + S[i][0]) / 2, mi = (O[i][1] + S[i][1]) / 2;   /* about e00 */
       float hr = (O[i][0] - S[i][0]) / 2, hi = (O[i][1] - S[i][1]) / 2;   /* open side */
       float a = measured[0][i][0] - mr, b = measured[0][i][1] - mi;
-      off += sqrtf(a * a + b * b); half += sqrtf(hr * hr + hi * hi);
+      float e = sqrtf(a * a + b * b), h = sqrtf(hr * hr + hi * hi);
+      int k = i * LOAD_PARTS / n;
+      off += e; half += h; po[k] += e; ph[k] += h;
       lean += a * hr + b * hi;
     }
     raw_val = half > 0 ? off / half : 0; raw_lbl = "  LOAD FIT ";
-    if (raw_val < 0.45f) return SV_STD_LOAD;
-    return lean > 0 ? SV_STD_OPEN : SV_STD_SHORT;
+    if (!(raw_val < 0.45f)) return lean > 0 ? SV_STD_OPEN : SV_STD_SHORT;
+    int w = 0; float wv = 0;
+    for (int k = 0; k < LOAD_PARTS; k++) { float v = ph[k] > 0 ? po[k] / ph[k] : 9; if (v > wv) { wv = v; w = k; } }
+    if (wv < 0.6f) return SV_STD_LOAD;
+    raw_val = wv > 9 ? 9 : wv;
+    part_lo = cal_lo + (cal_hi - cal_lo) * w / LOAD_PARTS; part_hi = cal_lo + (cal_hi - cal_lo) * (w + 1) / LOAD_PARTS;
+    return SV_STD_LOADPART;
   }
   return std;
 }
+void sv_port_cal_part(float *lo, float *hi) { *lo = part_lo; *hi = part_hi; }
 void sv_port_cal_raw(char *out, int len) {
   /* "RAW 0.93 AT 178 DEG  LOAD FIT 0.82" */
   char t[56]; int k = 0;
@@ -146,6 +164,32 @@ static void one_sweep(void) {               /* a fresh, uncorrected, complete sw
   }
   redraw_requested = FALSE;
 }
+/* What the open and short steps see at 1 and 2 MHz, whatever range is being
+   calibrated. Down there the analyzer's own delay is nothing: an open reads
+   near 0 degrees and a short near 180 (1 and -179 on the first unit checked),
+   and a load reads small. A cable turns both, by an angle that grows with
+   frequency, so the 1 and 2 MHz readings are run back to zero frequency.
+   Returns SV_STD_*, or -1 when it is not clear enough to say. */
+#define LOW_N 8
+static int low_end(void) {
+  uint32_t keep[LOW_N]; float z[2][2] = {{0, 0}, {0, 0}};
+  int n = sweep_points;
+  for (int i = 0; i < LOW_N; i++) { keep[i] = frequencies[i]; frequencies[i] = i < LOW_N / 2 ? 1000000 : 2000000; }
+  sweep_points = LOW_N;
+  one_sweep();
+  if (sweep_points != LOW_N) return -1;     /* another sweep was asked for meanwhile: leave its settings alone */
+  for (int i = 0; i < LOW_N; i++) frequencies[i] = keep[i];
+  sweep_points = n;
+  for (int k = 0; k < 2; k++) for (int i = 2; i < LOW_N / 2; i++) {   /* the first two at each frequency settle */
+    z[k][0] += measured[0][k * LOW_N / 2 + i][0] / (LOW_N / 2 - 2);
+    z[k][1] += measured[0][k * LOW_N / 2 + i][1] / (LOW_N / 2 - 2);
+  }
+  float m = sqrtf(z[0][0] * z[0][0] + z[0][1] * z[0][1]);
+  float ph = 2 * atan2f(z[0][1], z[0][0]) - atan2f(z[1][1], z[1][0]), c = cosf(ph);
+  raw_mag = m; raw_ph = atan2f(sinf(ph), c) * 57.29578f; raw_val = 1; raw_lbl = "  MHZ ";
+  if (m < 0.5f) return SV_STD_LOAD;
+  return c > 0.34f ? SV_STD_OPEN : c < -0.34f ? SV_STD_SHORT : -1;
+}
 void sv_port_cal_begin(int slot, float lo, float hi) {
   (void)slot;
   cal_lo = lo; cal_hi = hi;
@@ -156,9 +200,13 @@ void sv_port_cal_begin(int slot, float lo, float hi) {
 }
 int sv_port_cal_measure(int std, int force) {
   static const int MAP[4] = {CAL_OPEN, CAL_SHORT, CAL_LOAD, CAL_THRU};
+  if (!force && (std == SV_STD_OPEN || std == SV_STD_SHORT)) {
+    int low = low_end();
+    if (low >= 0 && low != std) return low;
+  }
   one_sweep();
   int seen = classify(std);
-  if (seen != std && !force) return seen;
+  if (seen != std && (!force || (std == SV_STD_LOAD && seen != SV_STD_LOADPART))) return seen;
   cal_collect(MAP[std]);
   if (std == SV_STD_LOAD) cal_collect(CAL_ISOLN);   /* both ports loaded: isolation term too */
   return std;

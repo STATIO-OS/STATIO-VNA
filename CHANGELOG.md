@@ -1,5 +1,36 @@
 # Changes
 
+## 1.4.9
+
+- Calibrate: the LOAD step can no longer be saved with USE ANYWAY when the
+  analyzer sees an open or a short. A wrong load makes every reading wrong.
+- Calibrate: the OPEN step is now checked. A short or a load there is caught
+  before it is kept, so an open and a short can no longer be swapped unnoticed.
+  The check reads the part at 1 and 2 MHz whatever the range.
+- Calibrate: a load at the SHORT step is now caught there. If the load was on
+  at the OPEN step, the screen says so and REDO goes back to that step. Before,
+  either one was accepted and the LOAD step then blamed the wrong part.
+- Calibrate: the load is checked in five parts of the range as well as over all
+  of it. A load that is good over most of the range and off in one part now
+  shows CHECK THE LOAD and names the frequencies.
+- Calibrate: the drawing of the part now has its name beside it. While waiting it
+  shows the part to put on, and when the thru cable is not found it no longer
+  draws one.
+- French: the LOAD step reads CHARGE. It read CHARGER, the battery word.
+- Antenna Check: a reading no antenna can give (negative resistance) now shows
+  BAD CAL, Impossible reading, Redo the calibration.
+- Antenna Check: no cut or add advice when the best SWR in the sweep is over
+  10 or the reading is impossible. It shows CHECK SETUP instead.
+- Analyzer R+jX now draws X (reactance) as well as R, on a -150 to 300 ohm
+  scale.
+- A DIP or marker label at the top of the chart no longer covers the chart
+  title; it moves beside the marker.
+
+## 1.4.8 (internal build, not released)
+
+- Italian and Portuguese now stay selected after the analyzer is switched off
+  and on. In 1.4.7 it came back in English.
+
 ## 1.4.7
 
 - Languages: the text added in 1.4.5 and 1.4.6 is now translated. That covers
