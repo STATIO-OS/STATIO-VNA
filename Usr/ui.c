@@ -354,9 +354,6 @@ touch_cal_exec(void)  // 触摸校准
 
   HAL_NVIC_DisableIRQ(EXTI9_5_IRQn);
 
-  nt35510_fill_x2(0, 0, LCD_WIDTH, LCD_HEIGHT, 0);
-  nt35510_line_x2(0, 31, 63, 31, 0xffff);
-  nt35510_line_x2(31, 0, 31, 63, 0xffff);
 
   do {
     status = touch_check();
@@ -364,9 +361,6 @@ touch_cal_exec(void)  // 触摸校准
   x1 = last_touch_x;
   y1 = last_touch_y;
 
-  nt35510_fill_x2(0, 0, LCD_WIDTH, LCD_HEIGHT, 0);
-  nt35510_line_x2(LCD_WIDTH-64, LCD_HEIGHT-32, LCD_WIDTH-1, LCD_HEIGHT-32, 0xffff);
-  nt35510_line_x2(LCD_WIDTH-32, LCD_HEIGHT-64, LCD_WIDTH-32, LCD_HEIGHT-1, 0xffff);
 
   do {
     status = touch_check();
@@ -381,9 +375,6 @@ touch_cal_exec(void)  // 触摸校准
 
   // dbprintf("x1 y1 x2 y2: %d %d, %d %d\r\n", x1, y1, x2, y2);
 
-  redraw_frame();
-  request_to_redraw_grid();
-  //redraw_all();
 
   touch_start_watchdog();
 }
@@ -408,7 +399,6 @@ touch_draw_test(void)
     status = touch_check();
     touch_position(&x1, &y1);              // 获取坐标
     
-    nt35510_line_x2(x0, y0, x1, y1, 0xffff);  // 画线
     // dbprintf("Event 1, X:%3d Y:%3d\r\n", x1, y1);
 
     x0 = x1;

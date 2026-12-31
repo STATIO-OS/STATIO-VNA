@@ -10,12 +10,13 @@ answer, move on.
 
 ![STATIO VNA screens](statio/docs/images/screens.png)
 
-**Version 1.4.9** for the DeepVNA 101, hardware 3.2.
+**Version 1.5.0** for the DeepVNA 101, hardware 3.2.
 
 | | |
 |---|---|
 | Hardware | DeepVNA 101 (HW3.2), STM32F103, Si5351, either display panel |
-| Range | 50 kHz to 1350 MHz, 101 points per sweep on screen |
+| Range | 50 kHz to 1350 MHz |
+| Points per sweep | 101 or 201 on screen, up to 1001 over USB |
 | Languages | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português |
 | Base | NanoVNA-F by BH5HNU, commit `d572917` |
 | License | GPL-3.0 |
@@ -80,11 +81,13 @@ yet been checked by native speakers. Corrections are welcome in Issues.
   band is under your limit. Press a band to open it.
 - **Analyzer.** S11 and S21 with three markers, log magnitude, SWR, Smith,
   phase and R + jX.
-- **Calibrate.** Open, short, load and an optional thru, by range or for the
-  sweep on screen. It checks the part on the port before it keeps it.
-- **Log.** Results saved as Touchstone (S1P) files.
+- **Filter Check.** Put a filter between the two ports. It names the type and
+  gives the loss, the edges, the width and how well it blocks.
+- **Calibrate.** Open, short, load, and an optional thru and isolation step, by
+  range, for the sweep on screen, or for a range you type. It checks the part on the port before it keeps it.
+- **Log.** Results saved as Touchstone files (S1P, and S2P from Filter Check).
 
-Values are typed on a pop-up keypad with kHz, MHz, cm, m and ft keys, so the
+Values are typed on a pop-up keypad with kHz, MHz, mm, cm, m and ft keys, so the
 knob is not worn out spinning in a frequency. The knob and touch both work
 everywhere.
 
@@ -104,6 +107,8 @@ everywhere.
 | **Trim, too long.** How much to cut from each leg of a dipole. | **Trim, too short.** How far to pull out a telescopic whip. |
 | ![Calibrate](statio/docs/images/screens/calibrate.png) | ![Settings](statio/docs/images/screens/settings.png) |
 | **Calibrate** by range, with a check of each standard. | **Settings,** with the hardware check on the bottom line. |
+| ![Filter Check](statio/docs/images/screens/filter-check.png) | |
+| **Filter Check.** The type of filter, its loss and its edges. | |
 
 ![Analyzer screen on a DeepVNA 101](statio/docs/images/photo-analyzer.jpg)
 
@@ -134,8 +139,8 @@ Band names, cable types, units and the palette names stay as they are.
 
 ## Range
 
-50 kHz to 1350 MHz, 101 points per sweep on screen. The USB `scan` command
-takes up to 1001 points. Above 270 MHz the analyzer works on the third
+50 kHz to 1350 MHz, with 101 or 201 points per sweep on screen (Settings, Sweep
+points). The USB `scan` command takes up to 1001 points. Above 270 MHz the analyzer works on the third
 harmonic and above 810 MHz on the fifth, with less signal each step up, so
 readings above 810 MHz (33 cm, LoRa 868/915, 23 cm) are noisier. The Analyzer
 marks those sweeps 5TH HARMONIC. The factory DeepVNA 101 firmware moves to
@@ -160,8 +165,8 @@ for this project and is published with their written permission.
 ## Which version is on my analyzer?
 
 Open Settings. The line under the settings reads FIRMWARE, then the version
-in large type (STATIO VNA 1.4.9). Over USB, the `version` command answers
-`STATIO-VNA-1.4.9`. Versions before 1.4.2 show it only over USB.
+in large type (STATIO VNA 1.5.0). Over USB, the `version` command answers
+`STATIO-VNA-1.5.0`. Versions before 1.4.2 show it only over USB.
 
 ## USB commands
 

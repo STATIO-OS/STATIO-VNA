@@ -31,7 +31,7 @@ float sv_loss_db(const float g[2]) {
   return l < 0 ? 0 : l;
 }
 
-static float swr_at(const sv_sweep_t *s, float mhz) {
+float sv_swr_at(const sv_sweep_t *s, float mhz) {
   int n = s->n;
   if (mhz <= s->freq_hz[0] / 1e6f) return sv_swr(s->s11[0]);
   if (mhz >= s->freq_hz[n - 1] / 1e6f) return sv_swr(s->s11[n - 1]);
@@ -60,7 +60,7 @@ void sv_ant_analyze(const sv_sweep_t *s, float lo, float hi, float limit, sv_ant
     a->bw_ok = 1; a->bw_open = (l == 0 || r == n - 1);
     a->bw_lo = s->freq_hz[l] / 1e6f; a->bw_hi = s->freq_hz[r] / 1e6f;
   }
-  a->e1 = swr_at(s, lo); a->e2 = swr_at(s, hi);
+  a->e1 = sv_swr_at(s, lo); a->e2 = sv_swr_at(s, hi);
   a->pct = cnt ? (float)in / cnt : 0;
   float zm = sqrtf(a->dip_r * a->dip_r + a->dip_x * a->dip_x);
   a->open = mn > 12 && zm > 400;
@@ -104,7 +104,7 @@ void sv_trim_plan(const sv_sweep_t *s, const sv_ant_t *a, float target, float li
       if (off > -.5f && off < .5f) p->dip_mhz += off * (s->freq_hz[d + 1] - s->freq_hz[d - 1]) / 2e6f;
     }
   }
-  p->t_swr = swr_at(s, target);
+  p->t_swr = sv_swr_at(s, target);
   p->aim_m = elem * (1 - p->dip_mhz / target);
   p->win_ok = p->near_ok = p->far_ok = 0; p->at_edge = a->edge != 0;
   p->near_m = p->far_m = p->aim_m; p->w_lo = s->freq_hz[0] / 1e6f; p->w_hi = s->freq_hz[n - 1] / 1e6f;
@@ -129,15 +129,73 @@ void sv_trim_plan(const sv_sweep_t *s, const sv_ant_t *a, float target, float li
   else { p->near_m = c2; p->near_ok = lo_ok; p->far_m = c1; p->far_ok = hi_ok; }
 }
 
+static float tdb(const sv_sweep_t *s, int i) {
+  const float *t = s->s21[i]; float m = t[0] * t[0] + t[1] * t[1];
+  return 10 * log10f(m > 1e-10f ? m : 1e-10f);
+}
+float sv_s21_db(const sv_sweep_t *s, float mhz) {
+  float hz = mhz * 1e6f; int i = 0;
+  if (hz <= s->freq_hz[0]) return tdb(s, 0);
+  if (hz >= s->freq_hz[s->n - 1]) return tdb(s, s->n - 1);
+  while (i < s->n - 2 && s->freq_hz[i + 1] < hz) i++;
+  float a = (float)s->freq_hz[i], b = (float)s->freq_hz[i + 1], u = b > a ? (hz - a) / (b - a) : 0;
+  return tdb(s, i) * (1 - u) + tdb(s, i + 1) * u;
+}
+/* From point i, step until the level is on the other side of lim (under it,
+   or over it when up is set). The crossing in MHz, or 0 when the sweep ends first. */
+static float walk(const sv_sweep_t *s, int i, int step, float lim, int up) {
+  float a = tdb(s, i);
+  for (int k = i + step; k >= 0 && k < s->n; k += step) {
+    float b = tdb(s, k);
+    if (up ? b >= lim : b < lim) {
+      float fa = s->freq_hz[k - step] / 1e6f, fb = s->freq_hz[k] / 1e6f, d = b - a;
+      return fa + (fb - fa) * (fabsf(d) > 1e-6f ? (lim - a) / d : 0);
+    }
+    a = b;
+  }
+  return 0;
+}
+void sv_filter_analyze(const sv_sweep_t *s, int want, sv_filter_t *f) {
+  int n = s->n, p = 0, q = 0;
+  float mx = -200, mn = 200;
+  for (int i = 0; i < n; i++) { float d = tdb(s, i); if (d > mx) { mx = d; p = i; } if (d < mn) { mn = d; q = i; } }
+  f->peak_db = mx; f->peak_mhz = s->freq_hz[p] / 1e6f; f->min_db = mn; f->min_mhz = s->freq_hz[q] / 1e6f;
+  f->lo = f->hi = f->lo20 = f->hi20 = f->far_db = 0;
+  float a = tdb(s, 0), b = tdb(s, n - 1), th = mx - 3;
+  int k = want;
+  if (mx < -45) k = SV_F_NONE;                              /* nothing gets through: not connected */
+  else if (mn >= th) k = SV_F_FLAT;                         /* the sweep shows no edge */
+  else if (k == SV_F_NONE) {
+    /* A notch has signal at both ends and a hole between them; the ends are
+       given 6 dB because a cable or a wide filter slopes a little. */
+    if (a >= mx - 6 && b >= mx - 6 && mn < mx - 10) k = SV_F_NOTCH;
+    else k = a >= th ? SV_F_LP : b >= th ? SV_F_HP : SV_F_BP;
+  }
+  f->kind = k;
+  if (k == SV_F_NONE) return;
+  if (k == SV_F_NOTCH) {
+    f->lo = walk(s, q, -1, th, 1); f->hi = walk(s, q, 1, th, 1);
+    f->lo20 = walk(s, q, -1, mx - 20, 1); f->hi20 = walk(s, q, 1, mx - 20, 1);
+    if (mn > mx - 20) f->lo20 = f->hi20 = 0;                /* not that deep */
+  } else if (k != SV_F_FLAT) {
+    if (k != SV_F_LP) { f->lo = walk(s, p, -1, th, 0); f->lo20 = walk(s, p, -1, mx - 20, 0); }
+    if (k != SV_F_HP) { f->hi = walk(s, p, 1, th, 0); f->hi20 = walk(s, p, 1, mx - 20, 0); }
+    if (k == SV_F_LP && f->hi > 0 && f->hi * 2e6f <= s->freq_hz[n - 1]) f->far_db = mx - sv_s21_db(s, f->hi * 2);
+    if (k == SV_F_HP && f->lo > 0 && f->lo / 2 * 1e6f >= s->freq_hz[0]) f->far_db = mx - sv_s21_db(s, f->lo / 2);
+  }
+}
+
 /* Distance to fault: Hann-windowed inverse transform, evaluated at each
    distance bin. The sweep steps evenly in frequency, so the phase term for
    each point is the previous one turned by a fixed step: two sines per bin
    instead of two per point, which matters on a part with no FPU. */
 void sv_dtf(const sv_sweep_t *s, float vf, float span_m, float *out) {
-  static float win[SV_MAX_POINTS];
+  static float win[(SV_MAX_POINTS + 1) / 2];      /* the window is the same from both ends */
+#define WIN(k) win[(k) < n / 2 ? (k) : n - 1 - (k)]
   int n = s->n;
   float sw = 0;
-  for (int k = 0; k < n; k++) { win[k] = .5f - .5f * cosf(2 * (float)M_PI * (k + .5f) / n); sw += win[k]; }
+  for (int k = 0; k < (n + 1) / 2; k++) win[k] = .5f - .5f * cosf(2 * (float)M_PI * (k + .5f) / n);
+  for (int k = 0; k < n; k++) sw += WIN(k);
   float f0 = (float)s->freq_hz[0], df = n > 1 ? ((float)s->freq_hz[n - 1] - f0) / (n - 1) : 0;
   for (int j = 0; j < SV_DTF_BINS; j++) {
     float d = span_m * j / (SV_DTF_BINS - 1), t = 2 * d / (C0 * vf);
@@ -146,8 +204,8 @@ void sv_dtf(const sv_sweep_t *s, float vf, float span_m, float *out) {
     float re = 0, im = 0;
     for (int k = 0; k < n; k++) {
       const float *g = s->s11[k];
-      re += win[k] * (g[0] * c - g[1] * si);
-      im += win[k] * (g[0] * si + g[1] * c);
+      re += WIN(k) * (g[0] * c - g[1] * si);
+      im += WIN(k) * (g[0] * si + g[1] * c);
       float nc = c * sc - si * ss; si = si * sc + c * ss; c = nc;
     }
     float m = sqrtf(re * re + im * im) / sw;

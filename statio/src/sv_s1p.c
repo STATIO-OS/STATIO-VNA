@@ -7,7 +7,7 @@
 int sv_s1p_number(const char *f) {
   int n = (int)strlen(f);
   if (n < 9 || strncmp(f, "ANT-", 4) != 0) return -1;
-  if (f[n - 4] != '.' || (f[n - 3] != 's' && f[n - 3] != 'S') || f[n - 2] != '1' || (f[n - 1] != 'p' && f[n - 1] != 'P')) return -1;
+  if (f[n - 4] != '.' || (f[n - 3] != 's' && f[n - 3] != 'S') || (f[n - 2] != '1' && f[n - 2] != '2') || (f[n - 1] != 'p' && f[n - 1] != 'P')) return -1;
   const char *d = f + n - 7;
   if (d[-1] != '-') return -1;
   for (int i = 0; i < 3; i++) if (d[i] < '0' || d[i] > '9') return -1;

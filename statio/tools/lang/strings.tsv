@@ -258,3 +258,65 @@ UNIT ID	ID DEL EQUIPO	GERÄTE-ID	ID APPAREIL	设备 ID	本体 ID	ID STRUMENTO	ID
 NOT KNOWN	DESCONOCIDO	UNBEKANNT	INCONNU	未知	不明	SCONOSCIUTO	DESCONHECIDO
 The chip's own ID,\nfor support. It is\nnot the serial\nnumber on the box\nor the label.	ID propio del chip,\npara soporte. No\nes el número de\nserie de la caja\nni de la etiqueta.	ID des Chips, für\nden Support. Nicht\ndie Seriennummer\nvom Karton oder\nAufkleber.	ID propre à la\npuce, pour le SAV.\nCe n'est pas le\nnuméro de série\nde la boîte ou de\nl'étiquette.	芯片自身的 ID，\n用于技术支持。\n不是包装盒或\n标签上的序列号。	チップ固有の ID。\nサポート用です。\n箱やラベルの\nシリアル番号\nではありません。	ID proprio del chip,\nper l'assistenza.\nNon è il numero di\nserie sulla scatola\no sull'etichetta.	ID próprio do chip,\npara suporte. Não\né o número de série\nda caixa nem da\netiqueta.
 SWEEP RUNNING	BARRIDO EN CURSO	SWEEP LÄUFT	BALAYAGE EN COURS	扫描运行中	掃引中	SCANSIONE IN CORSO	VARREDURA EM CURSO
+CUSTOM RANGE	RANGO PROPIO	EIGENER BEREICH	GAMME LIBRE	自定义范围	任意の範囲	GAMMA LIBERA	FAIXA LIVRE
+TYPE START AND STOP	ESCRIBA EL RANGO	BEREICH EINGEBEN	TAPEZ LA GAMME	输入起止频率	開始と終了を入力	SCRIVI LA GAMMA	DIGITE A FAIXA
+FILTER CHECK	PRUEBA DE FILTRO	FILTERTEST	TEST DE FILTRE	滤波器检查	フィルタ測定	TEST FILTRO	TESTE DE FILTRO
+FILTER	FILTRO	FILTER	FILTRE	滤波器	フィルタ	FILTRO	FILTRO
+FILTER TYPE	TIPO DE FILTRO	FILTERTYP	TYPE DE FILTRE	滤波器类型	フィルタの種類	TIPO DI FILTRO	TIPO DE FILTRO
+ZOOM	ZOOM	ZOOM	ZOOM	缩放	ズーム	ZOOM	ZOOM
+FIT	AJUSTAR	ANPASSEN	AJUSTER	适合	合わせる	ADATTA	AJUSTAR
+NO THRU CAL	SIN CAL PASANTE	OHNE DURCHGANG	SANS TRAVERSÉE	未做直通校准	スルー未校正	SENZA PASSANTE	SEM PASSANTE
+NO SIGNAL	SIN SEÑAL	KEIN SIGNAL	PAS DE SIGNAL	无信号	信号なし	NESSUN SEGNALE	SEM SINAL
+NO EDGE	SIN CORTE	KEINE FLANKE	PAS DE COUPURE	无截止点	遮断点なし	NESSUN TAGLIO	SEM CORTE
+LOW PASS	PASO BAJO	TIEFPASS	PASSE-BAS	低通	ローパス	PASSA BASSO	PASSA-BAIXA
+HIGH PASS	PASO ALTO	HOCHPASS	PASSE-HAUT	高通	ハイパス	PASSA ALTO	PASSA-ALTA
+BAND PASS	PASO BANDA	BANDPASS	PASSE-BANDE	带通	バンドパス	PASSA BANDA	PASSA-BANDA
+NOTCH	MUESCA	NOTCH	COUPE-BANDE	陷波	ノッチ	NOTCH	NOTCH
+NO FILTER EDGE TO ZOOM TO	NO HAY CORTE QUE AMPLIAR	KEINE FLANKE ZUM ZOOMEN	AUCUNE COUPURE À AGRANDIR	没有可放大的截止点	拡大する遮断点がありません	NESSUN TAGLIO DA INGRANDIRE	NENHUM CORTE PARA AMPLIAR
+Nothing gets from port 1\nto port 2. Connect the\nfilter between them.	Nada pasa del puerto 1\nal puerto 2. Conecte el\nfiltro entre ellos.	Von Port 1 kommt nichts\nan Port 2 an. Filter\ndazwischen anschließen.	Rien ne passe du port 1\nau port 2. Branchez le\nfiltre entre les deux.	端口 1 的信号没有到达\n端口 2。请把滤波器\n接在两个端口之间。	ポート1からポート2へ\n信号が届きません。間に\nフィルタをつなぎます。	Dalla porta 1 non arriva\nnulla alla 2. Collega il\nfiltro tra le due.	Nada passa da porta 1\npara a 2. Conecte o\nfiltro entre elas.
+dB LEAST LOSS	dB PÉRDIDA MÍNIMA	dB KLEINSTER VERLUST	dB PERTE MINIMALE	dB 最小损耗	dB 最小損失	dB PERDITA MINIMA	dB PERDA MÍNIMA
+CUTOFF MHz	CORTE MHz	GRENZE MHz	COUPURE MHz	截止 MHz	遮断 MHz	TAGLIO MHz	CORTE MHz
+20 dB DOWN AT	-20 dB EN	-20 dB BEI	-20 dB À	-20 dB 于	-20 dB 点	-20 dB A	-20 dB EM
+AT 2X CUTOFF	A 2X CORTE	BEI 2X GRENZE	À 2X COUPURE	2 倍截止处	遮断の2倍	A 2X TAGLIO	A 2X CORTE
+AT HALF CUTOFF	A MEDIO CORTE	HALBE GRENZE	À MI-COUPURE	一半截止处	遮断の半分	A METÀ TAGLIO	A MEIO CORTE
+LOW EDGE MHz	INFERIOR MHz	UNTEN MHz	BAS MHz	下限 MHz	下端 MHz	INFERIORE MHz	INFERIOR MHz
+HIGH EDGE MHz	SUPERIOR MHz	OBEN MHz	HAUT MHz	上限 MHz	上端 MHz	SUPERIORE MHz	SUPERIOR MHz
+WIDTH MHz	ANCHO MHz	BREITE MHz	LARGEUR MHz	带宽 MHz	幅 MHz	LARGHEZZA MHz	LARGURA MHz
+CENTER MHz	CENTRO MHz	MITTE MHz	CENTRE MHz	中心 MHz	中心 MHz	CENTRO MHz	CENTRO MHz
+20 dB WIDTH	ANCHO 20 dB	BREITE 20 dB	LARGEUR 20 dB	20 dB 带宽	20 dB 幅	LARGH. 20 dB	LARGURA 20 dB
+DEEPEST AT	FONDO EN	TIEFSTER BEI	CREUX À	最深处	最深点	FONDO A	FUNDO EM
+DEPTH	PROFUNDIDAD	TIEFE	PROFONDEUR	深度	深さ	PROFONDITÀ	PROFUNDIDADE
+No filter edge in this\nsweep. Widen the start\nand stop frequencies.	Este barrido no muestra\nel corte. Amplíe inicio\ny fin.	Keine Flanke in diesem\nSweep. Start und Stopp\nweiter setzen.	Pas de coupure ici.\nÉlargissez le début\net la fin.	本次扫描中没有截止点。\n请扩大起始和\n终止频率。	この掃引に遮断点が\nありません。開始と終了を\n広げてください。	Nessun taglio in questa\nscansione. Allarga\ninizio e fine.	Nenhum corte nesta\nvarredura. Amplie\ninício e fim.
+SWR AT MARKER	ROE EN MARCADOR	SWR AM MARKER	ROS AU MARQUEUR	标记处驻波比	マーカーのSWR	ROS AL MARKER	ROE NO MARCADOR
+Loss is not exact until you\ncalibrate with ADD THRU.	La pérdida no es exacta sin\ncalibrar con el pasante.	Verlust erst genau nach\nKalibrieren mit Durchgang.	Perte exacte seulement après\nétalonnage avec traversée.	加直通校准后，\n损耗读数才准确。	スルー追加で校正するまで\n損失は正確ではありません。	Perdita esatta solo dopo la\ncalibrazione con passante.	Perda exata só depois de\ncalibrar com o passante.
+S11 MATCH	S11 ADAPT.	S11 ANPASSUNG	S11 ADAPT.	S11 匹配	S11 整合	S11 ADATT.	S11 CASAM.
+ISOLATION	AISLAMIENTO	ISOLATION	ISOLATION	隔离	アイソレーション	ISOLAMENTO	ISOLAÇÃO
+ISOLN	AISL.	ISOL.	ISOL.	隔离	分離	ISOL.	ISOL.
+ADD ISOLATION	AÑADIR AISLAM.	MIT ISOLATION	AJOUTER ISOL.	加隔离	分離追加	AGGIUNGI ISOL.	ADICIONAR ISOL.
+BOTH PORTS	DOS PUERTOS	BEIDE PORTS	DEUX PORTS	两个端口	両ポート	DUE PORTE	DUAS PORTAS
+A LOAD ON BOTH PORTS	UNA CARGA EN CADA PUERTO	LAST AN BEIDEN PORTS	UNE CHARGE SUR CHAQUE PORT	两个端口都接负载	両ポートにロード	UN CARICO SU OGNI PORTA	UMA CARGA EM CADA PORTA
+One load on port 1 and one on port 2.	Una carga en el puerto 1 y otra en el 2.	Eine Last an Port 1, eine an Port 2.	Une charge sur le port 1, une sur le port 2.	端口 1 和端口 2 各接一个负载。	ポート1と2にロードを1つずつ付けます。	Un carico sulla porta 1 e uno sulla 2.	Uma carga na porta 1 e outra na 2.
+No second load? Leave port 2 empty.	¿Sin otra carga? Deje vacío el puerto 2.	Keine zweite Last? Port 2 frei lassen.	Pas de 2e charge ? Laissez le port 2 vide.	没有第二个负载？端口 2 留空即可。	2つ目がなければポート2は空のままで。	Manca il secondo? Lascia vuota la porta 2.	Sem outra carga? Deixe a porta 2 vazia.
+SWEEP POINTS	PUNTOS	MESSPUNKTE	POINTS	扫描点数	掃引点数	PUNTI	PONTOS
+201 shows finer detail, each sweep takes twice as long	201 da más detalle, barrido el doble de lento	201 zeigt mehr Details, Sweep dauert doppelt so lang	201 : plus de détail, balayage deux fois plus long	201 点更精细，每次扫描时间加倍	201は細かく見え、掃引時間は2倍	201 dà più dettaglio, scansione lunga il doppio	201 dá mais detalhe, varredura leva o dobro
+BAD CAL	MALA CAL	KAL FALSCH	ÉTAL FAUX	校准有误	校正不良	CAL ERRATA	CAL RUIM
+Impossible reading. Redo the calibration.	Lectura imposible. Repita la calibración.	Unmöglicher Wert. Neu kalibrieren.	Valeur impossible. Refaites l'étalonnage.	读数不可能，请重新校准。	ありえない値です。校正をやり直します。	Lettura impossibile. Rifai la calibrazione.	Leitura impossível. Refaça a calibração.
+Every reading depends on it. Try another load.	Todo depende de ella. Pruebe otra carga.	Alles hängt davon ab. Andere Last nehmen.	Tout en dépend. Essayez une autre charge.	所有读数都取决于它。请换一个负载。	全測定の基準です。別のロードを試します。	Tutto dipende da questo. Prova un altro carico.	Tudo depende dela. Tente outra carga.
+WRONG STANDARD IN STEP %1	PATRÓN INCORRECTO EN EL PASO %1	FALSCHER STANDARD IN SCHRITT %1	MAUVAIS ÉTALON À L'ÉTAPE %1	第 %1 步的校准件不对	手順 %1 の校正器が違います	STANDARD ERRATO AL PASSO %1	PADRÃO ERRADO NO PASSO %1
+Step 1 was measured with the load on.	El paso 1 se midió con la carga puesta.	Schritt 1 wurde mit der Last gemessen.	L'étape 1 a été mesurée avec la charge.	第 1 步测量时接的是负载。	手順1はロードを付けて測定されました。	Il passo 1 è stato misurato con il carico.	O passo 1 foi medido com a carga.
+Press the knob to go back and redo it.	Pulse la perilla para volver y repetirlo.	Knopf drücken, um ihn zu wiederholen.	Appuyez sur la molette pour la refaire.	按下旋钮返回并重做。	ノブを押して戻り、やり直します。	Premi la manopola per tornare e rifarlo.	Aperte o botão para voltar e refazer.
+CHECK THE LOAD	REVISE LA CARGA	LAST PRÜFEN	VÉRIFIEZ LA CHARGE	检查负载	ロードを確認	CONTROLLA IL CARICO	VERIFIQUE A CARGA
+NOT 50 OHMS EVERYWHERE	NO ES 50 OHMIOS EN TODO	NICHT ÜBERALL 50 OHM	PAS 50 OHMS PARTOUT	并非全程 50 欧姆	全域で50オームでない	NON OVUNQUE 50 OHM	NÃO É 50 OHMS EM TUDO
+It is off near %1 - %2 MHz.	Se desvía cerca de %1 - %2 MHz.	Abweichung bei %1 - %2 MHz.	Écart vers %1 - %2 MHz.	在 %1 - %2 MHz 附近有偏差。	%1 - %2 MHz 付近でずれています。	È fuori vicino a %1 - %2 MHz.	Desvia perto de %1 - %2 MHz.
+Tighten it, or try another load.	Apriétela o pruebe otra carga.	Festziehen oder andere Last nehmen.	Serrez-la ou essayez-en une autre.	请拧紧，或换一个负载。	締め直すか、別のロードを試します。	Stringilo o prova un altro carico.	Aperte-a ou tente outra carga.
+TOUCH	TÁCTIL	TOUCH	TACTILE	触摸	タッチ	TOCCO	TOQUE
+TAP THE MIDDLE OF THE CROSS	TOQUE EL CENTRO DE LA CRUZ	AUF DIE MITTE DES KREUZES TIPPEN	TOUCHEZ LE CENTRE DE LA CROIX	点按十字中心	十字の中心をタップ	TOCCA IL CENTRO DELLA CROCE	TOQUE NO CENTRO DA CRUZ
+NOW TAP THIS ONE TO CHECK	TOQUE ESTA PARA COMPROBAR	ZUR KONTROLLE DIESES ANTIPPEN	TOUCHEZ CELLE-CI POUR VÉRIFIER	再点按这个十字以确认	確認のためこの十字をタップ	ORA TOCCA QUESTA PER VERIFICARE	AGORA TOQUE NESTA PARA CONFERIR
+THAT DID NOT FIT. START AGAIN.	NO COINCIDE. EMPIECE DE NUEVO.	PASST NICHT. VON VORN BEGINNEN.	POSITION INCORRECTE. RECOMMENCEZ.	位置不符，请重新开始。	位置が合いません。最初からやり直します。	NON COINCIDE. RICOMINCIA.	NÃO CONFERE. COMECE DE NOVO.
+TOUCH CALIBRATION	CALIBRACIÓN TÁCTIL	TOUCH-KALIBRIERUNG	ÉTALONNAGE TACTILE	触摸校准	タッチ校正	CALIBRAZIONE TOCCO	CALIBRAR O TOQUE
+TOUCH CALIBRATION SAVED	CALIBRACIÓN TÁCTIL GUARDADA	TOUCH-KALIBRIERUNG GESPEICHERT	ÉTALONNAGE TACTILE ENREGISTRÉ	触摸校准已保存	タッチ校正を保存しました	CALIBRAZIONE TOCCO SALVATA	CALIBRAÇÃO DO TOQUE SALVA
+Its type, loss and edges	Tipo, pérdida y cortes	Typ, Verlust, Flanken	Type, perte et coupures	类型、损耗和截止点	種類、損失、遮断点	Tipo, perdita e tagli	Tipo, perda e cortes
+MISSED. TAP THIS ONE AGAIN.	FALLÓ. TOQUE ESTA OTRA VEZ.	DANEBEN. DIESES NOCH EINMAL.	RATÉ. TOUCHEZ CELLE-CI ENCORE.	没点准，请再点一次。	外れました。もう一度タップします。	MANCATA. TOCCALA DI NUOVO.	ERROU. TOQUE NESTA DE NOVO.
+Cross %1 of 4	Cruz %1 de 4	Kreuz %1 von 4	Croix %1 sur 4	第 %1 个，共 4 个	4つのうち %1 番目	Croce %1 di 4	Cruz %1 de 4
+A stylus is best. A fingertip works too.	Mejor con lápiz táctil. También sirve la punta del dedo.	Am besten mit einem Stift. Die Fingerspitze geht auch.	Un stylet est préférable. Le bout du doigt convient aussi.	最好用触控笔，指尖也可以。	スタイラスが最適です。指先でもできます。	Meglio con un pennino. Va bene anche la punta del dito.	Melhor com caneta. A ponta do dedo também serve.
+TAP THE CROSS · PRESS THE KNOB TO CANCEL	TOQUE LA CRUZ · PULSE LA PERILLA PARA CANCELAR	KREUZ ANTIPPEN · KNOPF DRÜCKEN = ABBRUCH	TOUCHEZ LA CROIX · APPUYEZ SUR LA MOLETTE POUR ANNULER	点按十字 · 按下旋钮取消	十字をタップ · ノブを押して取消	TOCCA LA CROCE · PREMI LA MANOPOLA PER ANNULLARE	TOQUE NA CRUZ · PRESSIONE O BOTÃO PARA CANCELAR

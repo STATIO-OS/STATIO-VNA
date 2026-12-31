@@ -35,7 +35,7 @@ Allumez et regardez le premier écran après le démarrage.
 | Vous voyez | Vous avez |
 |---|---|
 | Tout de suite un graphique avec plusieurs courbes | Le micrologiciel d’usine |
-| Six grandes tuiles : ANTENNE, CÂBLE, BALAYAGE BANDES, ANALYSEUR, ÉTALONNER, JOURNAL | STATIO VNA |
+| Six grandes tuiles : ANTENNE, CÂBLE, BALAYAGE BANDES, ANALYSEUR, ÉTALONNER, TEST DE FILTRE | STATIO VNA |
 
 Les deux s’installent de la même façon, et vous pouvez passer de l’un à l’autre. Pour suivre ce guide, l’un ou l’autre convient.
 
@@ -128,7 +128,7 @@ L’écran de départ d’usine montre plus que nécessaire pour une antenne. Po
 | Ouvert sur le port 1 | Attendez 3 secondes. OPEN. | Appuyez | Usine : la surbrillance passe à l’élément suivant. STATIO : il demande la pièce suivante. |
 | Court-circuit sur le port 1 | Attendez 3 secondes. SHORT. | Appuyez | Pareil |
 | Charge sur le port 1 | Attendez 3 secondes. LOAD. | Appuyez | Pareil. STATIO termine ici avec une coche verte. |
-| Isolation, pour S21 seulement | Charge sur le port 1 et le port 2, ou port 2 vide. ISOLN. | Fait en même temps que la charge | |
+| Isolation, pour S21 seulement | Charge sur le port 1 et le port 2, ou port 2 vide. ISOLN. | AJOUTER ISOL. sur OUI avant de commencer | |
 | Traversée, pour S21 seulement | Câble du port 1 au port 2. THRU. | AJOUTER TRAV. sur OUI avant de commencer | |
 | Enregistrer | DONE, puis SAVE 0 à 4 | Automatique | Usine : des lettres apparaissent à gauche, comme C0 D R S |
 
@@ -299,7 +299,7 @@ Laissez refroidir une charge fictive avant de la brancher.
 
 | Étape | Micrologiciel d’usine | STATIO VNA |
 |---|---|---|
-| Afficher S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | ANALYSEUR, MESURE, puis réglez de nouveau DÉBUT MHZ et FIN MHZ |
+| Afficher S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | TEST DE FILTRE sur l’accueil, puis DÉBUT MHZ et FIN MHZ. Il nomme le filtre et donne ses limites. Ou bien ANALYSEUR, MESURE. |
 
 | Quand | Vous devez voir |
 |---|---|

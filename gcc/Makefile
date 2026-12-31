@@ -32,7 +32,7 @@ STATIO_SRC ?= $(wildcard $(STATIO)/src/sv_*.c) \
   $(STATIO)/port/nanovna_f/sv_knob_deepvna.c \
   $(STATIO)/port/nanovna_f/sv_glue_nanovna_f.c
 STATIO_INC ?= -I$(STATIO)/src
-EXTRA_DEFS ?= -DSV_TILE_BUFFER=lcd_buffer -DSV_MAX_POINTS=101
+EXTRA_DEFS ?= -DSV_TILE_BUFFER=lcd_buffer -DSV_MAX_POINTS=201
 
 ASM_SOURCES = startup_stm32f103xe.s
 

@@ -138,6 +138,6 @@ How it runs on the analyzer:
 
 The NanoVNA-F commands stay. Added:
 
-- `scan {start Hz} {stop Hz} [points] [outmask]` up to 1001 points, 101 per
-  sweep on one grid; outmask 1 frequency, 2 S11, 4 S21 (NanoVNA-H format).
-- `info`, `version` (`STATIO-VNA-1.4.9`), `vbat` (battery in mV).
+- `scan {start Hz} {stop Hz} [points] [outmask]` up to 1001 points, measured
+  101 at a time on one grid; outmask 1 frequency, 2 S11, 4 S21 (NanoVNA-H format).
+- `info`, `version` (`STATIO-VNA-1.5.0`), `vbat` (battery in mV).

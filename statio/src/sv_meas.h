@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #ifndef SV_MAX_POINTS
-#define SV_MAX_POINTS 301     /* the NanoVNA-F 0.x build uses 101 */
+#define SV_MAX_POINTS 201     /* on screen: 101, or 201 when set */
 #endif
 #define SV_DTF_BINS 320
 
@@ -35,6 +35,7 @@ typedef struct {
 typedef struct { float d_m, rl_db; } sv_fault_t;
 
 float sv_swr(const float g[2]);
+float sv_swr_at(const sv_sweep_t *s, float mhz);
 float sv_rl_db(const float g[2]);           /* S11 in dB, negative */
 void  sv_z(const float g[2], float *r, float *x);
 void  sv_ant_analyze(const sv_sweep_t *s, float band_lo, float band_hi, float limit, sv_ant_t *a);
@@ -55,6 +56,21 @@ typedef struct {
   float w_lo, w_hi;             /* MHz where SWR crosses the limit around the dip */
 } sv_trimplan_t;
 void  sv_trim_plan(const sv_sweep_t *s, const sv_ant_t *a, float target_mhz, float limit, float elem_m, sv_trimplan_t *p);
+/* Filter check, from S21: what kind of filter the sweep shows and its figures.
+   Levels are in dB, edges are 3 dB under the best point and 0 when the sweep
+   does not reach them. */
+enum { SV_F_NONE, SV_F_FLAT, SV_F_LP, SV_F_HP, SV_F_BP, SV_F_NOTCH, SV_F_KINDS };
+typedef struct {
+  int kind;
+  float peak_db, peak_mhz;      /* best transmission */
+  float lo, hi;                 /* 3 dB edges, MHz */
+  float lo20, hi20;             /* 20 dB under the best point, MHz */
+  float far_db;                 /* low pass: rejection at twice the cutoff; high pass: at half of it. 0 when out of the sweep */
+  float min_db, min_mhz;        /* deepest point */
+} sv_filter_t;
+/* want: SV_F_NONE works the kind out from the curve, or name one. */
+void  sv_filter_analyze(const sv_sweep_t *s, int want, sv_filter_t *f);
+float sv_s21_db(const sv_sweep_t *s, float mhz);   /* S21 at a frequency, between points too */
 /* Distance to fault (Hann window, band-pass). out_db[SV_DTF_BINS] spans 0..span_m. */
 void  sv_dtf(const sv_sweep_t *s, float vf, float span_m, float *out_db);
 int   sv_dtf_faults(const float *db, float span_m, float res_m, sv_fault_t *f, int max);

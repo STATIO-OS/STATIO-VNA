@@ -2,7 +2,8 @@
 """Generate the STATIO VNA firmware fonts (src/sv_fonts.c, src/sv_fonts.h).
 
 Each font is rendered from its TTF at a fixed pixel size into 4-bit
-anti-aliased glyphs, cropped to the ink, packed two pixels per byte. Glyph
+anti-aliased glyphs, cropped to the ink, packed two pixels per byte; a font
+that comes out smaller that way is stored as runs instead (see runs()). Glyph
 codes run from 32 upward; code 127 carries the ohm sign and 128 the middle dot
 so strings can use "\\x7f" and "\\x80".
 
@@ -34,13 +35,30 @@ FONTS = [
 ]
 
 
+def runs(nib):
+    """Pixel values as runs: one byte value << 4 | length for 1 to 15 pixels,
+    or value << 4 and then length - 16 for 16 to 271."""
+    out, i = bytearray(), 0
+    while i < len(nib):
+        j = i
+        while j < len(nib) and nib[j] == nib[i] and j - i < 271:
+            j += 1
+        if j - i <= 15:
+            out.append(nib[i] << 4 | (j - i))
+        else:
+            out += bytes((nib[i] << 4, j - i - 16))
+        i = j
+    return out
+
+
 def build(name, ttf, size, chars, extra):
     font = ImageFont.truetype(os.path.join(HERE, ttf), size)
     ascent, descent = font.getmetrics()
     codes = sorted(set(ord(c) for c in chars) | set(extra))
     first, last = codes[0], codes[-1]
-    glyphs, bits = [], bytearray()
+    glyphs, bits, rbits, roff = [], bytearray(), bytearray(), []
     for code in range(first, last + 1):
+        roff.append(len(rbits))
         ch = extra.get(code, chr(code))
         if code not in codes:
             glyphs.append((0, 0, 0, 0, 0, 0))
@@ -56,12 +74,16 @@ def build(name, ttf, size, chars, extra):
         px = list(im.tobytes())
         off = len(bits)
         nib = [min(15, (v + 8) // 17) for v in px]
+        rbits += runs(nib)
         if len(nib) % 2:
             nib.append(0)
         for i in range(0, len(nib), 2):
             bits.append((nib[i] << 4) | nib[i + 1])
         glyphs.append((off, w, h, box[0], box[1], adv))
-    return dict(name=name, first=first, last=last, height=ascent + descent, ascent=ascent,
+    rle = len(rbits) < len(bits)
+    if rle:
+        bits, glyphs = rbits, [(o,) + g[1:] for o, g in zip(roff, glyphs)]
+    return dict(rle=int(rle), name=name, first=first, last=last, height=ascent + descent, ascent=ascent,
                 glyphs=glyphs, bits=bits, size=size, ttf=ttf)
 
 
@@ -84,7 +106,7 @@ def emit(fonts):
         for g in f["glyphs"]:
             c.append("  {%d,%d,%d,%d,%d,%d}," % g)
         c.append("};")
-        c.append(f"const sv_font_t {n} = {{ {f['first']}, {f['last']}, {f['height']}, {f['ascent']}, {fid}, "
+        c.append(f"const sv_font_t {n} = {{ {f['first']}, {f['last']}, {f['height']}, {f['ascent']}, {fid}, {f['rle']}, "
                  f"{n}_glyphs, {n}_bits }};")
         c.append("")
         total += len(f["bits"]) + 8 * len(f["glyphs"])

@@ -51,7 +51,7 @@ int32_t acquire = 0;
 // static void apply_error_term(void);
 static void apply_error_term_at(int i);
 static void apply_edelay_at(int i);
-static void cal_interpolate(int s);
+void cal_interpolate(int s);
 
 void sweep(void);
 extern void sv_glue_point(void);
@@ -94,6 +94,9 @@ uint32_t bat_adc_display(void);
  * finished sweep goes to the interface, which repaints what changed. */
 extern void sv_glue_service(void);
 extern void sv_port_after_sweep(void);
+extern void sv_port_run_sweep(void);
+extern int sv_port_meas_step(void);
+extern void sv_port_meas_reset(void);
 void app_loop(void)
 {
   while (1)
@@ -102,7 +105,7 @@ void app_loop(void)
     {
       chMtxLock(&mutex);
       redraw_requested = FALSE;
-      sweep();
+      sv_port_run_sweep();
       if (!redraw_requested)          /* a full sweep, not one cut short */
         sv_port_after_sweep();
       chMtxUnlock(&mutex);
@@ -372,7 +375,9 @@ int sv_diag_measure(void)                    /* one reflection block; 0 when no 
   return 1;
 }
 
-float measured[2][SWEEP_POINTS][2];
+float measured[2][MEAS_POINTS][2];
+int16_t sweep_base = 0;   /* STATIO: where in measured[] this pass of sweep() starts, see sv_port_run_sweep() */
+uint8_t sweep_in_parts = 0;
 
 /*
 =======================================
@@ -488,7 +493,8 @@ static void cmd_data(BaseSequentialStream *chp, int argc, char *argv[])
   if (sel == 0 || sel == 1) {
     chMtxLock(&mutex);
     for (i = 0; i < sweep_points; i++) {
-      chprintf(chp, "%f %f\r\n", measured[sel][i][0], measured[sel][i][1]);
+      int k = i * sv_port_meas_step();   /* 201 points on screen: every second one is this grid */
+      chprintf(chp, "%f %f\r\n", measured[sel][k][0], measured[sel][k][1]);
     }
     chMtxUnlock(&mutex);
   } else if (sel >= 2 && sel < 7) {
@@ -723,14 +729,14 @@ rewind:
     wait_dsp(delay1);  // 扔掉两块数据
 
     /* calculate reflection coeficient 计算反射系数 */
-    calculate_gamma(measured[0][i]);
+    calculate_gamma(measured[0][sweep_base + i]);
     // dbprintf("%5d %5d\r\n", acc_samp_s, acc_samp_c);
 
     tlv320aic3204_select_in1(); // S21:TRANSMISSION
     wait_dsp(delay2);  // 扔掉两块数据
 
     /* calculate transmission coeficient 计算传输系数 */
-    calculate_gamma(measured[1][i]);
+    calculate_gamma(measured[1][sweep_base + i]);
 
     // 应用校准数据
     if (cal_status & CALSTAT_APPLY)
@@ -745,8 +751,10 @@ rewind:
     if (redraw_requested)  // 重画（redraw）
       return; // return to redraw screen asap. 尽快重新绘制屏幕
 
-    if (frequency_updated)  // 修改了扫频参数，重新开始扫频
+    if (frequency_updated) {  // 修改了扫频参数，重新开始扫频
+      if (sweep_in_parts) { redraw_requested = TRUE; return; }   /* the parts start over together */
       goto rewind;
+    }
   }
   /*
   set_frequency(frequencies[0]);
@@ -832,8 +840,6 @@ void update_frequencies(void)
   update_marker_index(); // 更新 Mark 点位置
 
   frequency_updated = TRUE;
-  // set grid layout
-  update_grid();
 }
 
 void freq_mode_startstop(void)
@@ -1376,13 +1382,11 @@ static void eterm_calc_et(void)
 {
   int i;
   for (i = 0; i < sweep_points; i++) {
-    // Et = 1/(S21mt - Ex)(1 - Es)
-    float esr = 1 - cal_data[ETERM_ES][i][0];
-    float esi = -cal_data[ETERM_ES][i][1];
-    float s21mr = cal_data[CAL_THRU][i][0] - cal_data[CAL_ISOLN][i][0];
-    float s21mi = cal_data[CAL_THRU][i][1] - cal_data[CAL_ISOLN][i][1];
-    float etr = esr * s21mr - esi * s21mi;
-    float eti = esr * s21mi + esi * s21mr;
+    // Et = 1/(S21mt - Ex)
+    // STATIO: no (1 - Es) here. The ports are matched while the thru is on, so
+    // that factor only put every S21 off by the source match (as upstream fixed).
+    float etr = cal_data[CAL_THRU][i][0] - cal_data[CAL_ISOLN][i][0];
+    float eti = cal_data[CAL_THRU][i][1] - cal_data[CAL_ISOLN][i][1];
     float sq = etr*etr + eti*eti;
     float invr = etr / sq;
     float invi = -eti / sq;
@@ -1427,46 +1431,48 @@ void apply_error_term(void)
 
 void apply_error_term_at(int i)
 {
+  float *m0 = measured[0][sweep_base + i], *m1 = measured[1][sweep_base + i];
   // S11m' = S11m - Ed
   // S11a = S11m' / (Er + Es S11m')
-  float s11mr = measured[0][i][0] - cal_data[ETERM_ED][i][0];
-  float s11mi = measured[0][i][1] - cal_data[ETERM_ED][i][1];
+  float s11mr = m0[0] - cal_data[ETERM_ED][i][0];
+  float s11mi = m0[1] - cal_data[ETERM_ED][i][1];
   float err = cal_data[ETERM_ER][i][0] + s11mr * cal_data[ETERM_ES][i][0] - s11mi * cal_data[ETERM_ES][i][1];
   float eri = cal_data[ETERM_ER][i][1] + s11mr * cal_data[ETERM_ES][i][1] + s11mi * cal_data[ETERM_ES][i][0];
   float sq = err*err + eri*eri;
   float s11ar = (s11mr * err + s11mi * eri) / sq;
   float s11ai = (s11mi * err - s11mr * eri) / sq;
-  measured[0][i][0] = s11ar; // real 校准反射系数
-  measured[0][i][1] = s11ai; // imag
+  m0[0] = s11ar; // real 校准反射系数
+  m0[1] = s11ai; // imag
 
   // CAUTION: Et is inversed for efficiency
   // S21m' = S21m - Ex
   // S21a = S21m' (1-EsS11a)Et
-  float s21mr = measured[1][i][0] - cal_data[ETERM_EX][i][0];
-  float s21mi = measured[1][i][1] - cal_data[ETERM_EX][i][1];
+  float s21mr = m1[0] - cal_data[ETERM_EX][i][0];
+  float s21mi = m1[1] - cal_data[ETERM_EX][i][1];
   float esr = 1 - (cal_data[ETERM_ES][i][0] * s11ar - cal_data[ETERM_ES][i][1] * s11ai);
   float esi = - (cal_data[ETERM_ES][i][1] * s11ar + cal_data[ETERM_ES][i][0] * s11ai);
   float etr = esr * cal_data[ETERM_ET][i][0] - esi * cal_data[ETERM_ET][i][1];
   float eti = esr * cal_data[ETERM_ET][i][1] + esi * cal_data[ETERM_ET][i][0];
   float s21ar = s21mr * etr - s21mi * eti;
   float s21ai = s21mi * etr + s21mr * eti;
-  measured[1][i][0] = s21ar; // real 校准传输系数
-  measured[1][i][1] = s21ai; // imag
+  m1[0] = s21ar; // real 校准传输系数
+  m1[1] = s21ai; // imag
 }
 
 void apply_edelay_at(int i)
 {
+  float *m0 = measured[0][sweep_base + i], *m1 = measured[1][sweep_base + i];
   float w = 2 * M_PI * electrical_delay * frequencies[i] * 1E-12;
   float s = sin(w);
   float c = cos(w);
-  float real = measured[0][i][0];
-  float imag = measured[0][i][1];
-  measured[0][i][0] = real * c - imag * s;
-  measured[0][i][1] = imag * c + real * s;
-  real = measured[1][i][0];
-  imag = measured[1][i][1];
-  measured[1][i][0] = real * c - imag * s;
-  measured[1][i][1] = imag * c + real * s;
+  float real = m0[0];
+  float imag = m0[1];
+  m0[0] = real * c - imag * s;
+  m0[1] = imag * c + real * s;
+  real = m1[0];
+  imag = m1[1];
+  m1[0] = real * c - imag * s;
+  m1[1] = imag * c + real * s;
 }
 
 /*
@@ -1475,37 +1481,47 @@ void apply_edelay_at(int i)
     measured 拷贝到 cal_data
 =======================================
 */
+static void cal_copy(int eterm, int ch)
+{
+  int i, step = sv_port_meas_step();   /* STATIO: 201 points on screen hold this grid at every second one */
+  for (i = 0; i < SWEEP_POINTS; i++) {
+    cal_data[eterm][i][0] = measured[ch][i * step][0];
+    cal_data[eterm][i][1] = measured[ch][i * step][1];
+  }
+}
+
 void cal_collect(int type)
 {
+  cal_status &= ~CALSTAT_INTERPOLATED;     /* these terms are measured now, not taken from a saved slot */
   ensure_edit_config();
   chMtxLock(&mutex);
 
   switch (type) {
   case CAL_LOAD:  // 采集反射信号 Ed = S11ml; 直接采集 CAL_LOAD=ETERM_ED=0
     cal_status |= CALSTAT_LOAD;
-    memcpy(cal_data[CAL_LOAD], measured[0], sizeof measured[0]);
+    cal_copy(CAL_LOAD, 0);
     break;
 
   case CAL_OPEN:  // 采集反射信号 S11mo-Ed =  Er/(1-Es)
     cal_status |= CALSTAT_OPEN;
     cal_status &= ~(CALSTAT_ES|CALSTAT_APPLY);
-    memcpy(cal_data[CAL_OPEN], measured[0], sizeof measured[0]);
+    cal_copy(CAL_OPEN, 0);
     break;
 
   case CAL_SHORT: // 采集反射信号 S11ms-Ed = -Er/(1+Es)
     cal_status |= CALSTAT_SHORT;
     cal_status &= ~(CALSTAT_ER|CALSTAT_APPLY);
-    memcpy(cal_data[CAL_SHORT], measured[0], sizeof measured[0]);
+    cal_copy(CAL_SHORT, 0);
     break;
 
   case CAL_THRU:  // 采集传输信号 Et = S21mt - Ex
     cal_status |= CALSTAT_THRU;
-    memcpy(cal_data[CAL_THRU], measured[1], sizeof measured[0]);
+    cal_copy(CAL_THRU, 1);
     break;
 
   case CAL_ISOLN: // 采集传输信号 Ex = S21ml; 直接采集 CAL_ISOLN=ETERM_EX=4
     cal_status |= CALSTAT_ISOLN;
-    memcpy(cal_data[CAL_ISOLN], measured[1], sizeof measured[0]);
+    cal_copy(CAL_ISOLN, 1);
     break;
   }
   chMtxUnlock(&mutex);
@@ -1643,19 +1659,15 @@ static void cmd_cal(BaseSequentialStream *chp, int argc, char *argv[])
     cal_collect(CAL_ISOLN);   // 隔离
   } else if (strcmp(cmd, "done") == 0) {
     cal_done();
-    draw_cal_status();
     return;
   } else if (strcmp(cmd, "on") == 0) {
     cal_status |= CALSTAT_APPLY;
-    draw_cal_status();
     return;
   } else if (strcmp(cmd, "off") == 0) {
     cal_status &= ~CALSTAT_APPLY;
-    draw_cal_status();
   return;
   } else if (strcmp(cmd, "reset") == 0) {
     cal_status = 0;
-    draw_cal_status();
     return;
   } else if (strcmp(cmd, "data") == 0) {
     chprintf(chp, "%f %f\r\n", cal_data[CAL_LOAD][0][0], cal_data[CAL_LOAD][0][1]);
@@ -1669,7 +1681,6 @@ static void cmd_cal(BaseSequentialStream *chp, int argc, char *argv[])
     if (argc > 1)
       s = atoi(argv[1]);
     cal_interpolate(s);
-    draw_cal_status();
     return;
   } else {
     chprintf(chp, "usage: cal [load|open|short|thru|isoln|done|reset|on|off|in]\r\n");
@@ -1696,7 +1707,6 @@ static void cmd_save(BaseSequentialStream *chp, int argc, char *argv[])
   if (id < 0 || id >= SAVEAREA_MAX)
     goto usage;
   caldata_save(id);
-  draw_cal_status();
   return;
 
   usage:
@@ -1721,7 +1731,6 @@ static void cmd_recall(BaseSequentialStream *chp, int argc, char *argv[])
   if (caldata_recall(id) == 0) {
     // success
     update_frequencies();
-    draw_cal_status();
   }
   chMtxUnlock(&mutex);
   resume_sweep();
@@ -1766,8 +1775,6 @@ void set_trace_type(int t, int type)
       force = TRUE;
   }    
   if (force) {
-    plot_into_index(measured);
-    force_set_markmap();
   }
 }
 
@@ -1775,7 +1782,6 @@ void set_trace_channel(int t, int channel)
 {
   if (trace[t].channel != channel) {
     trace[t].channel = channel;
-    force_set_markmap();
   }
 }
 
@@ -1792,7 +1798,6 @@ void set_trace_scale(int t, float scale)
 
   if (trace[t].scale != scale) {
     trace[t].scale = scale;
-    force_set_markmap();
   }
 }
 
@@ -1810,7 +1815,6 @@ void set_trace_refpos(int t, float refpos)
 {
   if (trace[t].refpos != refpos) {
     trace[t].refpos = refpos;
-    force_set_markmap();
   }
 }
 
@@ -1934,7 +1938,6 @@ void set_electrical_delay(float picoseconds)
 {
   if (electrical_delay != picoseconds) {
     electrical_delay = picoseconds;
-    force_set_markmap();
   }
 }
 
@@ -2268,11 +2271,6 @@ void app_init(void)
   // ctp_init();
   rtp_init();
 
-  /*
-   * Initialize graph plotting
-   */
-  plot_init();  // uint16_t markmap[2][8] 全 0xFF
-
   /* restore config */
   config_recall();  // 重载配置，如果有的话
 
@@ -2285,7 +2283,6 @@ void app_init(void)
   if (config.default_loadcal >= 0)
     caldata_recall(config.default_loadcal);
 
-  redraw_frame();
 
   /* 开始 I2S 接收 */
   if (HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *)rx_buffer, AUDIO_BUFFER_LEN*2) != HAL_OK)
@@ -2293,7 +2290,6 @@ void app_init(void)
     Error_Handler();
   }
 
-  ui_init();
   {
     extern void sv_glue_init(void);
     sv_glue_init();
@@ -2375,6 +2371,7 @@ static void cmd_scan2(BaseSequentialStream *chp, int argc, char *argv[])
 
   chMtxLock(&mutex);
   sv_shell_scan = 1;
+  sv_port_meas_reset();                     /* what is in measured[] from here on is this scan */
   int16_t keep_points = sweep_points;
   uint8_t apply = (cal_status & CALSTAT_APPLY) != 0;
   char line[96];
@@ -2417,7 +2414,7 @@ static void cmd_info(BaseSequentialStream *chp, int argc, char *argv[])
   (void)argc; (void)argv;
   static const char *const L[] = {
     "STATIO VNA " SV_FW_VERSION "\r\n",
-    "Range 50 kHz - 1350 MHz on screen, 101 points per sweep\r\n",
+    "Range 50 kHz - 1350 MHz on screen, 101 or 201 points per sweep\r\n",
     "Scan: up to 1001 points, cal on/off, outmask 1/2/4\r\n",
     "Hardware: DeepVNA 101 HW3.2\r\n",
     "Built on the public NanoVNA-F source (GPL-3.0)\r\n",
@@ -2528,12 +2525,6 @@ uint32_t bat_adc_display(void)
      mV = (sum of 100 readings / 10) * 3663 / 4095 */
   adc = adc / 10 * 3663 / 4095;
 
-  // nt35510_drawstring_5x7("BAT:",            0,   180, 0xffff, 0x0000);
-  nt35510_drawchar_5x7(adc/1000+'0',        0, 5, BRG556(0,0,255), 0x0000);
-  nt35510_drawchar_5x7('.',               5*2, 5, BRG556(0,0,255), 0x0000);
-  nt35510_drawchar_5x7(adc%1000/100+'0', 10*2, 5, BRG556(0,0,255), 0x0000);
-  nt35510_drawchar_5x7(adc%100/10+'0',   15*2, 5, BRG556(0,0,255), 0x0000);
-  nt35510_drawchar_5x7('V',              20*2, 5, BRG556(0,0,255), 0x0000);
 
   return adc;
 }

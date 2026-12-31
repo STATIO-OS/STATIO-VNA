@@ -35,7 +35,7 @@ Accendere e guardare la prima schermata dopo l’avvio.
 | Si vede | È installato |
 |---|---|
 | Subito un grafico con più curve | Firmware di fabbrica |
-| Sei riquadri grandi: ANTENNA, CAVO, SCANSIONE BANDE, ANALIZZATORE, CALIBRARE, REGISTRO | STATIO VNA |
+| Sei riquadri grandi: ANTENNA, CAVO, SCANSIONE BANDE, ANALIZZATORE, CALIBRARE, TEST FILTRO | STATIO VNA |
 
 Si installano nello stesso modo e si può passare dall’uno all’altro. Per seguire questa guida vanno bene entrambi.
 
@@ -128,7 +128,7 @@ La schermata iniziale di fabbrica mostra più di quanto serve per un’antenna. 
 | Aperto sulla porta 1 | Aspettare 3 secondi. OPEN. | Premere | Fabbrica: l’evidenziazione passa alla voce seguente. STATIO: chiede il pezzo seguente. |
 | Corto sulla porta 1 | Aspettare 3 secondi. SHORT. | Premere | Lo stesso |
 | Carico sulla porta 1 | Aspettare 3 secondi. LOAD. | Premere | Lo stesso. STATIO finisce qui con un segno di spunta verde. |
-| Isolamento, solo per S21 | Carico sulla porta 1 e sulla porta 2, o porta 2 vuota. ISOLN. | Si fa insieme al carico | |
+| Isolamento, solo per S21 | Carico sulla porta 1 e sulla porta 2, o porta 2 vuota. ISOLN. | AGGIUNGI ISOL. su SÌ prima di iniziare | |
 | Passante, solo per S21 | Cavo dalla porta 1 alla porta 2. THRU. | AGGIUNGI PASSANTE su SÌ prima di cominciare | |
 | Salvare | DONE, poi da SAVE 0 a 4 | Automatico | Fabbrica: a sinistra compaiono lettere come C0 D R S |
 
@@ -299,7 +299,7 @@ Lasciare raffreddare il carico fittizio prima di collegarlo.
 
 | Passo | Firmware di fabbrica | STATIO VNA |
 |---|---|---|
-| Vedere S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | ANALIZZATORE, MISURA, poi impostare di nuovo INIZIO MHZ e FINE MHZ |
+| Vedere S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | TEST FILTRO nella Home, poi INIZIO MHZ e FINE MHZ. Dà il tipo di filtro e i suoi bordi. Oppure ANALIZZATORE, MISURA. |
 
 | Quando | Si deve vedere |
 |---|---|

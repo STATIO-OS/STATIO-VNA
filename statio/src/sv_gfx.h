@@ -25,7 +25,7 @@ typedef uint16_t sv_color_t;  /* RGB565 */
 typedef struct { int16_t x, y, w, h; } sv_rect_t;
 
 typedef struct {
-  uint16_t off;               /* first byte of the glyph's 4-bit pixels */
+  uint16_t off;               /* first byte of the glyph's pixels */
   uint8_t w, h;               /* ink box */
   int8_t x, y;                /* ink box offset from the pen (y from the line top) */
   uint8_t adv;                /* pen advance */
@@ -34,6 +34,7 @@ typedef struct {
 typedef struct {
   uint8_t first, last, height, ascent;
   uint8_t id;                 /* index in the language file's font list */
+  uint8_t rle;                /* 1: the pixels are stored as runs, see tools/gen_fonts.py */
   const sv_glyph_t *glyphs;
   const uint8_t *bits;
 } sv_font_t;

@@ -1,6 +1,8 @@
 # Manuel de l’utilisateur STATIO VNA
 
-Pour STATIO VNA 1.4.9 sur le DeepVNA 101 (matériel 3.2).
+Pour STATIO VNA 1.5.0 sur le DeepVNA 101 (matériel 3.2).
+
+> **Combien de points ?** L’écran montre 101 points par balayage, ou 201 si vous le choisissez dans les Réglages. Par USB, un ordinateur peut demander **jusqu’à 1001 points** par balayage avec la commande `scan`. Voir la section 15.
 
 Ce manuel vous dit quoi faire, ce que vous devez voir en le faisant et ce que cela signifie si vous voyez autre chose. Suivez une fois les sections 1 à 5. Ensuite, allez directement à la tâche dont vous avez besoin.
 
@@ -20,12 +22,12 @@ Les écrans de ce manuel sont dessinés par le code d’interface du micrologici
 6. [Vérifier une antenne](#6-vérifier-une-antenne)
 7. [Tester un câble](#7-tester-un-câble)
 8. [Balayer les bandes](#8-balayer-les-bandes)
-9. [Analyseur](#9-analyseur)
+9. [Analyseur](#9-analyseur), [Test de filtre](#test-de-filtre)
 10. [Enregistrer et récupérer les résultats](#10-enregistrer-et-récupérer-les-résultats)
 11. [Réglages](#11-réglages)
 12. [Tous les messages et quoi faire](#12-tous-les-messages-et-quoi-faire)
 13. [Dépannage](#13-dépannage)
-14. [Limites connues de la 1.4.9](#14-limites-connues-de-la-149)
+14. [Limites connues de la 1.5.0](#14-limites-connues-de-la-150)
 15. [Référence](#15-référence)
 16. [Carte rapide](#16-carte-rapide)
 
@@ -40,7 +42,7 @@ Les écrans de ce manuel sont dessinés par le code d’interface du micrologici
 | Élément | À quoi il sert |
 |---|---|
 | PORT 1 | Envoie le signal de test et écoute ce qui revient. Toutes les tâches d’antenne et de câble n’utilisent que ce port. |
-| PORT 2 | Écoute ce qui passe à travers. Ne sert que pour S21 dans l’Analyseur : filtres, atténuateurs, amplificateurs avec assez d’atténuation. |
+| PORT 2 | Écoute ce qui traverse. Sert seulement pour S21, dans TEST DE FILTRE et dans l’Analyseur : filtres, atténuateurs, amplificateurs suivis d’une atténuation suffisante. |
 | Molette | Tourner, appuyer, maintenir. Elle fait tout ce que fait l’écran tactile. |
 | Écran tactile | Touchez une tuile, une ligne ou une touche. Les touches du pavé numérique répondent dès que vous les touchez. Tout le reste répond quand vous levez le doigt. |
 | Interrupteur | Marche et arrêt. |
@@ -72,7 +74,7 @@ STATIO VNA garde ses réglages et ses étalonnages dans sa propre partie de la m
 | 4 | Copiez `update.bin` et `STATIO.LNG` à la racine de ce disque. Copiez les deux à chaque mise à jour. | La copie se termine. |
 | 5 | Éjectez le disque sur l’ordinateur. | Le disque disparaît. |
 | 6 | Éteignez, puis rallumez. | Un écran noir un instant, le symbole STATIO environ 2.5 secondes, puis l’accueil. |
-| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique MICROLOGICIEL, STATIO VNA 1.4.9. |
+| 7 | Tournez jusqu’à SETTINGS et appuyez. Sur la ligne LANGUAGE, appuyez jusqu’à voir FRANÇAIS. | La ligne du bas indique MICROLOGICIEL, STATIO VNA 1.5.0. |
 
 **Si aucun disque n’apparaît :** la molette n’était pas enfoncée avant la mise sous tension, ou le câble ne fait que charger. Réessayez avec un autre câble.
 
@@ -117,9 +119,10 @@ Faites ces trois choses avant tout le reste :
 | 3 | Une tuile non sélectionnée. Touchez-la pour l’ouvrir directement. |
 | 4 | **REPRENDRE.** Ouvre ANTENNE sur la dernière bande utilisée. |
 | 5 | **AFFICHAGE.** Chaque appui passe à la palette suivante. Depuis NUIT ou SOLEIL, le premier appui revient à la lumière normale. |
-| 6 | **RÉGLAGES.** |
+| 6 | **JOURNAL.** Les noms des fichiers enregistrés (section 10). |
 | 7 | **La ligne d’aide.** Elle dit toujours ce que fait la molette à cet instant. |
 | 8 | **RETOUR, ACCUEIL et PAUSE.** Touchez-les. PAUSE n’apparaît que sur les écrans de mesure. |
+| 9 | **RÉGLAGES.** Toujours la dernière touche (section 11). |
 
 ### La molette
 
@@ -177,12 +180,17 @@ L’étalonnage apprend à l’analyseur à quoi ressemblent un circuit ouvert, 
 | 23CM | 1200 à 1350 MHz | 23 cm |
 | CETTE BANDE SEULE | La bande choisie dans ANTENNE, plus la marge balayée de chaque côté | La mesure d’antenne la plus précise sur une seule bande |
 | CE BALAYAGE | Le début et la fin réglés dans ANALYSEUR | TEST CÂBLE, et tout ce qui n’entre pas dans les autres gammes |
+| GAMME LIBRE | Un début et une fin que vous tapez | Toute gamme que les autres ne couvrent pas |
 
 Chaque gamme enregistrée sert pour tout balayage qui tient à l’intérieur. Si plusieurs conviennent, l’analyseur prend la plus étroite. Vous n’avez pas à choisir.
 
 **CETTE BANDE SEULE** suit la bande choisie dans ANTENNE. Choisissez-y d’abord la bande, puis étalonnez. La ligne indique la gamme couverte : pour 20M, de 13.830 à 14.520 MHz. Ensuite, le haut de ANTENNE affiche ÉTAL 20M. Une seule bande est gardée à la fois : la refaire sur une autre bande remplace la première.
 
+**GAMME LIBRE** demande le début, puis la fin, puis passe directement à l’ouvert. Prenez des valeurs un peu plus larges que ce que vous allez mesurer. Une fois l’étalonnage enregistré, SUIVANT ouvre l’Analyseur sur cette gamme. GAMME LIBRE et CE BALAYAGE partagent un seul emplacement : l’un remplace l’autre.
+
 > **Vous venez de la 1.4.3 ou d’une version plus ancienne ?** Un étalonnage CETTE BANDE SEULE fait avec une ancienne version s’arrête aux bords de la bande et ne couvre pas le balayage. Refaites-le une fois. Vos autres gammes enregistrées ne sont pas touchées par ce changement.
+
+> **Vous venez de la 1.4.9 ou d’une version antérieure ?** Si vous avez étalonné avec AJOUTER TRAV. sur OUI, refaites cet étalonnage une fois. Les anciennes versions pouvaient afficher la perte à travers un appareil avec une erreur allant jusqu’à 1 dB environ. Les mesures d’antenne et de câble ne sont pas concernées.
 
 ### Où étalonner
 
@@ -195,7 +203,7 @@ Si la pièce d’étalonnage et le câble ne s’adaptent pas, utilisez l’adap
 
 ### Étape par étape
 
-Ouvrez ÉTALONNER depuis l’accueil. Laissez AJOUTER TRAV. sur NON, sauf si vous allez mesurer S21 (voir plus bas). Puis lancez une gamme :
+Ouvrez ÉTALONNER depuis l’accueil. Laissez AJOUTER TRAV. et AJOUTER ISOL. sur NON, sauf si vous allez mesurer S21 (voir plus bas). Puis lancez une gamme :
 
 - **Avec la molette :** tournez jusqu’à la gamme et appuyez.
 - **Avec le doigt :** touchez la gamme une fois pour la mettre en surbrillance, vérifiez que c’est la bonne, puis touchez-la encore pour commencer.
@@ -278,10 +286,10 @@ Un refus signifie presque toujours que l’ancienne pièce est encore en place, 
 
 La première pièce est vérifiée aussi. Un court-circuit ou une charge à l’étape OUVERT est refusé. Un port sans rien dessus ressemble presque exactement à l’ouvert : l’analyseur ne peut donc pas vous dire si vous avez oublié de le mettre. **Regardez avant d’appuyer.**
 
-Deux autres messages peuvent apparaître ici, en anglais pour l’instant :
+Deux autres messages peuvent apparaître ici :
 
-- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (vérifiez la charge, pas 50 ohms partout). La charge est bonne sur presque toute la gamme et mauvaise près des fréquences affichées. Resserrez-la ou essayez-en une autre. Si vous choisissez UTILISER, ne vous fiez pas aux mesures près de ces fréquences.
-- **WRONG STANDARD IN STEP 1** (mauvais étalon à l’étape 1). La charge était en place à l’étape OUVERT. Appuyez sur la molette pour revenir et refaire cette étape.
+- **VÉRIFIEZ LA CHARGE, PAS 50 OHMS PARTOUT.** La charge est bonne sur presque toute la gamme et mauvaise près des fréquences affichées. Resserrez-la ou essayez-en une autre. Si vous choisissez UTILISER, ne vous fiez pas aux mesures près de ces fréquences.
+- **MAUVAIS ÉTALON À L'ÉTAPE 1.** La charge était en place à l’étape OUVERT. Appuyez sur la molette pour revenir et refaire cette étape.
 
 ### Vérifier que cela a marché
 
@@ -295,6 +303,12 @@ Si la charge ne donne pas une valeur proche de 1.00, refaites l’étalonnage.
 ### Étalonner pour S21
 
 Mettez AJOUTER TRAV. sur OUI avant de choisir la gamme. Vous aurez une quatrième étape, TRAVERSÉE, CÂBLE DU PORT 1 AU PORT 2 : reliez les deux ports avec les câbles et adaptateurs que vous utiliserez pour la mesure. Si vous avez une seconde charge de 50 ohms, placez-la sur le port 2 pendant l’étape CHARGE. Sinon, laissez le port 2 vide.
+
+**AJOUTER ISOL.** sert aux mesures très faibles, par exemple pour savoir à quel point un filtre bloque. L’appareil mesure le petit signal qui fuit du port 1 au port 2 à l’intérieur et le retire de chaque mesure S21. L’activer active aussi AJOUTER TRAV., et une étape de plus, ISOLATION, suit CHARGE : mettez une charge de 50 ohms sur chaque port. Si vous n’en avez qu’une, gardez-la sur le port 1 et laissez le port 2 vide. Pour un coup d’œil rapide à un filtre, vous pouvez vous en passer.
+
+![ISOLATION](images/manual/cal-isolation.png)
+
+*L’étape d’isolation, avec une charge sur chaque port.*
 
 ### Quand recommencer
 
@@ -367,7 +381,7 @@ Appuyez sur VUE pour passer de l’un à l’autre.
 | COURT, rouge | Le centre et la tresse se touchent | Cherchez un brin égaré dans un connecteur ou de l’eau dans la ligne. Certaines antennes sont en court-circuit en continu par conception, mais ne doivent pas y ressembler sur leur propre bande. |
 | RÉPONSE PLATE, jaune | Presque le même ROS faible partout | Normal pour une charge fictive. Avec une antenne, soupçonnez une ligne à fortes pertes. |
 | NON ÉTAL, jaune | Aucun étalonnage enregistré ne couvre ce balayage | Étalonnez la gamme qui contient cette bande |
-| BAD CAL, rouge | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage en vérifiant chaque pièce |
+| ÉTAL FAUX, rouge | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage en vérifiant chaque pièce |
 
 | | |
 |---|---|
@@ -469,6 +483,8 @@ Les gammes standard ne couvrent pas les balayages de TEST CÂBLE. Utilisez CE BA
 1. Dans ANALYSEUR, réglez DÉBUT MHZ sur 1 MHz et FIN MHZ sur 500 MHz.
 2. Ouvrez ÉTALONNER, choisissez CE BALAYAGE et faites l’ouvert, le court-circuit et la charge.
 
+GAMME LIBRE fait la même chose sans passer par l’Analyseur : choisissez-la dans ÉTALONNER et tapez 1 MHz, puis 500 MHz.
+
 Cela couvre PERTE, et DÉFAUTS avec une portée de 25 mètres ou plus sur tous les câbles de la liste. Les portées plus courtes balaient plus haut. Réglez FIN MHZ au moins sur la valeur de ce tableau :
 
 | Portée | RG-58, RG-213 | RG-316 | RG-8X | LMR-240 | LMR-400 | 1/2 Heliax |
@@ -481,7 +497,7 @@ Cela couvre PERTE, et DÉFAUTS avec une portée de 25 mètres ou plus sur tous l
 
 *FIN MHZ, en MHz.*
 
-**Attendez-vous à voir NON ÉTAL ici tant que vous ne l’avez pas fait.** L’étiquette du haut suit le balayage de câble à l’écran et, aux portées habituelles, aucune gamme standard ne le couvre. Quand CE BALAYAGE le couvre, elle affiche ÉTAL CE BALAYAGE. Si elle revient à NON ÉTAL après un changement de PORTÉE, CÂBLE ou VUE, le nouveau balayage monte plus haut que votre étalonnage.
+**Attendez-vous à voir NON ÉTAL ici tant que vous ne l’avez pas fait.** L’étiquette du haut suit le balayage de câble à l’écran et, aux portées habituelles, aucune gamme standard ne le couvre. Quand CE BALAYAGE le couvre, elle affiche ÉTAL CE BALAYAGE. Si elle revient à NON ÉTAL après un changement de PORTÉE, CÂBLE ou VUE, le nouveau balayage monte plus haut que votre étalonnage. L’étiquette indique ÉTAL GAMME LIBRE si vous avez tapé la gamme, ou si le début ou la fin de l’Analyseur ont changé depuis.
 
 La distance d’un défaut reste utile sans étalonnage. La perte, non.
 
@@ -566,16 +582,44 @@ Une étiquette jaune indique la 5e harmonique. L’analyseur travaille avec un s
 
 DÉBUT MHZ, FIN MHZ et les marqueurs reprennent leurs valeurs de départ après l’arrêt.
 
+### Test de filtre
+
+Il répond à une question : que laisse passer ce filtre, et que bloque-t-il ? Ouvrez-le avec la tuile TEST DE FILTRE sur l’accueil.
+
+1. Étalonnez une gamme qui contient le filtre, avec AJOUTER TRAV. sur OUI (section 5).
+2. Branchez le filtre entre le port 1 et le port 2.
+3. Réglez DÉBUT MHZ et FIN MHZ assez large pour voir ce qu’il laisse passer et ce qu’il bloque. Au départ : 1 à 60 MHz.
+4. Lisez le nom du filtre, puis les chiffres en dessous.
+5. Appuyez sur ZOOM pour cadrer le graphique sur le filtre. Appuyez encore pour revenir.
+
+![Test de filtre](images/manual/filter-check.png)
+
+*Un filtre passe-bande 2 mètres. La courbe claire est S21, ce qui passe. La courbe fine est S11, ce qui revient.*
+
+| Valeur | Ce qu’elle indique |
+|---|---|
+| dB PERTE MINIMALE | La perte là où il passe le mieux. Vert jusqu’à 1 dB, jaune jusqu’à 3 dB, rouge au-delà. |
+| BAS MHz, HAUT MHz, COUPURE MHz | Là où il perd 3 dB de plus qu’au meilleur point |
+| LARGEUR MHz, CENTRE MHz | L’écart entre les deux limites, et le milieu |
+| -20 dB À, LARGEUR 20 dB | Là où il bloque 99 pour cent de la puissance |
+| À 2X COUPURE, À MI-COUPURE | De combien il a baissé au double de la coupure (passe-bas) ou à la moitié (passe-haut) |
+| CREUX À, PROFONDEUR | Pour un coupe-bande : où il bloque le plus, et de combien |
+| ROS AU MARQUEUR | L’adaptation vue par votre radio. Déplacez MARQUEUR pour lire une autre fréquence. |
+
+L’appareil trouve seul si le filtre est PASSE-BAS, PASSE-HAUT, PASSE-BANDE ou COUPE-BANDE. S’il se trompe, le plus souvent parce que le balayage ne montre qu’une partie du filtre, réglez vous-même TYPE DE FILTRE.
+
+ENREGISTRER écrit un fichier `.s2p` avec S11 et S21. L’analyseur ne mesure que dans un sens : S12 et S22 valent donc zéro dans le fichier.
+
 ## 10. Enregistrer et récupérer les résultats
 
-ANTENNE et TEST CÂBLE ont une touche ENREGISTRER. ANALYSEUR n’en a pas.
+ANTENNE, TEST CÂBLE et TEST DE FILTRE ont une touche ENREGISTRER. L’Analyseur n’en a pas.
 
 1. Appuyez sur ENREGISTRER. Vous voyez ENREGISTRÉ et un nom, par exemple ENREGISTRÉ ANT-20M-004. Les résultats de câble commencent aussi par ANT, suivi du type de câble. Les caractères interdits dans un nom de fichier sont remplacés par un tiret : 1/2 HELIAX devient donc ANT-1-2-HELI-005.
 2. Ouvrez JOURNAL depuis l’accueil pour voir les noms des fichiers enregistrés. La liste montre les neuf premiers. Ce n’est qu’une liste. Appuyer sur une ligne ne fait rien.
 
 ![Enregistrer et récupérer les résultats](images/manual/saved.png)
 
-Pour copier les fichiers sur un ordinateur, faites comme pour une mise à jour : éteignez, branchez l’USB-C, maintenez la molette, allumez. Les fichiers `.s1p` sont sur le disque. Ce sont des fichiers Touchstone ordinaires, que la plupart des logiciels d’analyseur et d’antenne ouvrent, et ils contiennent le balayage complet : 101 points de S11.
+Pour copier les fichiers sur un ordinateur, faites comme pour une mise à jour : éteignez, branchez l’USB-C, maintenez la molette, allumez. Les fichiers `.s1p` sont sur le disque. Ce sont des fichiers Touchstone ordinaires, que la plupart des logiciels d’analyseur et d’antenne ouvrent, et ils contiennent le balayage complet : 101 ou 201 points de S11.
 
 **Notez ce que vous avez mesuré.** L’analyseur ne met ni date, ni heure, ni note dans le fichier.
 
@@ -592,18 +636,25 @@ Appuyez sur une ligne pour la changer. Chaque changement est enregistré aussit�
 | LANGUE | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Toutes sauf l’anglais ont besoin de `STATIO.LNG` sur le disque |
 | COULEURS | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Ne change que l’apparence |
 | LUMIÈRE | NORMAL, NUIT, SOLEIL | NUIT est un rouge sombre qui préserve la vision nocturne. SOLEIL est en noir sur blanc, contre l’éblouissement. |
-| UNITÉS | MÈTRES, PIEDS | Longueurs et distances |
+| UNITÉS | MÈTRES, CM, MM, PIEDS | Longueurs et distances. Avec MM, TEST CÂBLE affiche des centimètres, car il ne voit pas plus fin. |
 | CÂBLE PAR DÉFAUT | Sept types | Le même choix que CÂBLE dans TEST CÂBLE |
 | SENS DE LA MOLETTE | NORMAL, INVERSÉ | Si la surbrillance va dans le mauvais sens |
 | BIP DES TOUCHES | OUI, NON | |
+| POINTS | 101, 201 | 201 montre plus de détail et chaque balayage dure deux fois plus longtemps. Le balayage des bandes utilise toujours 101. Par USB, jusqu’à 1001 (section 15). |
 | LIMITE DE ROS | 1.1 à 5.0 | La limite entre réussite et échec. C’est la même sur tous les écrans. |
 
-PAR DÉFAUT remet les couleurs, la lumière, les unités, le câble, la molette, le bip et la limite à leur état de départ. La langue et les étalonnages ne changent pas.
+PAR DÉFAUT remet les couleurs, la lumière, les unités, le câble, la molette, le bip, les points et la limite à leur état de départ. La langue et les étalonnages ne changent pas.
 
 | | |
 |---|---|
 | ![NUIT](images/manual/night.png) | ![SOLEIL](images/manual/sun.png) |
 | *NUIT* | *SOLEIL* |
+
+### Étalonnage tactile
+
+À faire si l’appui tombe à côté de la touche voulue. Ouvrez les Réglages, appuyez sur TACTILE, ÉTALONNER, puis touchez le centre de chacune des quatre croix avec un stylet, ou du bout du doigt si vous n’en avez pas. Le stylet est plus précis. Touchez ensuite une cinquième croix pour vérifier. Si un appui est raté, l’écran redemande cette croix. Rien ne change tant que ce dernier appui n’est pas au bon endroit. Appuyez sur la molette pour sortir sans enregistrer. Si le tactile est très décalé, la molette permet aussi d’atteindre TACTILE, ÉTALONNER.
+
+![Étalonnage tactile](images/manual/touch-calibration.png)
 
 ### Le panneau de droite
 
@@ -643,9 +694,12 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 | RÉPONSE PLATE | ROS faible partout | Normal avec une charge fictive |
 | VÉRIFIER, Pas de creux utilisable | Ouvert, court-circuit, plat, un meilleur ROS supérieur à 10 ou une mesure impossible : rien à conseiller | Vérifiez le câble, le point d’alimentation et la bande |
 | COUPER, RALLONGER, RENTRER ou SORTIR et une longueur | Le changement qui amène le creux sur votre cible | Voir « Accorder l’antenne » à la section 6 |
-| BAD CAL, Impossible reading | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage (section 5) |
+| SANS TRAVERSÉE | TEST DE FILTRE : cette gamme a été étalonnée sans traversée, la perte n’est donc pas exacte | Étalonnez la gamme avec AJOUTER TRAV. sur OUI (section 5) |
+| PAS DE SIGNAL | TEST DE FILTRE : rien ne passe du port 1 au port 2 | Branchez le filtre, ou élargissez le balayage jusqu’à la partie qu’il laisse passer |
+| PAS DE COUPURE | TEST DE FILTRE : tout le balayage passe à peu près pareil | Élargissez DÉBUT MHZ et FIN MHZ. Normal avec un simple câble entre les ports. |
+| ÉTAL FAUX, Valeur impossible | Une mesure qu’aucune antenne ne peut donner | Refaites l’étalonnage (section 5) |
 | MAUVAIS ÉTALON, ATTENDU ... | La pièce sur le port ne semble pas être la bonne | Changez-la ou resserrez-la, puis MESURE |
-| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | La charge est mauvaise sur une partie de la gamme | Resserrez-la ou essayez-en une autre (section 5) |
+| VÉRIFIEZ LA CHARGE, PAS 50 OHMS PARTOUT | La charge est mauvaise sur une partie de la gamme | Resserrez-la ou essayez-en une autre (section 5) |
 | ÉTALONNAGE ANNULÉ | Vous êtes sorti avant la fin | Rien n’a été enregistré. Recommencez. |
 | ÉTALONNAGE ENREGISTRÉ | Terminé | Vérifiez avec la charge (section 5) |
 | ANCIENNE, REFAIRE | CE BALAYAGE a été enregistré pour une gamme qui ne couvre plus celle de l’Analyseur | Normal après un changement de DÉBUT MHZ ou FIN MHZ, ou après un arrêt. L’ancien sert encore pour les balayages qui y tiennent. |
@@ -672,14 +726,14 @@ Si quelque chose ne va pas, notez la ligne entière et joignez-la quand vous sig
 | L’étalonnage refuse une pièce | Resserrez la pièce. Vérifiez que l’ancienne est retirée. Utilisez REFAIRE pour mesurer de nouveau l’ouvert. |
 | ÉCHEC D'ENREGISTREMENT | Le disque est peut-être plein. Copiez les fichiers, supprimez-les et enregistrez de nouveau. |
 | La langue ne change pas | Copiez `STATIO.LNG` de nouveau, éjectez le disque et redémarrez |
-| Le toucher tombe à côté | Utilisez la molette. Elle fait tout. |
+| Le toucher tombe à côté | Réglages, TACTILE, ÉTALONNER (section 11). En attendant, utilisez la molette. Elle fait tout. |
 | La molette tourne à l’envers | RÉGLAGES, SENS DE LA MOLETTE |
 | La batterie affiche deux tirets | Pas de mesure. L’analyseur fonctionne quand même. Redémarrez-le. |
 | L’analyseur ne démarre pas après une mise à jour | Copiez de nouveau le fichier comme à la section 2, ou revenez au micrologiciel d’usine |
 
 Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Indiquez la version, la ligne TEST MATÉRIEL, ce que vous avez branché, ce que vous avez fait et ce que vous avez vu. Le plus utile est une photo de l’écran.
 
-## 14. Limites connues de la 1.4.9
+## 14. Limites connues de la 1.5.0
 
 | Limite | Que faire |
 |---|---|
@@ -687,10 +741,10 @@ Toujours bloqué ? Ouvrez une [issue](https://github.com/STATIO-OS/STATIO-VNA/is
 | À la fin d’un balayage VHF/UHF ou SERVICE, l’étiquette affiche NON ÉTAL | Ouvrez la bande dans ANTENNE et lisez l’étiquette à cet endroit |
 | CETTE BANDE SEULE ne garde qu’une bande à la fois | Utilisez HF TOUT ou une autre gamme complète pour en couvrir plusieurs |
 | JOURNAL montre neuf noms et aucun détail | Lisez les fichiers sur un ordinateur |
-| 101 points à l’écran | Resserrez le balayage pour voir les détails |
+| GAMME LIBRE et CE BALAYAGE partagent un emplacement | Seul le dernier fait est conservé |
+| 101 ou 201 points à l’écran | Resserrez le balayage pour voir le détail, ou lisez jusqu’à 1001 points par USB (section 15) |
 | Au-dessus de 810 MHz, le signal est plus faible et les mesures sont encore comparées au micrologiciel d’usine | Prenez-les comme une indication |
 | Ni les étalonnages ni les fichiers n’ont de date | Gardez une note |
-| Quelques nouveaux messages de la 1.4.9, comme CHECK THE LOAD et BAD CAL, s’affichent en anglais | Leur sens est donné aux sections 5 et 12 |
 
 ## 15. Référence
 
@@ -739,10 +793,10 @@ L’analyseur utilise ces mêmes valeurs pour le réglage CÂBLE. Si celle du fa
 | | |
 |---|---|
 | Fréquence | 50 kHz à 1350 MHz |
-| Points | 101 à l’écran, jusqu’à 1001 avec la commande USB `scan` |
+| Points | 101 ou 201 à l’écran, jusqu’à **1001** avec la commande USB `scan` |
 | Portée de TEST CÂBLE | 5 à 200 m |
 | Longueur d’élément | 1 cm à 200 m |
-| Étalonnages enregistrés | Six : quatre gammes, cette bande et ce balayage |
+| Étalonnages enregistrés | Six : quatre gammes, cette bande, et ce balayage ou une gamme libre |
 
 ### Console USB
 
@@ -756,6 +810,8 @@ Allumé normalement et relié en USB, l’analyseur répond comme un port série
 | `scan {start Hz} {stop Hz} [points] [outmask]` | Un balayage. Additionnez les nombres d’outmask : 1 fréquence, 2 S11, 4 S21. Pour les trois, 7. Sans outmask, il balaie mais n’envoie aucune mesure. |
 
 Par exemple, `scan 14000000 14350000 101 3` envoie 101 lignes de fréquence et de S11 pour 20 mètres.
+
+Pour le détail le plus fin, demandez 1001 : `scan 14000000 14350000 1001 3`. Tout nombre de 1 à 1001 convient, quel que soit le réglage POINTS. L’analyseur balaie 101 points à la fois : 1001 points prennent donc environ dix fois plus de temps que 101.
 
 ### Vocabulaire
 
@@ -791,7 +847,7 @@ Par exemple, `scan 14000000 14350000 101 3` envoie 101 lignes de fréquence et d
 | Sur quelles bandes est-elle bonne ? | BALAYAGE BANDES | Longues barres, pourcentage élevé |
 | Où le câble est-il défectueux ? | CÂBLE, vue DTF, bout éloigné ouvert | Un pic, à la longueur du câble |
 | Combien perd-il ? | CÂBLE, vue PERTE, bout éloigné ouvert | Une courbe lisse proche de la fiche technique |
-| Le filtre fonctionne-t-il ? | ANALYSEUR, S21 | Proche de 0 dB là où il doit laisser passer |
+| Le filtre fonctionne-t-il ? | TEST DE FILTRE | Proche de 0 dB là où il doit laisser passer |
 
 | Si vous voyez | Pensez à |
 |---|---|

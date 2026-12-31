@@ -17,7 +17,8 @@
 #include "nanovna.h"
 #include "ff.h"
 #include "fatfs.h"
-#include "touch_ctp.h"
+#include "touch_rtp.h"
+#include "sv_touch.h"
 #include "spi_flash.h"
 #include "sv_ui.h"
 #include "sv_port.h"
@@ -28,8 +29,6 @@ extern volatile uint8_t lcd_statio_owns;
 extern volatile uint8_t sv_shell_scan;
 extern void sv_knob_init(void);
 extern void sv_knob_poll(void);
-extern int  touch_check(void);
-extern void touch_position(int *x, int *y);
 extern void sv_spi_flash_mode(int on);
 extern TIM_HandleTypeDef htim1;
 
@@ -46,22 +45,45 @@ static void beep_poll(void) {
 }
 
 /* ---------------------------------------------------------------- touch */
-/* The touch line (PB6) raises g_TP_Irq. Read the panel only then, and keep
-   reading while the finger is down; the release is the tap. */
-#define TOUCH_PRESSED 1
-#define TOUCH_DOWN 2
-#define TOUCH_RELEASED 3
-static void touch_poll(void) {
-  static uint8_t down;
-  static int tx, ty;
-  if (!g_TP_Irq && !down) return;
-  g_TP_Irq = 0;
-  int st = touch_check();
-  if (st == TOUCH_PRESSED) { touch_position(&tx, &ty); down = 1; sv_ui_input(SV_IN_TOUCH_DOWN, tx * 2, ty * 2); }
-  else if (st == TOUCH_DOWN) { touch_position(&tx, &ty); down = 1; }
-  else if (st == TOUCH_RELEASED) { down = 0; sv_ui_input(SV_IN_TOUCH, tx * 2, ty * 2); }  /* 400x240 map, 800x480 panel */
-  else down = 0;
+/* A pressure panel read over SPI1. The touch line (PB6) goes low on contact and
+   raises g_TP_Irq; from then on the panel is sampled every few ms, between
+   sweep points and between screen tiles, so a tap during a repaint counts too.
+   sv_touch.c turns the samples into taps. */
+#define TOUCH_NONE_X 4040                    /* no contact reads near 4095 */
+static volatile uint8_t spi_busy;            /* SPI1 is on the flash chip */
+static int raw_x, raw_y;                     /* the last tap as the panel read it */
+static int mid5(uint16_t (*rd)(void), int *spread) {
+  int v[5];
+  for (int i = 0; i < 5; i++) { int t = rd(), k = i; while (k > 0 && v[k - 1] > t) { v[k] = v[k - 1]; k--; } v[k] = t; }
+  *spread = v[3] - v[1];
+  return v[2];
 }
+void sv_glue_touch_sample(void) {
+  static uint32_t last;
+  uint32_t now = HAL_GetTick();
+  if (spi_busy || now - last < 4) return;
+  if (!g_TP_Irq && !sv_touch_active() && CTP_INT_IN()) return;
+  last = now; g_TP_Irq = 0;
+  int dx, dy, d2, x = mid5(TPReadX, &dx), y = mid5(TPReadY, &dy), x2 = mid5(TPReadX, &d2);
+  int on = x < TOUCH_NONE_X && x2 < TOUCH_NONE_X, d = x > x2 ? x - x2 : x2 - x;
+  sv_touch_feed(now, on, dx < 80 && dy < 120 && d < 80, (x + x2) / 2, y);   /* 5 counts a pixel across, 8 down */
+}
+static int touch_px(int raw, int c0, int c1, int max) {
+  int v = c1 ? 62 + (raw - c0) * 32 / c1 : 0;
+  return v < 0 ? 0 : v > max ? max : v;
+}
+static void touch_poll(void) {
+  int ev, x, y;
+  sv_glue_touch_sample();
+  while ((ev = sv_touch_next(&x, &y)) != SV_T_NONE) {
+    raw_x = x; raw_y = y;
+    sv_ui_input(ev == SV_T_DOWN ? SV_IN_TOUCH_DOWN : SV_IN_TOUCH,
+                touch_px(x, config.touch_cal[0], config.touch_cal[2], 799), touch_px(y, config.touch_cal[1], config.touch_cal[3], 479));
+  }
+}
+void sv_port_touch_raw(int *x, int *y) { *x = raw_x; *y = raw_y; }
+void sv_port_touch_drop(void) { sv_touch_drop(); }
+void sv_port_touch_cal_save(const int16_t c[4]) { for (int i = 0; i < 4; i++) config.touch_cal[i] = c[i]; config_save(); }
 
 /* ------------------------------------------------------------ the loop */
 void sv_glue_init(void) {
@@ -92,26 +114,26 @@ void sv_glue_service(void) {
 /* ------------------------------------------------------------ settings */
 #define SV_SET_MARK 0xA5
 void sv_port_load_settings(sv_settings_t *s) {
-  static const sv_settings_t def = {0, 0, 1, 0, 0, 5, 2.0f};
+  static const sv_settings_t def = {0, 0, 1, 0, 0, 5, 2.0f, 0, 0, 0, 0, 0, 0};
   *s = def;
   if (config.sv_set[15] != SV_SET_MARK) return;
-  s->mode = config.sv_set[0]; s->units_ft = config.sv_set[1]; s->beep = config.sv_set[2];
-  s->enc_rev = config.sv_set[3]; s->cable = config.sv_set[4]; s->band = config.sv_set[5];
+  s->mode = config.sv_set[0]; s->units = config.sv_set[1] < SV_UNITS ? config.sv_set[1] : 0; s->beep = config.sv_set[2] & 1;
+  s->enc_rev = config.sv_set[3] & 1; s->pts201 = config.sv_set[3] >> 1 & 1; s->cable = config.sv_set[4]; s->band = config.sv_set[5];
   s->limit = config.sv_set[6] / 10.0f;
   s->light = config.sv_set[7] < 3 ? config.sv_set[7] : 0;
   s->ant = config.sv_set[8] < 3 ? config.sv_set[8] : 0;
-  s->elem_cm = (uint16_t)(config.sv_set[9] | config.sv_set[10] << 8);
+  s->elem_mm = (config.sv_set[9] | (uint32_t)config.sv_set[10] << 8) * 10 + (config.sv_set[2] >> 4 < 10 ? config.sv_set[2] >> 4 : 0);   /* cm, and the last mm digit beside the beep */
   s->target_khz = config.sv_set[11] | (uint32_t)config.sv_set[12] << 8 | (uint32_t)config.sv_set[13] << 16;
   s->lang = config.sv_set[14] < SV_LANG_COUNT ? config.sv_set[14] : 0;
 }
 void sv_port_save_settings(const sv_settings_t *s) {
   int l = (int)(s->limit * 10 + 0.5f);
-  config.sv_set[0] = s->mode; config.sv_set[1] = s->units_ft; config.sv_set[2] = s->beep;
-  config.sv_set[3] = s->enc_rev; config.sv_set[4] = s->cable; config.sv_set[5] = s->band;
+  config.sv_set[0] = s->mode; config.sv_set[1] = s->units; config.sv_set[2] = (uint8_t)(s->beep | s->elem_mm % 10 << 4);
+  config.sv_set[3] = (uint8_t)(s->enc_rev | s->pts201 << 1); config.sv_set[4] = s->cable; config.sv_set[5] = s->band;
   config.sv_set[6] = (uint8_t)(l < 11 ? 11 : l > 50 ? 50 : l);
   config.sv_set[7] = s->light;
   config.sv_set[8] = s->ant;
-  config.sv_set[9] = (uint8_t)s->elem_cm; config.sv_set[10] = (uint8_t)(s->elem_cm >> 8);
+  config.sv_set[9] = (uint8_t)(s->elem_mm / 10); config.sv_set[10] = (uint8_t)(s->elem_mm / 10 >> 8);
   config.sv_set[11] = (uint8_t)s->target_khz; config.sv_set[12] = (uint8_t)(s->target_khz >> 8); config.sv_set[13] = (uint8_t)(s->target_khz >> 16);
   config.sv_set[14] = s->lang;
   config.sv_set[15] = SV_SET_MARK;
@@ -121,13 +143,13 @@ void sv_port_save_settings(const sv_settings_t *s) {
 /* ------------------------------------------------- Touchstone on flash */
 static FIL fil;                              /* static: keeps 600 bytes off the task stack */
 static int fs_open(void) {
-  sv_spi_flash_mode(1);
-  if (retUSER != 0 || f_mount(&USERFatFS, (TCHAR const *)USERPath, 1) != FR_OK) { sv_spi_flash_mode(0); return -1; }
+  spi_busy = 1; sv_spi_flash_mode(1);
+  if (retUSER != 0 || f_mount(&USERFatFS, (TCHAR const *)USERPath, 1) != FR_OK) { sv_spi_flash_mode(0); spi_busy = 0; return -1; }
   return 0;
 }
 static void fs_close(void) {
   f_mount(NULL, (TCHAR const *)USERPath, 1);
-  sv_spi_flash_mode(0);
+  sv_spi_flash_mode(0); spi_busy = 0;
 }
 static char *put_u(char *o, uint32_t v) {
   char t[11]; int n = 0;
@@ -146,11 +168,15 @@ static char *put_f(char *o, float f) {        /* sign, integer, 6 decimals */
   return o;
 }
 
-/* Writes the sweep on screen as an S1P (Hz, real/imaginary, 50 ohm). */
-int sv_nanovna_save_s1p(const char *name) {
-  char path[32], line[64];
+/* Writes the sweep on screen as an S1P or S2P (Hz, real/imaginary, 50 ohm).
+   This analyzer drives port 1 only, so an S2P holds S11 and S21 and leaves
+   S12 and S22 at zero. */
+extern const uint32_t *sv_port_meas_freq(int *n);
+static int save_snp(const char *name, int ports) {
+  char path[32], line[96];
+  int n; const uint32_t *hz = sv_port_meas_freq(&n);
   UINT bw;
-  strcpy(path, name); strcat(path, ".s1p");
+  strcpy(path, name); strcat(path, ports == 2 ? ".s2p" : ".s1p");
   if (fs_open()) return -1;
   FRESULT fr = f_open(&fil, path, FA_CREATE_NEW | FA_WRITE);   /* never replace a saved file */
   if (fr == FR_EXIST) { fs_close(); return 1; }
@@ -158,10 +184,15 @@ int sv_nanovna_save_s1p(const char *name) {
   if (!err) {
     static const char head[] = "! STATIO VNA, DeepVNA 101\r\n# HZ S RI R 50\r\n";
     err |= f_write(&fil, head, sizeof head - 1, &bw) != FR_OK;
-    for (int i = 0; i < sweep_points && !err; i++) {
-      char *o = put_u(line, frequencies[i]); *o++ = ' ';
+    for (int i = 0; i < n && !err; i++) {
+      char *o = put_u(line, hz[i]); *o++ = ' ';
       o = put_f(o, measured[0][i][0]); *o++ = ' ';
-      o = put_f(o, measured[0][i][1]); *o++ = '\r'; *o++ = '\n';
+      o = put_f(o, measured[0][i][1]);
+      if (ports == 2) {
+        *o++ = ' '; o = put_f(o, measured[1][i][0]); *o++ = ' '; o = put_f(o, measured[1][i][1]);
+        for (const char *z = " 0 0 0 0"; *z; ) *o++ = *z++;
+      }
+      *o++ = '\r'; *o++ = '\n';
       err |= f_write(&fil, line, (UINT)(o - line), &bw) != FR_OK;
     }
     err |= f_close(&fil) != FR_OK;
@@ -169,6 +200,8 @@ int sv_nanovna_save_s1p(const char *name) {
   fs_close();
   return err ? -1 : 0;
 }
+int sv_nanovna_save_s1p(const char *name) { return save_snp(name, 1); }
+int sv_nanovna_save_s2p(const char *name) { return save_snp(name, 2); }
 
 /* ------------------------------------------------------- language file */
 /* STATIO.LNG sits on the same disk as the Touchstone files. It is found once
@@ -212,7 +245,7 @@ int sv_port_pack_read(uint32_t off, void *buf, uint32_t len) {
   if (!lng_size || off > lng_size || len > lng_size - off) return -1;
   uint8_t *b = (uint8_t *)buf;
   int r = 0;
-  sv_spi_flash_mode(1);
+  spi_busy = 1; sv_spi_flash_mode(1);
   for (int i = 0; len && i < LNG_RUNS && lng_run[i].len; i++) {
     if (off >= lng_run[i].len) { off -= lng_run[i].len; continue; }
     while (len && off < lng_run[i].len) {
@@ -225,7 +258,7 @@ int sv_port_pack_read(uint32_t off, void *buf, uint32_t len) {
     off = 0;
   }
   if (len) r = -1;
-  sv_spi_flash_mode(0);
+  sv_spi_flash_mode(0); spi_busy = 0;
   return r;
 }
 
@@ -284,7 +317,7 @@ int sv_nanovna_scan_dir(char (*names)[24], int max) {
     while (k < max && f_readdir(&dir, &fi) == FR_OK && fi.fname[0]) {
       const char *nm = long_name(&fi);
       int n = (int)strlen(nm);
-      if (n < 5 || (strcmp(nm + n - 4, ".s1p") != 0 && strcmp(nm + n - 4, ".S1P") != 0)) continue;
+      if (n < 5 || nm[n - 4] != '.' || (nm[n - 3] | 32) != 's' || (nm[n - 2] != '1' && nm[n - 2] != '2') || (nm[n - 1] | 32) != 'p') continue;
       strncpy(names[k], nm, 23); names[k][23] = 0; k++;
     }
     f_closedir(&dir);

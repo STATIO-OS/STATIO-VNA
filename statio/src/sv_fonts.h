@@ -13,5 +13,5 @@ extern const sv_font_t sv_pr14;   /* IBMPlexSansCondensed-Regular.ttf 14 px */
 extern const sv_font_t sv_pm17;   /* IBMPlexMono-SemiBold.ttf 17 px */
 extern const sv_font_t sv_pm11;   /* IBMPlexMono-SemiBold.ttf 11 px */
 
-/* flash used by all fonts: 71555 bytes */
+/* flash used by all fonts: 40737 bytes */
 #endif

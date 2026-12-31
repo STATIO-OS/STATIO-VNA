@@ -1,7 +1,8 @@
 # STATIO VNA on the DeepVNA 101 (HW3.2): flash, bench test, roll back
 
 STATIO VNA is the NanoVNA-F firmware with the STATIO VNA interface and the
-HW3.2 knob built in. It sweeps 50 kHz to 1350 MHz, 101 points per sweep.
+HW3.2 knob built in. It sweeps 50 kHz to 1350 MHz, with 101 or 201 points per sweep
+on screen and up to 1001 over USB.
 Above 810 MHz it works on the fifth harmonic, with less signal.
 
 ## Before flashing
@@ -34,7 +35,7 @@ The application starts at 0x08010000, above the bootloader.
 
 - The STATIO VNA boot screen for about 2.5 s (a press skips it), then Home.
 - Check the version: Home, Settings. The line under the settings reads
-  FIRMWARE and STATIO VNA 1.4.9 in large type. If it is not there, the copy
+  FIRMWARE and STATIO VNA 1.5.0 in large type. If it is not there, the copy
   did not take (versions before 1.4.2 have no such line): flash again.
   The NanoVNA-F start screen may show for a moment before it.
 - If the screen stays dark or shows noise, switch off and go straight to
@@ -51,7 +52,7 @@ Work down the list; each line is a pass or a fail.
 | 3 | Hold about 1 s, let go | Back. |
 | 4 | Hold about 2.5 s, let go | Home. |
 | 5 | Double press on Antenna Check | Sweep held (HOLD pill), double press again to run. |
-| 6 | Tap a softkey and a tile | Touch lands where tapped. If it is off, note which way; the knob does everything. |
+| 6 | Tap a softkey and a tile | Touch lands where tapped. If it is off, run Settings, TOUCH, CALIBRATE; the knob does everything. |
 | 7 | Antenna Check, 20 m, open port | SWR runs high, "CHECK SETUP" or no usable dip. |
 | 8 | 50 ohm load on port 1 | SWR near 1 across the band (before calibration it can be off by a little). |
 | 8a | Antenna Check, VIEW to TRIM, a known antenna | Too long or too short matches the dip against the target. ANTENNA steps Dipole, Vertical, Telescopic and the wording follows. Leg length and target are still there after a power cycle. |
@@ -63,6 +64,12 @@ Work down the list; each line is a pass or a fail.
 | 13 | Analyzer, 100 to 200 MHz, S21 through a filter or attenuator | Trace and markers move as expected. |
 | 13a | Analyzer, START: tap 1 4 . 2 then MHz, then 1 2 0 then MHz | START takes any value the unit covers and goes straight on to STOP; the sweep runs 14.200 to 120.000. A value out of range is refused with the range shown. Double press switches to the dial for fine nudges. |
 | 13b | Calibrate, THIS SWEEP with the Analyzer at 14.2 to 120 MHz: open, short, load | Saved as THIS SWEEP; NEXT goes to the Analyzer, which shows CAL THIS SWEEP. |
+| 13c | Calibrate, CUSTOM RANGE: type 100, MHz, then 200, MHz; open, short, load | Goes straight to the open. NEXT opens the Analyzer at 100 to 200 MHz with a CAL tag. |
+| 13d | Calibrate, ADD ISOLATION to YES, VHF / UHF: open, short, load, isolation, thru | ADD THRU turns on too. Five steps, then CALIBRATION SAVED. At the isolation step, the thru cable is refused. |
+| 13e | Home, FILTER CHECK, a cable between the ports, 100 to 200 MHz | NO EDGE, loss close to 0. No NO THRU CAL tag. |
+| 13f | Filter Check, a filter between the ports | Its type, loss and edges agree with its data sheet. SAVE shows a name, and the disk has an .s2p file. |
+| 13g | Settings, SWEEP POINTS to 201, then the Analyzer over a calibrated range | The title says 201 PTS. The trace has no step in the middle and agrees with the 101 point trace. |
+| 13h | Settings, UNITS through METERS, CM, MM, FEET | Trim lengths and Cable Test follow. Cable Test shows cm when MM is chosen. |
 | 14 | Settings, Colors through all eight palettes, then Light: Night, Sun, Normal | Every screen follows. Switch off and on: the choice is kept. |
 | 15 | Save Result on Antenna Check | Toast with the file name. Log lists it. If it says it failed, note it: the S1P save uses the SPI flash the public tree uses. |
 | 16 | Switch off and on | Settings and the HF ALL calibration are still there. |
@@ -94,6 +101,6 @@ defaults, recalibrate.
 
 - Above 810 MHz the fifth harmonic gives less signal: readings are noisier. Bands above that are
   listed greyed and the 23 cm cal range is marked "above this unit".
-- 101 points per sweep on the screen.
-- Touch uses the default touch calibration from the public tree.
+- 101 or 201 points per sweep on the screen, up to 1001 over USB.
+- Touch starts on the default calibration. Settings, TOUCH, CALIBRATE sets it for one unit.
 - No clock stamp on saved calibrations yet ("SAVED" only).

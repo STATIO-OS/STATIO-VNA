@@ -35,7 +35,7 @@ Schalten Sie ein und sehen Sie sich den ersten Bildschirm nach dem Startbild an.
 | Sie sehen | Sie haben |
 |---|---|
 | Sofort ein Diagramm mit mehreren Kurven | Werksfirmware |
-| Sechs große Kacheln: ANTENNE, KABEL, BANDSCAN, ANALYSE, KALIBRIEREN, PROTOKOLL | STATIO VNA |
+| Sechs große Kacheln: ANTENNE, KABEL, BANDSCAN, ANALYSE, KALIBRIEREN, FILTERTEST | STATIO VNA |
 
 Beide werden auf dieselbe Weise installiert, und Sie können hin und her wechseln. Für diesen Leitfaden geht jede von beiden.
 
@@ -128,7 +128,7 @@ Der Startbildschirm des Werks zeigt mehr, als Sie für eine Antenne brauchen. So
 | Offen an Port 1 | 3 Sekunden warten. OPEN. | Drücken | Werk: Die Markierung springt zum nächsten Eintrag. STATIO: fragt nach dem nächsten Teil. |
 | Kurzschluss an Port 1 | 3 Sekunden warten. SHORT. | Drücken | Dasselbe |
 | Last an Port 1 | 3 Sekunden warten. LOAD. | Drücken | Dasselbe. STATIO ist hier mit einem grünen Haken fertig. |
-| Isolation, nur für S21 | Last an Port 1 und Port 2, oder Port 2 frei. ISOLN. | Wird mit der Last erledigt | |
+| Isolation, nur für S21 | Last an Port 1 und Port 2, oder Port 2 frei. ISOLN. | MIT ISOLATION vor dem Start auf JA | |
 | Durchgang, nur für S21 | Kabel von Port 1 zu Port 2. THRU. | DURCHGANG auf JA, bevor Sie beginnen | |
 | Speichern | DONE, dann SAVE 0 bis 4 | Automatisch | Werk: Links erscheinen Buchstaben wie C0 D R S |
 
@@ -299,7 +299,7 @@ Lassen Sie eine Kunstlast abkühlen, bevor Sie sie anschließen.
 
 | Schritt | Werksfirmware | STATIO VNA |
 |---|---|---|
-| S21 anzeigen | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | ANALYSE, MESSUNG, dann START MHZ und STOPP MHZ neu einstellen |
+| S21 anzeigen | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | FILTERTEST auf dem Startbildschirm, dann START MHZ und STOPP MHZ. Er nennt den Filtertyp und die Grenzen. Oder ANALYSE, MESSUNG. |
 
 | Wann | Das sollten Sie sehen |
 |---|---|

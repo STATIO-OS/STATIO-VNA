@@ -52,7 +52,10 @@ extern int8_t welcom_8bit[];
 /*
  * main.c
  */
-extern float measured[2][SWEEP_POINTS][2];
+#define MEAS_POINTS (2 * SWEEP_POINTS - 1)   /* STATIO: 201 on screen, swept as two parts of SWEEP_POINTS */
+extern float measured[2][MEAS_POINTS][2];
+extern int16_t sweep_base;
+extern uint8_t sweep_in_parts;
 
 /*
 常用的校准技术有三种：
@@ -319,7 +322,7 @@ typedef struct {
 
 extern const font_t NF20x24;
 
-extern uint16_t lcd_buffer[4096];
+extern uint16_t lcd_buffer[3200];   /* one STATIO tile, 80 x 40 */
 
 void nt35510_init(void);
 void nt35510_test(int mode);

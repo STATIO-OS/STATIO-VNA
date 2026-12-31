@@ -1,6 +1,8 @@
 # Manual de usuario de STATIO VNA
 
-Para STATIO VNA 1.4.9 en el DeepVNA 101 (hardware 3.2).
+Para STATIO VNA 1.5.0 en el DeepVNA 101 (hardware 3.2).
+
+> **¿Cuántos puntos?** La pantalla muestra 101 puntos en cada barrido, o 201 si lo elige en Ajustes. Por USB, una computadora puede pedir **hasta 1001 puntos** en un barrido con el comando `scan`. Vea la sección 15.
 
 Este manual le dice qué hacer, qué debe ver al hacerlo y qué significa si ve otra cosa. Recorra las secciones 1 a 5 una vez. Después, vaya directamente a la tarea que necesite.
 
@@ -20,12 +22,12 @@ Las pantallas de este manual las dibuja el propio código de interfaz del firmwa
 6. [Comprobar una antena (ANTENA)](#6-comprobar-una-antena-antena)
 7. [Prueba de cable](#7-prueba-de-cable)
 8. [Barrido de bandas](#8-barrido-de-bandas)
-9. [Analizador](#9-analizador)
+9. [Analizador](#9-analizador), [Prueba de filtro](#prueba-de-filtro)
 10. [Guardar resultados y sacarlos](#10-guardar-resultados-y-sacarlos)
 11. [Ajustes](#11-ajustes)
 12. [Todos los mensajes y qué hacer](#12-todos-los-mensajes-y-qué-hacer)
 13. [Solución de problemas](#13-solución-de-problemas)
-14. [Límites conocidos de la 1.4.9](#14-límites-conocidos-de-la-149)
+14. [Límites conocidos de la 1.5.0](#14-límites-conocidos-de-la-150)
 15. [Referencia](#15-referencia)
 16. [Tarjeta rápida](#16-tarjeta-rápida)
 
@@ -40,7 +42,7 @@ Las pantallas de este manual las dibuja el propio código de interfaz del firmwa
 | Parte | Para qué sirve |
 |---|---|
 | PUERTO 1 | Envía la señal de prueba y escucha lo que vuelve. Todos los trabajos de antena y de cable usan solo este puerto. |
-| PUERTO 2 | Escucha lo que pasa a través. Solo se usa para S21 en el Analizador: filtros, atenuadores y amplificadores con suficiente atenuación. |
+| PUERTO 2 | Escucha lo que pasa a través. Solo se usa para S21, en PRUEBA DE FILTRO y en el Analizador: filtros, atenuadores y amplificadores con suficiente atenuación. |
 | Perilla | Girar, pulsar, mantener. Hace todo lo que hace la pantalla táctil. |
 | Pantalla táctil | Toque un cuadro, una fila o una tecla. Las teclas del teclado numérico responden en cuanto las toca. Todo lo demás responde al levantar el dedo. |
 | Interruptor | Encender y apagar. |
@@ -72,7 +74,7 @@ STATIO VNA guarda sus ajustes y calibraciones en su propia parte de la memoria. 
 | 4 | Copie `update.bin` y `STATIO.LNG` en la raíz de ese disco. Copie los dos en cada actualización. | La copia termina. |
 | 5 | Expulse el disco en la computadora. | El disco desaparece. |
 | 6 | Apague y vuelva a encender. | La pantalla oscura un momento, el símbolo de STATIO unos 2.5 segundos y luego Inicio. |
-| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.4.9. |
+| 7 | Gire hasta SETTINGS y pulse. En la fila LANGUAGE, pulse hasta ver ESPAÑOL. | La línea de abajo dice FIRMWARE, STATIO VNA 1.5.0. |
 
 **Si no aparece ningún disco:** la perilla no estaba pulsada antes de encender, o el cable solo sirve para cargar. Pruebe otra vez con otro cable.
 
@@ -117,9 +119,10 @@ Haga estas tres cosas antes de nada:
 | 3 | Un cuadro sin seleccionar. Tóquelo para abrirlo directamente. |
 | 4 | **REANUDAR.** Abre ANTENA en la última banda usada. |
 | 5 | **PANTALLA.** Cada pulsación pasa a la siguiente paleta. Desde NOCHE o SOL, la primera pulsación vuelve a la luz normal. |
-| 6 | **AJUSTES.** |
+| 6 | **REGISTRO.** Los nombres de los archivos guardados (sección 10). |
 | 7 | **La línea de ayuda.** Siempre dice qué hace la perilla en ese momento. |
 | 8 | **ATRÁS, INICIO y PAUSA.** Tóquelos. PAUSA aparece solo en las pantallas de medida. |
+| 9 | **AJUSTES.** Siempre es la última tecla (sección 11). |
 
 ### La perilla
 
@@ -177,12 +180,17 @@ La calibración le enseña al analizador cómo son un abierto, un corto y 50 ohm
 | 23CM | 1200 a 1350 MHz | 23 cm |
 | SOLO ESTA BANDA | La banda elegida en ANTENA, más el margen que barre a cada lado | La lectura de antena más precisa en una sola banda |
 | ESTE BARRIDO | El inicio y el fin puestos en ANALIZADOR | PRUEBA DE CABLE, y todo lo que no quepa en los otros rangos |
+| RANGO PROPIO | El inicio y el fin que usted escriba | Cualquier rango que no cubran los otros |
 
 Cada rango guardado se usa en todo barrido que quepa dentro de él. Si sirve más de uno, el analizador toma el más estrecho. Usted no tiene que elegir.
 
 **SOLO ESTA BANDA** sigue a la banda elegida en ANTENA. Elija allí la banda primero y luego calibre. La fila muestra el rango que cubrirá: para 20M, de 13.830 a 14.520 MHz. Después, arriba en ANTENA se lee CAL 20M. Solo guarda una banda, así que hacerlo en otra banda sustituye a la primera.
 
+**RANGO PROPIO** pide el inicio, luego el fin, y pasa directamente al abierto. Ponga los números un poco por fuera de lo que va a medir. Cuando queda guardado, SIGUIENTE abre el Analizador en ese rango. RANGO PROPIO y ESTE BARRIDO comparten un solo lugar guardado: hacer uno sustituye al otro.
+
 > **¿Viene de la 1.4.3 o anterior?** Una calibración SOLO ESTA BANDA hecha con una versión anterior termina en los bordes de la banda y no cubre el barrido. Repítala una vez. Este cambio no afecta a sus otros rangos guardados.
+
+> **¿Actualiza desde la 1.4.9 o anterior?** Si calibró con AÑADIR PASANTE en SÍ, repita esa calibración una vez. Las versiones anteriores podían mostrar la pérdida a través de un dispositivo con un error de hasta 1 dB, más o menos. Las lecturas de antenas y cables no cambian.
 
 ### Dónde calibrar
 
@@ -195,7 +203,7 @@ Si la pieza de calibración y el cable no encajan, use el adaptador hembra a hem
 
 ### Paso a paso
 
-Abra CALIBRAR desde Inicio. Deje AÑADIR PASANTE en NO, salvo que vaya a medir S21 (vea más abajo). Luego inicie un rango:
+Abra CALIBRAR desde Inicio. Deje AÑADIR PASANTE y AÑADIR AISLAM. en NO, salvo que vaya a medir S21 (vea más abajo). Luego inicie un rango:
 
 - **Con la perilla:** gire hasta el rango y pulse.
 - **Con el dedo:** toque el rango una vez para resaltarlo, compruebe que es el que quiere y tóquelo otra vez para empezar.
@@ -278,10 +286,10 @@ Un rechazo casi siempre significa que sigue puesta la pieza anterior, que la pie
 
 También comprueba la primera pieza. En el paso ABIERTO rechaza un corto o una carga. Un puerto sin nada puesto se ve casi igual que el abierto, así que el analizador no puede avisarle si olvidó ponerlo. **Mire antes de pulsar.**
 
-Aquí pueden aparecer otros dos mensajes, por ahora en inglés:
+Aquí pueden aparecer otros dos mensajes:
 
-- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (revise la carga, no es de 50 ohmios en todo el rango). La carga está bien en casi todo el rango y mal cerca de las frecuencias que se muestran. Apriétela o pruebe otra. Si elige USAR IGUAL, no se fíe de las lecturas cerca de esas frecuencias.
-- **WRONG STANDARD IN STEP 1** (patrón incorrecto en el paso 1). La carga estaba puesta en el paso ABIERTO. Pulse la perilla para volver y repetir ese paso.
+- **REVISE LA CARGA, NO ES 50 OHMIOS EN TODO.** La carga está bien en casi todo el rango y mal cerca de las frecuencias que se muestran. Apriétela o pruebe otra. Si elige USAR IGUAL, no se fíe de las lecturas cerca de esas frecuencias.
+- **PATRÓN INCORRECTO EN EL PASO 1.** La carga estaba puesta en el paso ABIERTO. Pulse la perilla para volver y repetir ese paso.
 
 ### Compruebe que funcionó
 
@@ -295,6 +303,12 @@ Si la carga no da una lectura cercana a 1.00, calibre otra vez.
 ### Calibrar para S21
 
 Ponga AÑADIR PASANTE en SÍ antes de elegir el rango. Tendrá un cuarto paso, PASANTE, CABLE DEL PUERTO 1 AL 2: una los dos puertos con los cables y adaptadores que usará en la prueba. Si tiene una segunda carga de 50 ohmios, póngala en el puerto 2 durante el paso CARGA. Si no, deje vacío el puerto 2.
+
+**AÑADIR AISLAM.** es para lecturas muy bajas, como cuánto bloquea un filtro. Mide la pequeña señal que se escapa del puerto 1 al puerto 2 dentro del analizador y la quita de toda lectura S21. Al activarlo se activa también AÑADIR PASANTE, y aparece un paso más, AISLAMIENTO, después de CARGA: ponga una carga de 50 ohmios en cada puerto. Si solo tiene una, déjela en el puerto 1 y deje vacío el puerto 2. Para un vistazo rápido a un filtro puede dejarlo apagado.
+
+![AISLAMIENTO](images/manual/cal-isolation.png)
+
+*El paso de aislamiento, con una carga en cada puerto.*
 
 ### Cuándo repetirla
 
@@ -367,7 +381,7 @@ Pulse VISTA para pasar de una a otra.
 | CORTO, rojo | El centro y la malla se tocan | Busque un hilo suelto en un conector o agua en la línea. Algunas antenas son un corto en continua por diseño, pero no deben verse como corto en su propia banda. |
 | RESPUESTA PLANA, amarillo | Casi la misma ROE baja en todas partes | Normal con una carga ficticia. Con una antena, sospeche de una línea con muchas pérdidas. |
 | SIN CAL, amarillo | Ninguna calibración guardada cubre este barrido | Calibre el rango que contiene esta banda |
-| BAD CAL, rojo | Una lectura que ninguna antena puede dar | Repita la calibración y compruebe cada pieza |
+| MALA CAL, rojo | Una lectura que ninguna antena puede dar | Repita la calibración y compruebe cada pieza |
 
 | | |
 |---|---|
@@ -469,6 +483,8 @@ Los rangos normales no cubren los barridos de PRUEBA DE CABLE. Use ESTE BARRIDO.
 1. En ANALIZADOR, ponga INICIO MHZ en 1 MHz y FIN MHZ en 500 MHz.
 2. Abra CALIBRAR, elija ESTE BARRIDO y haga abierto, corto y carga.
 
+RANGO PROPIO hace lo mismo sin pasar por el Analizador: elíjalo en CALIBRAR y escriba 1 MHz y luego 500 MHz.
+
 Eso cubre PÉRDIDA, y cubre FALLAS con un tramo de 25 metros o más en cualquier cable de la lista. Con tramos más cortos el barrido llega más arriba. Ponga FIN MHZ al menos en el valor de esta tabla:
 
 | Tramo | RG-58, RG-213 | RG-316 | RG-8X | LMR-240 | LMR-400 | 1/2 Heliax |
@@ -481,7 +497,7 @@ Eso cubre PÉRDIDA, y cubre FALLAS con un tramo de 25 metros o más en cualquier
 
 *FIN MHZ, en MHz.*
 
-**Espere ver SIN CAL aquí hasta que lo haga.** La etiqueta de arriba sigue al barrido de cable que está en pantalla y, con tramos normales, ningún rango normal lo cubre. Cuando ESTE BARRIDO lo cubre, la etiqueta dice CAL ESTE BARRIDO. Si vuelve a SIN CAL después de cambiar TRAMO, CABLE o VISTA, el nuevo barrido llega más arriba que su calibración.
+**Espere ver SIN CAL aquí hasta que lo haga.** La etiqueta de arriba sigue al barrido de cable que está en pantalla y, con tramos normales, ningún rango normal lo cubre. Cuando ESTE BARRIDO lo cubre, la etiqueta dice CAL ESTE BARRIDO. Si vuelve a SIN CAL después de cambiar TRAMO, CABLE o VISTA, el nuevo barrido llega más arriba que su calibración. Dice CAL RANGO PROPIO si escribió el rango, o si el inicio o el fin del Analizador han cambiado desde entonces.
 
 La distancia a una falla sigue siendo útil sin calibrar. La pérdida no.
 
@@ -566,16 +582,44 @@ Una etiqueta amarilla indica el 5º armónico. El analizador trabaja con una se�
 
 INICIO MHZ, FIN MHZ y los marcadores vuelven a sus valores iniciales al apagar.
 
+### Prueba de filtro
+
+Responde a una pregunta: ¿qué deja pasar este filtro y qué bloquea? Ábrala con el cuadro PRUEBA DE FILTRO en Inicio.
+
+1. Calibre un rango que contenga el filtro, con AÑADIR PASANTE en SÍ (sección 5).
+2. Conecte el filtro entre el puerto 1 y el puerto 2.
+3. Ponga INICIO MHZ y FIN MHZ de modo que se vea lo que deja pasar y lo que bloquea. Empieza en 1 a 60 MHz.
+4. Lea el nombre del filtro y luego los números de debajo.
+5. Pulse ZOOM para ajustar la gráfica al filtro. Pulse otra vez para volver.
+
+![Prueba de filtro](images/manual/filter-check.png)
+
+*Un filtro de paso banda de 2 metros. La curva brillante es S21, lo que pasa. La fina es S11, lo que vuelve.*
+
+| Lectura | Qué le dice |
+|---|---|
+| dB PÉRDIDA MÍNIMA | La pérdida donde mejor pasa. Verde hasta 1 dB, amarillo hasta 3 dB, rojo por encima. |
+| INFERIOR MHz, SUPERIOR MHz, CORTE MHz | Donde pierde 3 dB más que en su mejor punto |
+| ANCHO MHz, CENTRO MHz | La distancia entre los dos bordes y el punto medio |
+| -20 dB EN, ANCHO 20 dB | Donde bloquea el 99 por ciento de la potencia |
+| A 2X CORTE, A MEDIO CORTE | Cuánto ha bajado al doble del corte (paso bajo) o a la mitad (paso alto) |
+| FONDO EN, PROFUNDIDAD | En una muesca: dónde bloquea más y cuánto |
+| ROE EN MARCADOR | La ROE que ve su radio. Use MARCADOR para leer cualquier frecuencia. |
+
+El analizador averigua solo si el filtro es PASO BAJO, PASO ALTO, PASO BANDA o MUESCA. Si se equivoca, normalmente porque el barrido muestra solo una parte del filtro, elija usted TIPO DE FILTRO.
+
+GUARDAR escribe un archivo `.s2p` con S11 y S21. El analizador mide en un solo sentido, así que S12 y S22 son ceros en el archivo.
+
 ## 10. Guardar resultados y sacarlos
 
-ANTENA y PRUEBA DE CABLE tienen una tecla GUARDAR. ANALIZADOR no.
+ANTENA, PRUEBA DE CABLE y PRUEBA DE FILTRO tienen la tecla GUARDAR. El Analizador no.
 
 1. Pulse GUARDAR. Verá GUARDADO y un nombre, por ejemplo GUARDADO ANT-20M-004. Los resultados de cable también empiezan por ANT, seguido del tipo de cable. Los caracteres que no caben en un nombre de archivo se cambian por un guion, así que 1/2 HELIAX se guarda como ANT-1-2-HELI-005.
 2. Abra REGISTRO desde Inicio para ver los nombres de los archivos guardados. La lista muestra los nueve primeros. Es solo una lista. Pulsar una fila no hace nada.
 
 ![Guardar resultados y sacarlos](images/manual/saved.png)
 
-Para copiar los archivos a una computadora, siga los mismos pasos que para actualizar: apague, conecte el USB-C, mantenga la perilla y encienda. Los archivos `.s1p` están en el disco. Son archivos Touchstone normales, que abren la mayoría de los programas de analizadores y antenas, y contienen el barrido completo: 101 puntos de S11.
+Para copiar los archivos a una computadora, siga los mismos pasos que para actualizar: apague, conecte el USB-C, mantenga la perilla y encienda. Los archivos `.s1p` están en el disco. Son archivos Touchstone normales, que abren la mayoría de los programas de analizadores y antenas, y contienen el barrido completo: 101 o 201 puntos de S11.
 
 **Anote qué midió.** El analizador no pone fecha, hora ni notas en el archivo.
 
@@ -592,18 +636,25 @@ Pulse una fila para cambiarla. Cada cambio se guarda al momento.
 | IDIOMA | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Todos menos el inglés necesitan `STATIO.LNG` en el disco |
 | COLORES | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Solo cambia el aspecto |
 | LUZ | NORMAL, NOCHE, SOL | NOCHE es rojo tenue y conserva su visión nocturna. SOL es negro sobre blanco, para el resplandor. |
-| UNIDADES | METROS, PIES | Longitudes y distancias |
+| UNIDADES | METROS, CM, MM, PIES | Longitudes y distancias. Con MM, PRUEBA DE CABLE muestra centímetros, porque no puede ver más fino. |
 | CABLE PREDETERMINADO | Siete tipos | Es la misma elección que CABLE en PRUEBA DE CABLE |
 | SENTIDO DE LA PERILLA | NORMAL, INVERTIDA | Si el resaltado se mueve al revés |
 | PITIDO DE TECLA | SÍ, NO | |
+| PUNTOS | 101, 201 | 201 da más detalle y cada barrido tarda el doble. El barrido de bandas usa siempre 101. Por USB puede tener hasta 1001 (sección 15). |
 | LÍMITE DE ROE | 1.1 a 5.0 | La línea entre aprobado y fallo. Es el mismo límite en todas las pantallas. |
 
-VALORES INICIALES restablece los colores, la luz, las unidades, el cable, la perilla, el pitido y el límite. No toca su idioma ni sus calibraciones.
+VALORES INICIALES restablece los colores, la luz, las unidades, el cable, la perilla, el pitido, los puntos y el límite. No toca su idioma ni sus calibraciones.
 
 | | |
 |---|---|
 | ![NOCHE](images/manual/night.png) | ![SOL](images/manual/sun.png) |
 | *NOCHE* | *SOL* |
+
+### Calibración táctil
+
+Hágalo si el toque cae al lado de la tecla que quería. Abra Ajustes, pulse TÁCTIL, CALIBRAR y toque el centro de cada una de las cuatro cruces con un lápiz táctil, o con la punta del dedo si no tiene. El lápiz es más exacto. Después toque una quinta cruz para comprobar. Si un toque falla, la pantalla vuelve a pedir esa cruz. Nada cambia hasta que ese último toque cae en su sitio. Pulse la perilla para salir sin guardar. Si el toque está muy desviado, también puede llegar a TÁCTIL, CALIBRAR con la perilla.
+
+![Calibración táctil](images/manual/touch-calibration.png)
 
 ### El panel de la derecha
 
@@ -643,9 +694,12 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | RESPUESTA PLANA | ROE baja en todas partes | Normal con una carga ficticia |
 | REVISAR, Sin mínimo útil | Abierto, corto, plana, una ROE mínima mayor que 10 o una lectura imposible: no hay nada que aconsejar | Revise el cable, el punto de alimentación y la banda |
 | CORTAR, ALARGAR, RECOGER o EXTENDER y una longitud | El cambio que lleva el mínimo a su objetivo | Vea "Ajustar la antena" en la sección 6 |
-| BAD CAL, Impossible reading | Una lectura que ninguna antena puede dar | Repita la calibración (sección 5) |
+| SIN CAL PASANTE | PRUEBA DE FILTRO: este rango se calibró sin pasante, así que la pérdida no es exacta | Calibre el rango con AÑADIR PASANTE en SÍ (sección 5) |
+| SIN SEÑAL | PRUEBA DE FILTRO: nada pasa del puerto 1 al puerto 2 | Conecte el filtro, o amplíe el barrido hasta la parte que deja pasar |
+| SIN CORTE | PRUEBA DE FILTRO: todo el barrido pasa más o menos igual | Amplíe INICIO MHZ y FIN MHZ. Normal si solo hay un cable entre los puertos. |
+| MALA CAL, Lectura imposible | Una lectura que ninguna antena puede dar | Repita la calibración (sección 5) |
 | PATRÓN INCORRECTO, SE ESPERABA ... | La pieza del puerto no parece la correcta | Cámbiela o apriétela y pulse MEDIDA |
-| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | La carga falla en una parte del rango | Apriétela o pruebe otra (sección 5) |
+| REVISE LA CARGA, NO ES 50 OHMIOS EN TODO | La carga falla en una parte del rango | Apriétela o pruebe otra (sección 5) |
 | CALIBRACIÓN CANCELADA | Salió antes de terminar | No se guardó nada. Empiece otra vez. |
 | CALIBRACIÓN GUARDADA | Hecho | Compruébelo con la carga (sección 5) |
 | VIEJO, REPETIR | ESTE BARRIDO se guardó para un rango que ya no cubre el del Analizador | Normal después de cambiar INICIO MHZ o FIN MHZ, o de apagar y encender. La antigua sigue sirviendo para los barridos que quepan en ella. |
@@ -672,14 +726,14 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | La calibración rechaza una pieza | Apriete la pieza. Compruebe que quitó la anterior. Use REPETIR para medir otra vez el abierto. |
 | NO SE PUDO GUARDAR | El disco puede estar lleno. Copie los archivos, bórrelos y guarde otra vez. |
 | El idioma no cambia | Copie `STATIO.LNG` otra vez, expulse el disco y reinicie |
-| El toque cae en otro sitio | Use la perilla. Lo hace todo. |
+| El toque cae en otro sitio | Ajustes, TÁCTIL, CALIBRAR (sección 11). Mientras tanto use la perilla. Lo hace todo. |
 | La perilla va al revés | AJUSTES, SENTIDO DE LA PERILLA |
 | La batería muestra dos guiones | No tiene lectura. El analizador funciona igual. Reinícielo. |
 | El analizador no arranca después de actualizar | Copie el archivo otra vez como en la sección 2, o vuelva al firmware de fábrica |
 
 ¿Sigue sin funcionar? Abra un [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Incluya la versión, la línea HARDWARE, qué conectó, qué hizo y qué vio. Lo que más ayuda es una foto de la pantalla.
 
-## 14. Límites conocidos de la 1.4.9
+## 14. Límites conocidos de la 1.5.0
 
 | Límite | Qué hacer |
 |---|---|
@@ -687,10 +741,10 @@ Si algo está mal, anote la línea entera e inclúyala cuando informe del proble
 | La etiqueta al final de un barrido VHF/UHF o SERVICIO dice SIN CAL | Abra la banda en ANTENA y lea allí la etiqueta |
 | SOLO ESTA BANDA guarda una sola banda | Use HF COMPLETA u otro rango completo para cubrir varias |
 | REGISTRO muestra nueve nombres y ningún detalle | Lea los archivos en una computadora |
-| 101 puntos en pantalla | Estreche el barrido para ver detalles |
+| RANGO PROPIO y ESTE BARRIDO comparten un lugar guardado | Se conserva el último que hizo |
+| 101 o 201 puntos en pantalla | Estreche el barrido para ver el detalle, o lea hasta 1001 puntos por USB (sección 15) |
 | Por encima de 810 MHz hay menos señal, y las lecturas aún se están comparando con el firmware de fábrica | Tómelas como orientación |
 | Las calibraciones y los archivos no llevan fecha | Tome notas |
-| Algunos mensajes nuevos de la 1.4.9, como CHECK THE LOAD y BAD CAL, aparecen en inglés | Vea su significado en las secciones 5 y 12 |
 
 ## 15. Referencia
 
@@ -739,10 +793,10 @@ El analizador usa estos mismos valores para el ajuste CABLE. Si el valor del fab
 | | |
 |---|---|
 | Frecuencia | 50 kHz a 1350 MHz |
-| Puntos | 101 en pantalla, hasta 1001 con el comando USB `scan` |
+| Puntos | 101 o 201 en pantalla, hasta **1001** con el comando USB `scan` |
 | Tramo en PRUEBA DE CABLE | 5 a 200 m |
 | Longitud del elemento | 1 cm a 200 m |
-| Calibraciones guardadas | Seis: cuatro rangos, esta banda y este barrido |
+| Calibraciones guardadas | Seis: cuatro rangos, esta banda, y este barrido o un rango propio |
 
 ### Consola USB
 
@@ -756,6 +810,8 @@ Con el analizador encendido normalmente y el USB conectado, responde como un pue
 | `scan {start Hz} {stop Hz} [points] [outmask]` | Un barrido. Sume los números de outmask: 1 frecuencia, 2 S11, 4 S21. Para los tres, use 7. Sin outmask barre, pero no envía lecturas. |
 
 Por ejemplo, `scan 14000000 14350000 101 3` envía 101 líneas de frecuencia y S11 para 20 metros.
+
+Para el máximo detalle, pida 1001: `scan 14000000 14350000 1001 3`. Sirve cualquier número de 1 a 1001, sea cual sea el ajuste PUNTOS. El analizador barre 101 puntos cada vez, así que 1001 puntos tardan unas diez veces más que 101.
 
 ### Palabras
 
@@ -791,7 +847,7 @@ Por ejemplo, `scan 14000000 14350000 101 3` envía 101 líneas de frecuencia y S
 | ¿En qué bandas es buena? | BARRIDO BANDAS | Barras largas, porcentaje alto |
 | ¿Dónde está mal el cable? | CABLE, vista DTF, extremo lejano abierto | Un pico, a la longitud del cable |
 | ¿Cuánto pierde? | CABLE, vista PÉRDIDA, extremo lejano abierto | Una curva suave cerca del valor del fabricante |
-| ¿Funciona el filtro? | ANALIZADOR, S21 | Cerca de 0 dB donde debe dejar pasar |
+| ¿Funciona el filtro? | PRUEBA DE FILTRO | Cerca de 0 dB donde debe dejar pasar |
 
 | Si ve | Piense en |
 |---|---|

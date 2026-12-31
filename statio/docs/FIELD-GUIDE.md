@@ -41,7 +41,7 @@ Switch it on and look at the first screen after the start.
 | You see | You have |
 |---|---|
 | A graph with several traces, straight away | Factory firmware |
-| Six large tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate, Log | STATIO VNA |
+| Six large tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate, Filter Check | STATIO VNA |
 
 Both install the same way and you can switch between them. Neither one is needed
 to follow this guide.
@@ -145,7 +145,7 @@ the antenna or cable will connect: at the end of your jumper if you use one.
 | Open on port 1 | Wait 3 seconds. OPEN. | Press | Factory: the highlight moves to the next item. STATIO: it asks for the next part. |
 | Short on port 1 | Wait 3 seconds. SHORT. | Press | The same |
 | Load on port 1 | Wait 3 seconds. LOAD. | Press | The same. STATIO finishes here with a green check. |
-| Isolation, only for S21 | Load on port 1 and on port 2, or port 2 empty. ISOLN. | Done with the load | |
+| Isolation, only for S21 | Load on port 1 and on port 2, or port 2 empty. ISOLN. | ADD ISOLATION set to YES before you start | |
 | Thru, only for S21 | Cable from port 1 to port 2. THRU. | ADD THRU set to YES before you start | |
 | Save | DONE, then SAVE 0 to 4 | Automatic | Factory: letters appear on the left, such as C0 D R S |
 
@@ -338,7 +338,7 @@ Let the dummy load cool before you connect it.
 
 | Step | Factory firmware | STATIO VNA |
 |---|---|---|
-| Show S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | ANALYZER, MEASURE, then set START and STOP again |
+| Show S21 | CHANNEL, S21 THROUGH. FORMAT, LOGMAG. | FILTER CHECK on Home, then START and STOP. It names the filter and gives its edges. Or ANALYZER, MEASURE. |
 
 | When | You should see |
 |---|---|

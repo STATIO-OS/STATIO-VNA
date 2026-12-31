@@ -85,8 +85,14 @@ static void cable_gamma(float f, float *g) {    /* RG-58, VF .66: connector, bar
   }
   g[0] = re + randn() * .0015f; g[1] = im + randn() * .0015f;
 }
+static int filt_kind = 0;          /* 0 the 2 m band pass, 1 low pass, 2 high pass, 3 notch, 4 a straight cable, 5 nothing */
 static void filt(float f, float *t) {
   float c = 146, bw = 8, q = (f / c - c / f) / (bw / c), db = -1.2f - 10 * log10f(1 + powf(q * q, 5));
+  if (filt_kind == 1) db = -.35f - 10 * log10f(1 + powf(f / 34.f, 14));
+  if (filt_kind == 2) db = -.5f - 10 * log10f(1 + powf(3.f / f, 10));
+  if (filt_kind == 3) { float z = (f / 98.f - 98.f / f) * 9; db = -.4f + 10 * log10f((z * z + 1e-5f) / (1 + z * z)); }
+  if (filt_kind == 4) db = -.2f;
+  if (filt_kind == 5) db = -90;
   if (db < -72) db = -72 + randn();
   float m = powf(10, db / 20), ph = -f / 20; t[0] = m * cosf(ph); t[1] = m * sinf(ph);
 }
@@ -100,6 +106,8 @@ static void pump(void) {
       F[i] = (uint32_t)(f * 1e6f);
       if (cable) cable_gamma(f, S11[i]); else ant_gamma(f, S11[i]);
       if (req.s21) filt(f, S21[i]);
+      if (sv_ui_screen() == SV_SCR_FILT) {      /* what does not get through comes back, less a little */
+        float t2 = S21[i][0] * S21[i][0] + S21[i][1] * S21[i][1], pk = powf(10, -(filt_kind == 0 ? .12f : filt_kind == 1 ? .035f : filt_kind == 2 ? .05f : filt_kind == 3 ? .04f : .02f)), rf = 1 - t2 / pk, g = sqrtf(.004f + .97f * (rf > 0 ? rf : 0)), a = -f / 9; S11[i][0] = g * cosf(a); S11[i][1] = g * sinf(a); }
     }
     sv_sweep_t s = {req.n, F, (const float (*)[2])S11, req.s21 ? (const float (*)[2])S21 : 0, sv_port_cal_slot_for(req.lo, req.hi) >= 0};
     sv_ui_on_sweep(&s);
@@ -111,6 +119,8 @@ static struct { int saved; float lo, hi; char when[24]; } slot[6] = {{1, 1, 60, 
 static int attached = SV_STD_OPEN, cal_slot; static float cal_lo, cal_hi;
 void sv_port_cal_begin(int s, float lo, float hi) { cal_slot = s; cal_lo = lo; cal_hi = hi; }
 int sv_port_cal_measure(int std, int force) { (void)force; ms += 1300; return attached == std || (force && (std != SV_STD_LOAD || attached == SV_STD_LOADPART)) ? std : attached; }
+static int thru_cal = 1;
+int sv_port_cal_has_thru(void) { return thru_cal && sv_port_cal_slot_for(req.lo, req.hi) >= 0; }
 void sv_port_cal_part(float *lo, float *hi) { *lo = 840; *hi = 950; }
 int sv_port_cal_finish(int s) { slot[s].saved = 1; slot[s].lo = cal_lo; slot[s].hi = cal_hi; slot[s].when[0] = 0; return 0; }
 int sv_port_cal_slot_for(float lo, float hi) {
@@ -125,13 +135,18 @@ int sv_port_cal_saved(int s, char *w, int len) { if (s < 0 || s > 5 || !slot[s].
 static const char *LOGN[] = {"ANT-20M-001", "ANT-2M-002", "CBL-003"};
 static const char *LOGS[] = {"SWR 1.06 AT 14.210", "SWR 1.12 AT 146.580", "RG-58 END 18.34 m"};
 static int nlog = 3;
-int sv_port_save_s1p(const char *tag, char *out, int len) { (void)tag; snprintf(out, (size_t)len, "ANT-20M-%03d", ++nlog); return 0; }
+int sv_port_save(const char *tag, int ports, char *out, int len) { (void)ports; if (tag[0] == 'F') { snprintf(out, (size_t)len, "ANT-FILTER-%03d", ++nlog); return 0; } snprintf(out, (size_t)len, "ANT-20M-%03d", ++nlog); return 0; }
 int sv_port_log_count(void) { return 3; }
 int sv_port_log_name(int i, char *n, int nl, char *s, int sl) { snprintf(n, (size_t)nl, "%s", LOGN[i]); snprintf(s, (size_t)sl, "%s", LOGS[i]); return 0; }
 
-static sv_settings_t stored = {0, 0, 1, 0, 0, 5, 2.0f, 0, 0, 0, 0, 0};
+static sv_settings_t stored = {0, 0, 1, 0, 0, 5, 2.0f, 0, 0, 0, 0, 0, 0};
 void sv_port_load_settings(sv_settings_t *s) { *s = stored; }
 void sv_port_save_settings(const sv_settings_t *s) { stored = *s; }
+
+static int tr_x, tr_y; static int16_t tcal[4];
+void sv_port_touch_raw(int *x, int *y) { *x = tr_x; *y = tr_y; }
+void sv_port_touch_cal_save(const int16_t c[4]) { memcpy(tcal, c, sizeof tcal); }
+void sv_port_touch_drop(void) {}
 
 /* ---- scripted run ---- */
 static void in(int ev, int a) { sv_ui_input(ev, a, 0); pump(); sv_ui_service(); ms += 50; }
@@ -212,7 +227,7 @@ int main(void) {
   turn(3); in(SV_IN_PRESS, 0); shot("14_cal_attach");      /* 23CM range */
   attached = SV_STD_SHORT; in(SV_IN_PRESS, 0); shot("15_cal_wrong_part");
   attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_SHORT; in(SV_IN_PRESS, 0); attached = SV_STD_LOAD; in(SV_IN_PRESS, 0); shot("16_cal_done");
-  in(SV_IN_HOME, 0); turn(5); in(SV_IN_PRESS, 0); shot("17_log");
+  in(SV_IN_HOME, 0); TAP(723, 207); shot("17_log");
   in(SV_IN_HOME, 0); turn(-1); in(SV_IN_PRESS, 0); shot("18_settings");
   turn(1); in(SV_IN_PRESS, 0); turn(-1); shot("19_settings_colors");      /* LIGHT row: NIGHT */
   in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); in(SV_IN_PRESS, 0); turn(-1); in(SV_IN_PRESS, 0); /* light back to NORMAL; COLORS back to FIELD needs the rest */
@@ -261,6 +276,30 @@ int main(void) {
   attached = SV_STD_LOADPART; in(SV_IN_PRESS, 0); shot("25d_cal_load_part");
   attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); shot("25e_cal_open_at_load");
   attached = SV_STD_LOADPART; in(SV_IN_PRESS, 0); in2(SV_IN_TOUCH, 720, 142); shot("25f_cal_part_kept");
+  /* 1.5.0: Filter Check, the isolation step, the typed range, CM and MM, 201 points */
+  in(SV_IN_BACK, 0); in(SV_IN_HOME, 0); shot("30_home_filter"); TAP(532, 344); TAP(723, 139); K1; K0; K0; KMHZ; TAP(371, 284); K0; K0; KMHZ; shot("31_filter_wide");
+  TAP(723, 275); shot("31b_filter_fit"); TAP(723, 343); turn(-14); shot("31c_filter_marker"); in(SV_IN_PRESS, 0); TAP(723, 410); ms -= 2000; sv_ui_redraw_all(); sv_ui_service(); save("31d_filter_saved");
+  TAP(723, 275);
+  TAP(723, 139); K1; KMHZ; TAP(371, 284); K0; K0; KMHZ;
+  for (filt_kind = 1; filt_kind < 6; filt_kind++) { char n[32]; snprintf(n, sizeof n, "32_filter_kind%d", filt_kind); req.pending = 1; shot(n); if (filt_kind < 4) { TAP(723, 275); snprintf(n, sizeof n, "32_filter_kind%d_fit", filt_kind); shot(n); TAP(723, 275); } }
+  filt_kind = 0; req.pending = 1; thru_cal = 0; shot("33_filter_no_thru"); thru_cal = 1;
+  in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0); TAP(723, 139); shot("34_cal_list_iso");
+  turn(1); in(SV_IN_PRESS, 0);
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_SHORT; in(SV_IN_PRESS, 0); attached = SV_STD_LOAD; in(SV_IN_PRESS, 0); shot("34b_cal_iso");
+  attached = SV_STD_THRU; in(SV_IN_PRESS, 0); shot("34c_cal_iso_wrong");
+  attached = SV_STD_ISOLN; in(SV_IN_PRESS, 0); shot("34d_cal_thru"); attached = SV_STD_THRU; in(SV_IN_PRESS, 0); shot("34e_cal_iso_done");
+  in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0); TAP(723, 71); in2(SV_IN_TOUCH, 300, CALROW_Y(6)); in2(SV_IN_TOUCH, 300, CALROW_Y(6)); shot("35_custom_start");
+  K1; K4; K0; KMHZ; shot("35b_custom_stop"); K1; K5; K0; KMHZ; shot("35c_custom_open");
+  attached = SV_STD_OPEN; in(SV_IN_PRESS, 0); attached = SV_STD_SHORT; in(SV_IN_PRESS, 0); attached = SV_STD_LOAD; in(SV_IN_PRESS, 0); shot("35d_custom_done");
+  in(SV_IN_PRESS, 0); shot("35e_custom_analyzer"); in(SV_IN_HOME, 0); turn(4); in(SV_IN_PRESS, 0); shot("35f_cal_list");
+  in(SV_IN_HOME, 0); TAP(723, 275); for (int u = 0; u < 3; u++) { char n[32]; in2(SV_IN_TOUCH, 300, 34 + 8 + 3 * 40 + 18); snprintf(n, sizeof n, "36_units%d_set", u); shot(n);
+    in(SV_IN_HOME, 0); ant_k = 1.015f; in(SV_IN_PRESS, 0); snprintf(n, sizeof n, "36_units%d_trim", u); shot(n); in(SV_IN_HOME, 0); turn(1); in(SV_IN_PRESS, 0); snprintf(n, sizeof n, "36_units%d_cable", u); shot(n); in(SV_IN_HOME, 0); TAP(723, 275); }
+  in2(SV_IN_TOUCH, 300, 34 + 8 + 7 * 40 + 18); shot("37_settings_201"); in(SV_IN_HOME, 0); turn(3); in(SV_IN_PRESS, 0); shot("37b_analyzer_201");
+  /* touch calibration on a panel that reads 60 and 90 counts off */
+#define TT(x, y) (tr_x = 500 + ((x) - 62) * 150 / 32, tr_y = 746 + ((y) - 62) * 250 / 32, TAP(400, 240))
+  in(SV_IN_HOME, 0); TAP(723, 275); TAP(723, 139); shot("38_touch_1"); TT(62, 62); TT(734, 62); TT(300, 414); shot("38a_touch_missed"); TT(300, 414); shot("38b_touch_again");
+  TT(62, 62); TT(734, 62); TT(620, 414); TT(734, 414); TT(62, 414); shot("38c_touch_check"); TT(400, 236); ms -= 2000; sv_ui_redraw_all(); sv_ui_service(); save("38d_touch_saved");
+  printf("touch cal %d %d %d %d, screen %d\n", tcal[0], tcal[1], tcal[2], tcal[3], sv_ui_screen());
   printf("host time for the whole run: %.2f s\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
   return 0;
 }

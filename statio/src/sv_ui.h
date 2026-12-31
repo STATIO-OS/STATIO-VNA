@@ -30,7 +30,7 @@ void sv_ui_diag_changed(void);   /* the diagnostics line has new values */      
 /* For the simulator and tests */
 int  sv_ui_screen(void);
 void sv_ui_goto(int screen);
-enum { SV_SCR_BOOT, SV_SCR_HOME, SV_SCR_ANT, SV_SCR_CABLE, SV_SCR_SCAN, SV_SCR_NA, SV_SCR_CAL, SV_SCR_LOG, SV_SCR_SET };
+enum { SV_SCR_BOOT, SV_SCR_HOME, SV_SCR_ANT, SV_SCR_CABLE, SV_SCR_SCAN, SV_SCR_NA, SV_SCR_CAL, SV_SCR_LOG, SV_SCR_SET, SV_SCR_FILT, SV_SCR_TCAL };
 void sv_ui_set_view(int ant_view, int cable_view, int na_fmt, int na_s21);
 
 #endif

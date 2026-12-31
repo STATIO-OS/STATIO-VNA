@@ -54,13 +54,16 @@ static int have_sw;
 static sv_ant_t ant; static int ant_view; static sv_trimplan_t tp;
 static int cab_view, cab_span = 30; static float dtf_db[SV_DTF_BINS]; static sv_fault_t faults[4]; static int nfault; static float dtf_res;
 static int scan_g, scan_i; static struct { float swr, f, pct; uint8_t done; } scan_r[NB];
+static int fl_want, fl_back; static float fl_lo = 1, fl_hi = 60, fl_mk, fl_lo0, fl_hi0; static sv_filter_t fl;   /* Filter Check; fl_back: ZOOM goes back to fl_lo0..fl_hi0 */
+static float cu_lo, cu_hi;                /* Calibrate: the typed range */
 static int na_s21, na_fmt; static float na_lo = 1, na_hi = 60, na_mk[3]; static int na_amk;
-static struct { int stage, range, thru, steps[4], nsteps, i, seen, pending, force; float lo, hi; char when[24]; } cw;
+static struct { int stage, range, thru, iso, steps[5], nsteps, i, seen, pending, force; float lo, hi; char when[24]; } cw;
 static struct { int type; const char *title, *unit; float *v, orig, lo, hi, steps[3]; int nsteps, si, dec;
   char eb[12]; int kf; const char *un[3]; float um[3]; int chain; } ed;   /* chain: START goes on to STOP */   /* keypad: typed text, key in focus, unit keys */
 enum { KP_PLAIN, KP_FREQ, KP_LEN };
 static void keypad(const char *title, const char *unit, float *v, float lo, float hi, float s0, float s1, float s2, int dec, int kind);
 static int ov, list_sel;
+static int is_meas(void) { return scr == SV_SCR_ANT || scr == SV_SCR_CABLE || scr == SV_SCR_NA || scr == SV_SCR_FILT; }   /* sweeps over and over, can be held */
 static char toast_s[96]; static uint32_t toast_until;
 static uint8_t dirty_all;
 static uint8_t dirty_some;            /* number of areas in dirty_r that need painting */
@@ -106,20 +109,25 @@ static void fohm(char *b, float v) {
 }
 static void fzj(char *b, float r, float x) { char t[16]; fohm(b, r); cat(b, x < 0 ? " -j" : " +j"); fohm(t, fabsf(x)); cat(b, t); }
 static void fswr(char *b, float s) { if (s >= 10) strcpy(b, ">10"); else fmtf(b, s, 2); }
-static void flen(char *b, float m) {
-  if (set.units_ft) { float in = m * 39.37f; if (fabsf(in) < 24) { fmtf(b, in, 1); cat(b, " IN"); } else { fmtf(b, m * 3.281f, 2); cat(b, " FT"); } }
-  else if (fabsf(m) < 1) { fmtf(b, m * 100, 1); cat(b, " CM"); } else { fmtf(b, m, 2); cat(b, " M"); }
-}
-/* A length split into number and unit for the big readout. */
+static const char *const UNIT_N[SV_UNITS] = {"METERS", "FEET", "CM", "MM"};   /* by SV_U_* */
+static void next_units(void) { static const uint8_t N[SV_UNITS] = {SV_U_CM, SV_U_M, SV_U_MM, SV_U_FT}; set.units = N[set.units]; }
+/* A length split into number and unit. */
 static void flen2(char *n, char *unit, float m) {
-  m = fabsf(m);
-  if (set.units_ft) { float in = m * 39.37f; if (in < 24) { fmtf(n, in, 1); strcpy(unit, "IN"); } else { fmtf(n, m * 3.281f, 2); strcpy(unit, "FT"); } }
-  else if (m < 1) { fmtf(n, m * 100, 1); strcpy(unit, "CM"); } else { fmtf(n, m, 2); strcpy(unit, "M"); }
+  float a = fabsf(m);
+  if (set.units == SV_U_FT) { if (a * 39.37f < 24) { fmtf(n, m * 39.37f, 1); strcpy(unit, "IN"); } else { fmtf(n, m * 3.281f, 2); strcpy(unit, "FT"); } }
+  else if (set.units == SV_U_MM) { fmtf(n, m * 1000, 0); strcpy(unit, "MM"); }
+  else if (set.units == SV_U_CM || a < 1) { fmtf(n, m * 100, a < 10 ? 1 : 0); strcpy(unit, "CM"); }
+  else { fmtf(n, m, 2); strcpy(unit, "M"); }
 }
+static void flen(char *b, float m) { char u[4]; flen2(b, u, m); cat(b, " "); cat(b, u); }
 /* Same, with lowercase units for running text. */
 static void flenl(char *b, float m) { flen(b, m); for (char *c = b; *c; c++) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c + 32); }
 static const char *const ANT_N[3] = {"DIPOLE", "VERTICAL", "TELESCOPIC"};
-static void fdist(char *b, float m) { if (set.units_ft) { fmtf(b, m * 3.281f, 1); cat(b, " ft"); } else { fmtf(b, m, 2); cat(b, " m"); } }
+/* Cable Test: a fault is not known to the millimeter, so MM reads in cm there. */
+static int cab_cm(void) { return set.units == SV_U_CM || set.units == SV_U_MM; }
+static float cab_k(void) { return set.units == SV_U_FT ? 3.281f : cab_cm() ? 100 : 1; }
+static const char *cab_unit(void) { return cab_cm() ? UNIT_N[SV_U_CM] : UNIT_N[set.units]; }
+static void fdist(char *b, float m) { fmtf(b, m * cab_k(), set.units == SV_U_FT ? 1 : cab_cm() ? 0 : 2); cat(b, set.units == SV_U_FT ? " ft" : cab_cm() ? " cm" : " m"); }
 static int grade(float s) { return s <= 1.5f ? 0 : s <= 2 ? 1 : 2; }
 static sv_color_t gcol(int g) { return g == 0 ? sv_th->ok : g == 1 ? sv_th->cau : sv_th->bad; }
 static sv_color_t bigcol(int g) { return g == 0 ? sv_th->acct : g == 1 ? sv_th->cau : sv_th->bad; }
@@ -131,11 +139,12 @@ static void sweep_range(const band_t *b, float *lo, float *hi) {
   if (*lo < sv_port_fmin_mhz()) *lo = sv_port_fmin_mhz();
   if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz();
 }
+static int npts(void) { return set.pts201 ? 201 : 101; }    /* the calibrated grid is 101; 201 is swept in two parts */
 static const band_t *curband(void) { return &BANDS[set.band]; }
 /* Settings plus the element length and target of the band in use. */
 static void save_set(void) {
-  float e = elem[set.band] * 100 + .5f, t = target[set.band] * 1000 + .5f;
-  set.elem_cm = (uint16_t)(e < 1 ? 1 : e > 20000 ? 20000 : e);
+  float e = elem[set.band] * 1000 + .5f, t = target[set.band] * 1000 + .5f;
+  set.elem_mm = (uint32_t)(e < 1 ? 1 : e > 200000 ? 200000 : e);
   set.target_khz = (uint32_t)t;
   sv_port_save_settings(&set);
 }
@@ -152,7 +161,8 @@ static float meas_lo, meas_hi; static int have_meas;   /* the range last swept o
 static void go(int s, int push) {
   if (push && scr != SV_SCR_BOOT && scr != s && sp < 6) stack[sp++] = scr;
   scr = s; focus = 0; ov = OV_NONE; have_sw = 0; cal_armed = -1;
-  if (s == SV_SCR_CAL) cw.stage = CS_RANGE;
+  if (s == SV_SCR_CAL) { cw.stage = CS_RANGE;
+    if (cu_hi <= 0 && !sv_port_cal_slot_range(5, &cu_lo, &cu_hi)) { cu_lo = na_lo; cu_hi = na_hi; } }
   if (s == SV_SCR_SCAN) { scan_i = 0; for (int i = 0; i < NB; i++) scan_r[i].done = 0; }
   request(); dirty_all = 1;
 }
@@ -175,7 +185,7 @@ static int screen_range(float *lo, float *hi) {
   case SV_SCR_ANT: sweep_range(curband(), lo, hi); return 1;
   case SV_SCR_CABLE:
     if (cab_view == 0) { float vf = CABLES[set.cable].vf, df = 299.792458f * vf / (2 * cab_span * 1.2f);
-      *lo = 1; *hi = *lo + df * (SV_MAX_POINTS - 1); if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz(); }
+      *lo = 1; *hi = *lo + df * (npts() - 1); if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz(); }
     else { *lo = 1; *hi = sv_port_fmax_mhz() < 500 ? sv_port_fmax_mhz() : 500; }
     return 1;
   case SV_SCR_SCAN: {
@@ -186,6 +196,7 @@ static int screen_range(float *lo, float *hi) {
       sweep_range(&BANDS[i], &a, &b); if (!any || a < *lo) *lo = a; if (!any || b > *hi) *hi = b; any = 1; }
     return any; }
   case SV_SCR_NA: *lo = na_lo; *hi = na_hi; return 1;
+  case SV_SCR_FILT: *lo = fl_lo; *hi = fl_hi; return 1;
   default: return 0;
   }
 }
@@ -195,19 +206,22 @@ static void request(void) {
   if (screen_range(&lo, &hi)) { meas_lo = lo; meas_hi = hi; have_meas = 1; }
   sv_port_pause(hold);
   switch (scr) {
-  case SV_SCR_ANT: screen_range(&lo, &hi); sv_port_sweep(lo, hi, SV_MAX_POINTS, 0); break;
-  case SV_SCR_CABLE: screen_range(&lo, &hi); sv_port_sweep(lo, hi, cab_view == 0 ? SV_MAX_POINTS : 201, 0); break;
+  case SV_SCR_ANT: screen_range(&lo, &hi); sv_port_sweep(lo, hi, npts(), 0); break;
+  case SV_SCR_CABLE: screen_range(&lo, &hi); sv_port_sweep(lo, hi, npts(), 0); break;
   case SV_SCR_SCAN: screen_range(&lo, &hi); if (scan_i < NB) sv_port_sweep(lo, hi, 101, 0); else sv_port_pause(1); break;
-  case SV_SCR_NA: sv_port_sweep(na_lo, na_hi, 201, na_s21); break;
+  case SV_SCR_NA: sv_port_sweep(na_lo, na_hi, npts(), na_s21); break;
+  case SV_SCR_FILT: sv_port_sweep(fl_lo, fl_hi, npts(), 1); break;
   default: sv_port_pause(1); break;
   }
 }
+/* Calibrate row to save slot: the typed range and THIS SWEEP share slot 5. */
+static int cal_slot(int row) { return row == 6 ? 5 : row; }
 /* Name of a saved slot for the CAL tag. Slot 4 holds one band: name the band
    whose sweep it was calibrated over. */
 static const char *slot_name(int sl) {
   if (sl < 4) return CALR[sl].n;
-  if (sl == 5) return "THIS SWEEP";
   float a, b;
+  if (sl == 5) return sv_port_cal_slot_range(5, &a, &b) && fabsf(a - na_lo) < 1e-3f && fabsf(b - na_hi) < 1e-3f ? "THIS SWEEP" : "CUSTOM RANGE";
   if (sv_port_cal_slot_range(4, &a, &b))
     for (int i = 0; i < NB; i++) { float x, y; sweep_range(&BANDS[i], &x, &y);
       if (x > a - .01f && x < a + .01f && y > b - .01f && y < b + .01f) return BANDS[i].id; }
@@ -228,6 +242,16 @@ static sk_t SK[6]; static int nsk;
 static int main_count(void);
 static sv_rect_t main_rect(int i);
 static int nfocus(void) { return main_count() + nsk; }
+/* The key under a tap: the one it is on, or the nearest within a few pixels,
+   so a finger on the gap between two keys still counts. */
+#define NEAR 12
+static int hit(sv_rect_t (*rect)(int), int n, int x, int y, int *off) {
+  int best = -1;
+  for (int i = 0; i < n; i++) { sv_rect_t r = rect(i); if (r.w <= 0) continue;
+    int dx = x < r.x ? r.x - x : x >= r.x + r.w ? x - r.x - r.w + 1 : 0, dy = y < r.y ? r.y - y : y >= r.y + r.h ? y - r.y - r.h + 1 : 0, d = dx > dy ? dx : dy;
+    if (d < *off) { *off = d; best = i; } }
+  return best;
+}
 static int focused_main(int i) { return !ov && focus == i; }
 static int focused_sk(int i) { return !ov && focus == main_count() + i; }
 
@@ -294,7 +318,7 @@ static void tri_marker(float x, float y, sv_rect_t r, const char *lab, sv_color_
 
 /* status bar */
 static void title_s(char *b) {
-  static const char *T[] = {"", "STATIO VNA", "ANTENNA CHECK", "CABLE TEST", "BAND SCAN", "ANALYZER", "CALIBRATE", "LOG", "SETTINGS"};
+  static const char *T[] = {"", "STATIO VNA", "ANTENNA CHECK", "CABLE TEST", "BAND SCAN", "ANALYZER", "CALIBRATE", "LOG", "SETTINGS", "FILTER CHECK", "TOUCH CALIBRATION"};
   strcpy(b, T[scr]);
 }
 static void paint_status(void) {
@@ -304,15 +328,16 @@ static void paint_status(void) {
   char t[24]; title_s(t);
   sv_text(&sv_sb16, 40, 8, t, sv_th->acct, 0);
   int x = batt_gauge(764, 6);
-  if (hold && (scr == SV_SCR_ANT || scr == SV_SCR_CABLE || scr == SV_SCR_NA)) {
+  if (hold && (is_meas())) {
     int w = sv_text_w(&sv_pc12, "HOLD") + 18; x -= w + 8;
     sv_rrect(x, 6, w, 22, 6, sv_th->hot, 255, sv_th->hot, 255);
     sv_text(&sv_pc12, x + 9, 9, "HOLD", sv_th->onacc, 0);
   }
   char c[72] = "";
-  if (scr == SV_SCR_ANT || scr == SV_SCR_SCAN || scr == SV_SCR_CABLE || scr == SV_SCR_NA) {
+  if (scr == SV_SCR_SCAN || is_meas()) {
     float lo, hi; int sl = screen_range(&lo, &hi) ? sv_port_cal_slot_for(lo, hi) : -1;
-    if (sl >= 0) { TF(c, "CAL %1", _(slot_name(sl)), 0); pill(x - 8, 6, c, sv_th->ok); }
+    if (sl >= 0 && scr == SV_SCR_FILT && !sv_port_cal_has_thru()) pill(x - 8, 6, "NO THRU CAL", sv_th->cau);
+    else if (sl >= 0) { TF(c, "CAL %1", _(slot_name(sl)), 0); pill(x - 8, 6, c, sv_th->ok); }
     else pill(x - 8, 6, "NO CAL", sv_th->cau);
   } else if (scr == SV_SCR_HOME || scr == SV_SCR_CAL) {
     int n = 0; for (int i = 0; i < 4; i++) n += sv_port_cal_saved(i, 0, 0);
@@ -322,35 +347,98 @@ static void paint_status(void) {
 }
 
 /* hint bar */
+/* Touch calibration: four corners, then a check in the middle. The knob can
+   always leave, and nothing is saved until the check tap lands. A finger is
+   good to 20 pixels or so, so the limits are wide, a tap that is off is asked
+   for again on its own, and only a second miss there starts over. */
+static struct { int i, bad, miss; int16_t x[4], y[4], c[4]; } tc;   /* bad: 1 start over, 2 this cross again */
+static const int16_t TCX[5] = {62, 734, 734, 62, 398}, TCY[5] = {62, 62, 414, 414, 238};
+#define TC_X 5                               /* panel counts in a pixel, about */
+#define TC_Y 8
+static int apart(int a, int b) { return a > b ? a - b : b - a; }
+static void back(void);
+static void tcal_tap(void) {
+  int x, y, k = tc.i, ok; sv_port_touch_raw(&x, &y);
+  dirty_all = 1;
+  if (k < 4) {                               /* corners on the same edge must agree */
+    ok = k == 0 || (k == 1 ? apart(y, tc.y[0]) < 60 * TC_Y && x - tc.x[0] > 400 * TC_X : k == 2 ? apart(x, tc.x[1]) < 60 * TC_X && y - tc.y[1] > 200 * TC_Y :
+         apart(x, tc.x[0]) < 60 * TC_X && apart(y, tc.y[2]) < 60 * TC_Y);
+    if (ok) {
+      tc.x[k] = (int16_t)x; tc.y[k] = (int16_t)y; tc.bad = tc.miss = 0; beep(3200, 4);
+      if (++tc.i < 4) return;
+      int l = (tc.x[0] + tc.x[3]) / 2, r = (tc.x[1] + tc.x[2]) / 2, t = (tc.y[0] + tc.y[1]) / 2, b = (tc.y[2] + tc.y[3]) / 2;
+      tc.c[0] = (int16_t)l; tc.c[1] = (int16_t)t; tc.c[2] = (int16_t)((r - l) * 32 / (734 - 62)); tc.c[3] = (int16_t)((b - t) * 32 / (414 - 62));
+      if (tc.c[2] > 100 && tc.c[2] < 220 && tc.c[3] > 165 && tc.c[3] < 375) return;   /* usual: 158 and 259 */
+      tc.miss = 1;                           /* no panel reads like that: start over */
+    }
+  } else {
+    int ex = x - tc.c[0] - (TCX[4] - 62) * tc.c[2] / 32, ey = y - tc.c[1] - (TCY[4] - 62) * tc.c[3] / 32;
+    ok = apart(ex, 0) < 40 * TC_X && apart(ey, 0) < 40 * TC_Y;
+    if (ok) {                                /* the fifth tap counts as much as the others */
+      tc.c[0] = (int16_t)(tc.c[0] + ex / 5); tc.c[1] = (int16_t)(tc.c[1] + ey / 5);
+      sv_port_touch_cal_save(tc.c); back(); toast("TOUCH CALIBRATION SAVED"); beep(2200, 120); return;
+    }
+  }
+  beep(400, 220);
+  if (tc.miss++) { tc.i = tc.miss = 0; tc.bad = 1; } else tc.bad = 2;
+}
+static void paint_tcal(void) {
+  int x = TCX[tc.i], y = TCY[tc.i], ty = tc.i == 4 ? 330 : 190; char v[64], a[2] = {(char)('1' + tc.i), 0};
+  sv_text(&sv_sb20, 400, ty, tc.bad == 2 ? "MISSED. TAP THIS ONE AGAIN." : tc.bad ? "THAT DID NOT FIT. START AGAIN." : tc.i == 4 ? "NOW TAP THIS ONE TO CHECK" : "TAP THE MIDDLE OF THE CROSS", tc.bad ? sv_th->bad : sv_th->acct, 1);
+  if (tc.i < 4) { TF(v, "Cross %1 of 4", a, 0); sv_text(&sv_pc15, 400, ty + 34, v, sv_th->c5, 1); }
+  sv_text(&sv_pr14, 400, ty + 60, "A stylus is best. A fingertip works too.", sv_th->c3, 1);
+  if (!sv_tile_hit(x - 26, y - 26, 52, 52)) return;
+  sv_ring(x, y, 14, 2, sv_th->c4, 255, 0, 0, 0);
+  sv_hline(x - 24, x + 25, y, sv_th->acct, 255); sv_vline(x, y - 24, y + 25, sv_th->acct, 255);
+}
 static const char *hint_s(void) {
   if (ov == OV_EDIT) return "TURN TO CHANGE" DOT "SPIN FAST = BIG STEPS" DOT "PRESS TO SET" DOT "HOLD TO CANCEL";
   if (ov == OV_KEYPAD) return "TAP A KEY OR TURN AND PRESS" DOT "A UNIT KEY ENTERS" DOT "DOUBLE PRESS = DIAL" DOT "HOLD = CANCEL";
   if (ov == OV_LIST) return "TURN TO CHOOSE" DOT "PRESS TO SET" DOT "HOLD TO CANCEL";
   switch (scr) {
+  case SV_SCR_TCAL: return "TAP THE CROSS" DOT "PRESS THE KNOB TO CANCEL";
   case SV_SCR_HOME: return "TURN TO CHOOSE A TASK" DOT "PRESS TO OPEN";
-  case SV_SCR_ANT: case SV_SCR_NA: return "PRESS TO SELECT" DOT "HOLD = BACK" DOT "DOUBLE PRESS = HOLD SWEEP";
+  case SV_SCR_ANT: case SV_SCR_NA: case SV_SCR_FILT: return "PRESS TO SELECT" DOT "HOLD = BACK" DOT "DOUBLE PRESS = HOLD SWEEP";
   case SV_SCR_CABLE: return "PORT 1 TO THE NEAR END" DOT "TURN TO MOVE" DOT "PRESS TO SELECT";
   case SV_SCR_SCAN: return "PRESS A BAND TO OPEN IT IN ANTENNA CHECK";
   case SV_SCR_CAL: return cw.stage == CS_RANGE ? "TAP OR TURN TO CHOOSE A RANGE" DOT "TAP AGAIN OR PRESS TO START" : "ATTACH THE PART" DOT "PRESS TO MEASURE" DOT "HOLD TO CANCEL";
   default: return "TURN TO MOVE" DOT "PRESS TO SELECT" DOT "HOLD = BACK";
   }
 }
+/* BACK, HOME and the last key of the bottom bar: the left edge of each word.
+   The width of a word depends on the language, and some screens have no last
+   key, so drawing and tapping both go by this. */
+static const char *bar_keys(int x[3]) {
+  const char *r = ov == OV_EDIT ? "STEP" : ov == OV_KEYPAD ? "DIAL" : is_meas() ? (hold ? "RUN" : "HOLD") : "";
+  x[2] = *r ? 790 - sv_text_w(&sv_pc12, r) : 816;
+  x[1] = x[2] - 26 - sv_text_w(&sv_pc12, "HOME");
+  x[0] = x[1] - 26 - sv_text_w(&sv_pc12, "BACK");
+  return r;
+}
+/* Which of them a tap is for, or -1. The bar is only 28 pixels high and lies
+   against the bezel, where a finger lands high, so it also takes taps from a
+   little above itself: BAR_UP. */
+#define BAR_UP 18
+static int bar_hit(int a, int b) {
+  int x[3]; const char *r = bar_keys(x);
+  if (b < HINT_Y - BAR_UP || a < x[0] - 50) return -1;
+  return *r && a >= x[2] - 20 ? 2 : a >= x[1] - 21 ? 1 : 0;
+}
 static void paint_hint(void) {
   if (!sv_tile_hit(0, HINT_Y, SV_LCD_W, 28)) return;
   metal_bar(HINT_Y, 28);
   sv_text(&sv_pc12, 10, HINT_Y + 6, hint_s(), sv_th->c3, 0);
-  int holdable = scr == SV_SCR_ANT || scr == SV_SCR_CABLE || scr == SV_SCR_NA;
-  const char *r = ov == OV_EDIT ? "STEP" : ov == OV_KEYPAD ? "DIAL" : holdable ? (hold ? "RUN" : "HOLD") : "";
-  int x = 790;
-  if (*r) { x -= sv_text(&sv_pc12, x, HINT_Y + 6, r, sv_th->c5, 2); x -= 14; sv_tri(x, HINT_Y + 9, x, HINT_Y + 19, x + 8, HINT_Y + 14, sv_th->c4); x -= 12; }
-  x -= sv_text(&sv_pc12, x, HINT_Y + 6, "HOME", sv_th->c5, 2); x -= 12; sv_disc(x, HINT_Y + 14, 4, sv_th->c4, 255); x -= 14;
-  x -= sv_text(&sv_pc12, x, HINT_Y + 6, "BACK", sv_th->c5, 2); x -= 4; sv_tri(x, HINT_Y + 9, x, HINT_Y + 19, x - 8, HINT_Y + 14, sv_th->c4);
+  if (scr == SV_SCR_TCAL) return;           /* every tap there is for the cross */
+  int x[3]; const char *r = bar_keys(x);
+  if (*r) { sv_text(&sv_pc12, x[2], HINT_Y + 6, r, sv_th->c5, 0); sv_tri(x[2] - 14, HINT_Y + 9, x[2] - 14, HINT_Y + 19, x[2] - 6, HINT_Y + 14, sv_th->c4); }
+  sv_text(&sv_pc12, x[1], HINT_Y + 6, "HOME", sv_th->c5, 0); sv_disc(x[1] - 12, HINT_Y + 14, 4, sv_th->c4, 255);
+  sv_text(&sv_pc12, x[0], HINT_Y + 6, "BACK", sv_th->c5, 0); sv_tri(x[0] - 4, HINT_Y + 9, x[0] - 4, HINT_Y + 19, x[0] - 12, HINT_Y + 14, sv_th->c4);
 }
 
 /* softkeys */
 static void soft_fill(void);
 static void paint_soft(void) {
-  if (!sv_tile_hit(646, MAIN_Y, 154, MAIN_H)) return;
+  if (scr == SV_SCR_TCAL || !sv_tile_hit(646, MAIN_Y, 154, MAIN_H)) return;
   sv_vline(646, MAIN_Y, MAIN_Y + MAIN_H, sv_th->c2, 255);
   for (int i = 0; i < 6; i++) {
     sv_rect_t r = sk_rect(i);
@@ -364,20 +452,20 @@ static void paint_soft(void) {
     sv_text(&sv_sb20, r.x + 12, r.y + 30, SK[i].v, SK[i].dis ? sv_th->c3 : f ? sv_th->acct : SK[i].on ? sv_th->hot : sv_th->c5, 0);
   }
   if (scr == SV_SCR_SET) {                /* this unit: the hardware it is built for, and the chip's own ID */
-    sv_rect_t r = R(651, 108, 144, 335);
+    sv_rect_t r = R(651, 176, 144, 267);
     if (!sv_tile_hit(r.x - 4, r.y - 4, r.w + 8, r.h + 8)) return;
     sv_glass(r.x, r.y, r.w, r.h, 10, 0);
-    int x = r.x + 12, y = r.y + 10;
+    int x = r.x + 12, y = r.y + 9;
     sv_text(&sv_pc12, x, y, "HARDWARE", sv_th->c3, 0);
     sv_text(&sv_pc15, x, y + 18, "DEEPVNA 101", sv_th->c5, 0);
-    sv_text(&sv_pc15, x, y + 38, "HW 3.2", sv_th->c5, 0);
-    sv_text(&sv_pc12, x, y + 72, "UNIT ID", sv_th->c3, 0);
+    sv_text(&sv_pc15, x, y + 36, "HW 3.2", sv_th->c5, 0);
+    sv_text(&sv_pc12, x, y + 62, "UNIT ID", sv_th->c3, 0);
     const char *id = sv_port_unit_id();
-    if (!id || !id[0]) sv_text(&sv_pc15, x, y + 90, "NOT KNOWN", sv_th->c5, 0);
+    if (!id || !id[0]) sv_text(&sv_pc15, x, y + 78, "NOT KNOWN", sv_th->c5, 0);
     else for (int l = 0; l < 3 && (int)strlen(id) >= l * 8 + 8; l++) {    /* 24 digits: three lines of 4 + 4 */
       char g[10]; memcpy(g, id + l * 8, 4); g[4] = ' '; memcpy(g + 5, id + l * 8 + 4, 4); g[9] = 0;
-      sv_text(&sv_pc15, x, y + 90 + l * 20, g, sv_th->acct, 0); }
-    sv_lines(&sv_pr14, x, y + 162, 18, "The chip's own ID,\nfor support. It is\nnot the serial\nnumber on the box\nor the label.", sv_th->c3);
+      sv_text(&sv_pc15, x, y + 78 + l * 18, g, sv_th->acct, 0); }
+    sv_lines(&sv_pr14, x, y + 140, 18, "The chip's own ID,\nfor support. It is\nnot the serial\nnumber on the box\nor the label.", sv_th->c3);
   }
 }
 
@@ -427,7 +515,7 @@ static void smith(float cx, float cy, float r) {
 
 /* --------------------------------------------------------- screens */
 /* home */
-static const char *TILE_N[6] = {"ANTENNA", "CABLE", "BAND SCAN", "ANALYZER", "CALIBRATE", "LOG"};
+static const char *TILE_N[6] = {"ANTENNA", "CABLE", "BAND SCAN", "ANALYZER", "CALIBRATE", "FILTER CHECK"};
 static void icon(int k, int x, int y) {
   sv_color_t c = sv_th->c4; float w = 2.4f;
 #define L(a, b, cc, d) sv_line(x + (a), y + (b), x + (cc), y + (d), w, c, 255)
@@ -442,7 +530,7 @@ static void icon(int k, int x, int y) {
   case 3: sv_ring(x + 24.f, y + 24.f, 19, w, c, 255, 0, 0, 0); sv_ring(x + 33.f, y + 24.f, 10, w, c, 255, 0, 0, 0); L(5, 24, 43, 24); break;
   case 4: L(17, 6, 31, 6); L(31, 6, 38, 18); L(38, 18, 31, 30); L(31, 30, 17, 30); L(17, 30, 10, 18); L(10, 18, 17, 6);
     sv_ring(x + 24.f, y + 18.f, 5, w, c, 255, 0, 0, 0); L(24, 30, 24, 42); L(16, 42, 32, 42); break;
-  case 5: L(10, 6, 38, 6); L(38, 6, 38, 42); L(38, 42, 10, 42); L(10, 42, 10, 6); L(16, 15, 32, 15); L(16, 22, 32, 22); L(16, 29, 26, 29); break;
+  case 5: L(5, 6, 5, 42); L(5, 42, 43, 42); L(9, 36, 14, 32); L(14, 32, 18, 14); L(18, 14, 30, 14); L(30, 14, 34, 32); L(34, 32, 39, 36); break;
   }
 #undef L
 }
@@ -454,8 +542,8 @@ static void paint_home(void) {
     int f = focused_main(i);
     sv_glass(r.x, r.y, r.w, r.h, 10, f);
     icon(i, r.x + 14, r.y + 14);
-    sv_text(&sv_sb20, r.x + 16, r.y + 74, TILE_N[i], f ? sv_th->acct : sv_th->c5, 0);
-    static const char *S[] = {"", "Distance to fault and loss", "Best SWR on every band", "S11, S21, Smith, markers", "", "Saved results, Touchstone"};
+    sv_text(sv_text_w(&sv_sb20, _(TILE_N[i])) > r.w - 20 ? &sv_sb16 : &sv_sb20, r.x + 16, r.y + 74, TILE_N[i], f ? sv_th->acct : sv_th->c5, 0);
+    static const char *S[] = {"", "Distance to fault and loss", "Best SWR on every band", "S11, S21, Smith, markers", "", "Its type, loss and edges"};
     char b[80] = "";
     if (i == 0) TF(b, "%1 \x80 ready", curband()->id, 0);
     else if (i == 4) { int n = 0; for (int k = 0; k < 4; k++) n += sv_port_cal_saved(k, 0, 0); char nn[4]; fmtf(nn, (float)n, 0); if (n) TF(b, "Ranges saved: %1", nn, 0); else strcpy(b, "No ranges saved"); }
@@ -562,7 +650,7 @@ static void paint_ant_trim(sv_rect_t pr) {
     }
   } else {
     sv_text(&sv_sb20, x, yy, trim_phrase(st), sv_th->c5, 0);
-    flen2(n, un, tp.aim_m);
+    flen2(n, un, fabsf(tp.aim_m));
     int w = sv_text(&sv_sb74, x - 2, yy + 22, n, sv_th->acct, 0);
     sv_text(&sv_sb20, x + w + 6, yy + 66, un, sv_th->c3, 0);
     int ly = yy + 108; char lim[8]; fmtf(lim, set.limit, 1);
@@ -713,9 +801,10 @@ static void paint_cable(void) {
     int x = RO.x + 14, y = RO.y + 12;
     sv_text(&sv_pc12, x, y, cab_view ? "CABLE LOSS" : "WORST FAULT", sv_th->c3, 0);
     if (have_sw && !cab_view && nfault) {
-      char b[24]; fmtf(b, set.units_ft ? faults[0].d_m * 3.281f : faults[0].d_m, 1);
-      sv_text(&sv_sb74, x - 2, y + 16, b, faults[0].rl_db < 10 ? sv_th->bad : faults[0].rl_db < 20 ? sv_th->cau : sv_th->acct, 0);
-      char s[64]; strcpy(s, _(set.units_ft ? "FEET" : "METERS")); cat(s, DOT "RL "); fmtf(b, faults[0].rl_db, 1); cat(s, b); cat(s, " dB");
+      char b[24]; fmtf(b, faults[0].d_m * cab_k(), cab_cm() ? 0 : 1);
+      int wide = sv_text_w(&sv_sb74, b) > RO.w - 20;       /* centimeters down a long cable */
+      sv_text(wide ? &sv_sb44 : &sv_sb74, x - 2, y + (wide ? 38 : 16), b, faults[0].rl_db < 10 ? sv_th->bad : faults[0].rl_db < 20 ? sv_th->cau : sv_th->acct, 0);
+      char s[64]; strcpy(s, _(cab_unit())); cat(s, DOT "RL "); fmtf(b, faults[0].rl_db, 1); cat(s, b); cat(s, " dB");
       sv_text(&sv_pc12, x, y + 100, s, sv_th->c3, 0);
       int ord[3], nf = fault_order(ord);
       for (int i = 0; i < nf; i++) {               /* nearest first */
@@ -744,7 +833,7 @@ static void paint_cable(void) {
   plot_t p; p.r = R(pr.x + 40, pr.y + 10, pr.w - 50, pr.h - 34);
   float *xy = XY, yt[8];
   if (!cab_view) {
-    float u = set.units_ft ? 3.281f : 1; p.x0 = 0; p.x1 = cab_span * u; p.y0 = -60; p.y1 = 0;
+    float u = cab_k(); p.x0 = 0; p.x1 = cab_span * u; p.y0 = -60; p.y1 = 0;
     for (int i = 0; i < 7; i++) yt[i] = -10.f * i;
     axes(&p, 0, yt, 7, 0, 1);
     int y20 = (int)PY(&p, -20); sv_hdash(p.r.x, p.r.x + p.r.w, y20, sv_th->cau, 6, 4); sv_text(&sv_pc12, p.r.x + p.r.w - 4, y20 - 17, "RL 20 dB", sv_th->cau, 2);
@@ -752,7 +841,7 @@ static void paint_cable(void) {
     sv_polyline(xy, SV_DTF_BINS, 2.2f, sv_th->c4, 1);
     { int ord[3], nf = fault_order(ord);
       for (int i = 0; i < nf; i++) { int k = ord[i]; char l[4] = "F1"; l[1] = (char)('1' + i); tri_marker(PX(&p, faults[k].d_m * u), PY(&p, -faults[k].rl_db), p.r, l, sv_th->c5); } }
-    sv_text(&sv_pc12, p.r.x + 4, p.r.y + 3, set.units_ft ? "FEET" : "METERS", sv_th->c3, 0);
+    sv_text(&sv_pc12, p.r.x + 4, p.r.y + 3, cab_unit(), sv_th->c3, 0);
   } else {
     int n = sw.n; static uint32_t top_fr; static float top_c;
     if (top_fr != sv_frame) { top_fr = sv_frame; top_c = 2; for (int i = 0; i < n; i++) { float l = sv_loss_db(sw.s11[i]); if (l + .5f > top_c) top_c = ceilf(l + .5f); } }
@@ -817,7 +906,7 @@ static void paint_na(void) {
     static const char *FN[] = {"LOG MAG", "SWR", "SMITH", "PHASE", "R+jX"};
     char t[64]; strcpy(t, na_s21 ? "S21" DOT : "S11" DOT); cat(t, _(na_s21 ? "LOG MAG" : FN[na_fmt]));
     int w = sv_text(&sv_sb16, P0.x + 10, P0.y + 7, t, sv_th->acct, 0);
-    char r[40]; fmhz(r, na_lo); cat(r, " - "); char v[12]; fmhz(v, na_hi); cat(r, v); cat(r, " MHz" DOT); { char np[8]; fmtf(np, (float)(have_sw ? sw.n : 101), 0); cat(r, np); } cat(r, " PTS");
+    char r[40]; fmhz(r, na_lo); cat(r, " - "); char v[12]; fmhz(v, na_hi); cat(r, v); cat(r, " MHz" DOT); { char np[8]; fmtf(np, (float)(have_sw ? sw.n : npts()), 0); cat(r, np); } cat(r, " PTS");
     sv_text(&sv_pr14, P0.x + 18 + w, P0.y + 8, r, sv_th->c3, 0);
     int harm = na_hi > HARM5_MHZ;            /* 5th harmonic: much less signal, readings get noisier */
     const char *tag = harm ? (na_s21 ? "PORT 1 > 2" DOT "5TH HARMONIC" : "PORT 1" DOT "5TH HARMONIC") : na_s21 ? "PORT 1 > PORT 2" : "PORT 1"; int tw = sv_text_w(&sv_pc12, tag) + 16;
@@ -900,18 +989,114 @@ static void paint_na(void) {
   }
 }
 
+/* filter check */
+static const char *const KIND_N[SV_F_KINDS] = {"NO SIGNAL", "NO EDGE", "LOW PASS", "HIGH PASS", "BAND PASS", "NOTCH"};   /* by SV_F_* */
+static float filt_mark(void) { return fl_mk > 0 ? fl_mk : fl.kind == SV_F_NOTCH ? fl.min_mhz : fl.peak_mhz; }
+/* FIT: sweep just the part that matters. Pressed again, back to the range before. */
+static void filt_zoom(void) {
+  float lo = 0, hi = 0;
+  if (fl_back) { lo = fl_lo0; hi = fl_hi0; fl_back = 0; }
+  else {
+    if (have_sw) {
+      float w = fl.lo > 0 && fl.hi > 0 ? fl.hi - fl.lo : 0;
+      if ((fl.kind == SV_F_BP || fl.kind == SV_F_NOTCH) && w > 0) { lo = fl.lo - 2 * w; hi = fl.hi + 2 * w; }
+      else if (fl.kind == SV_F_LP && fl.hi > 0) { lo = .001f; hi = fl.hi * 3; }
+      else if (fl.kind == SV_F_HP && fl.lo > 0) { lo = fl.lo / 4; hi = fl.lo * 3; }
+    }
+    if (hi <= 0) { toast("NO FILTER EDGE TO ZOOM TO"); return; }
+    if (hi - lo < .1f) hi = lo + .1f;
+    fl_lo0 = fl_lo; fl_hi0 = fl_hi; fl_back = 1;
+  }
+  if (lo < sv_port_fmin_mhz()) lo = sv_port_fmin_mhz();
+  if (hi > sv_port_fmax_mhz()) hi = sv_port_fmax_mhz();
+  fl_lo = roundf(lo * 1000) / 1000; fl_hi = roundf(hi * 1000) / 1000; fl_mk = 0; have_sw = 0; request();
+}
+static int filt_y;                          /* next readout row */
+static void filt_row(const char *k, float v, int dec, const char *unit) {
+  int x = RO.x + 14, r = RO.x + RO.w - 12; char b[24];
+  sv_hline(x, r, filt_y, sv_th->c2, 160);
+  sv_text(&sv_pc12, x, filt_y + 9, k, sv_th->c3, 0);
+  if (v <= 0) strcpy(b, "-"); else if (dec < 0) fmhz(b, v); else fmtf(b, v, dec);   /* a dash: outside the sweep */
+  if (v > 0) cat(b, unit);
+  sv_text(&sv_pm17, r, filt_y + 6, b, sv_th->c5, 2);
+  filt_y += 31;
+}
+static void paint_filt(void) {
+  if (sv_tile_hit(RO.x - 4, RO.y - 4, RO.w + 8, RO.h + 8)) {
+    sv_glass(RO.x, RO.y, RO.w, RO.h, 10, 0);
+    int x = RO.x + 14, y = RO.y + 10, k = fl.kind;
+    if (!have_sw) sv_text(&sv_sb74, x, y + 18, "-", sv_th->c3, 0);
+    else if (k == SV_F_NONE) {
+      sv_text(&sv_sb20, x, y, KIND_N[k], sv_th->bad, 0);
+      sv_lines(&sv_pr14, x, y + 34, 20, "Nothing gets from port 1\nto port 2. Connect the\nfilter between them.", sv_th->c5);
+    } else {
+      char b[16]; float il = -fl.peak_db; if (il < 0 && il > -.3f) il = 0;      /* a hair over 0 dB is noise, not gain */
+      sv_text(&sv_sb20, x, y, KIND_N[k], sv_th->acct, 0);
+      fmtf(b, il, 1); sv_text(&sv_sb44, x - 1, y + 28, b, il <= 1 ? sv_th->ok : il <= 3 ? sv_th->cau : sv_th->bad, 0);
+      sv_text(&sv_pc12, x, y + 78, "dB LEAST LOSS", sv_th->c3, 0);
+      filt_y = y + 100;
+      if (k == SV_F_LP || k == SV_F_HP) {
+        filt_row("CUTOFF MHz", k == SV_F_LP ? fl.hi : fl.lo, -1, "");
+        filt_row("20 dB DOWN AT", k == SV_F_LP ? fl.hi20 : fl.lo20, -1, "");
+        filt_row(k == SV_F_LP ? "AT 2X CUTOFF" : "AT HALF CUTOFF", fl.far_db, 1, " dB");
+      } else if (k != SV_F_FLAT) {
+        int both = fl.lo > 0 && fl.hi > 0;
+        filt_row("LOW EDGE MHz", fl.lo, -1, ""); filt_row("HIGH EDGE MHz", fl.hi, -1, "");
+        filt_row("WIDTH MHz", both ? fl.hi - fl.lo : 0, -1, "");
+        if (k == SV_F_BP) { filt_row("CENTER MHz", both ? (fl.lo + fl.hi) / 2 : 0, -1, ""); filt_row("20 dB WIDTH", fl.lo20 > 0 && fl.hi20 > 0 ? fl.hi20 - fl.lo20 : 0, -1, ""); }
+        else { filt_row("DEEPEST AT", fl.min_mhz, -1, ""); filt_row("DEPTH", fl.peak_db - fl.min_db, 1, " dB"); }
+      } else { sv_lines(&sv_pr14, x, filt_y + 6, 20, "No filter edge in this\nsweep. Widen the start\nand stop frequencies.", sv_th->c5); filt_y += 76; }
+      { float w = sv_swr_at(&sw, filt_mark()); filt_row("SWR AT MARKER", w, w < 10 ? 2 : 0, ""); }
+      if (!sv_port_cal_has_thru()) sv_lines(&sv_pc12, x, RO.y + RO.h - 38, 16, "Loss is not exact until you\ncalibrate with ADD THRU.", sv_th->cau);
+    }
+  }
+  if (!sv_tile_hit(PW.x - 4, PW.y - 4, PW.w + 8, PW.h + 8)) return;
+  char r[40]; fmhz(r, fl_lo); cat(r, " - "); { char t[12]; fmhz(t, fl_hi); cat(r, t); } cat(r, " MHz");
+  plot_panel_head("S21", r, fl_hi > HARM5_MHZ ? "5TH HARMONIC" : "PORT 1 > PORT 2", fl_hi > HARM5_MHZ ? sv_th->cau : sv_th->c2, fl_hi > HARM5_MHZ ? sv_th->ontag : sv_th->c5);
+  sv_rect_t pr = R(PW.x + 8, PW.y + 34, PW.w - 16, PW.h - 42);
+  if (!have_sw) { empty_plot(pr, "SWEEPING"); return; }
+  plot_t p; p.r = R(pr.x + 40, pr.y + 10, pr.w - 50, pr.h - 56);
+  p.x0 = sw.freq_hz[0] / 1e6f; p.x1 = sw.freq_hz[sw.n - 1] / 1e6f; p.y0 = -80; p.y1 = 0;
+  static const float yt[5] = {0, -20, -40, -60, -80};
+  axes(&p, p.x1 - p.x0 > 50 ? 0 : p.x1 - p.x0 > 4 ? 1 : 2, yt, 5, 0, 0);
+  float *xy = XY;
+  if (fl.kind > SV_F_FLAT) {                 /* the 3 dB line and the edges it finds */
+    sv_hdash(p.r.x, p.r.x + p.r.w, (int)PY(&p, fl.peak_db - 3 < 0 ? fl.peak_db - 3 : 0), sv_th->cau, 6, 4);
+    if (fl.lo > 0) sv_vdash((int)PX(&p, fl.lo), p.r.y, p.r.y + p.r.h, sv_th->cau, 4, 4);
+    if (fl.hi > 0) sv_vdash((int)PX(&p, fl.hi), p.r.y, p.r.y + p.r.h, sv_th->cau, 4, 4);
+  }
+  for (int t = 0; t < 2; t++) {              /* S11 first, under S21 */
+    if (xy_stale(10 + t)) for (int i = 0; i < sw.n; i++) {
+      const float *g = t ? sw.s21[i] : sw.s11[i]; float m = g[0] * g[0] + g[1] * g[1], v = 10 * log10f(m > 1e-8f ? m : 1e-8f);
+      xy[2 * i] = PX(&p, sw.freq_hz[i] / 1e6f); xy[2 * i + 1] = PY(&p, v > 0 ? 0 : v < -80 ? -80 : v); }
+    sv_polyline(xy, sw.n, t ? 2.2f : 1.2f, t ? sv_th->c4 : sv_th->vio, t);
+  }
+  { float mk = filt_mark(), v = sv_s21_db(&sw, mk); char b[48], q[16];
+    tri_marker(PX(&p, mk), PY(&p, v > 0 ? 0 : v < -80 ? -80 : v), p.r, "M", sv_th->c5);
+    int ly = p.r.y + p.r.h + 24;
+    strcpy(b, "M  "); fmhz(q, mk); cat(b, q); cat(b, " MHz  "); fmtf(q, v, 1); cat(b, q); cat(b, " dB");
+    sv_text(&sv_pm11, p.r.x, ly, b, sv_th->c5, 0);
+    int x = p.r.x + p.r.w - 2;
+    x -= sv_text(&sv_pc12, x, ly - 1, "S11 MATCH", sv_th->vio, 2) + 12;
+    sv_text(&sv_pc12, x, ly - 1, "S21", sv_th->c4, 2); }
+}
+
 /* calibration */
 /* Every reading is measured against the load, so an open or a short is never
    kept as one. A load that is only off in part of the range is the operator's
    call. A short kept over a wrong open step is still refused at the load. */
 static int cal_can_force(void) {
+  if (cw.steps[cw.i] == SV_STD_ISOLN && cw.seen == SV_STD_THRU) return 0;     /* the ports are joined: nothing to isolate */
   return cw.stage == CS_ERROR && (cw.steps[cw.i] != SV_STD_LOAD || cw.seen == SV_STD_LOADPART);
 }
-static const char *STDN[] = {"OPEN", "SHORT", "LOAD", "THRU", "NOTHING", "LOAD", "LOAD"};   /* by SV_STD_* */
+static const char *STDN[] = {"OPEN", "SHORT", "LOAD", "THRU", "NOTHING", "LOAD", "LOAD", "ISOLATION"};   /* by SV_STD_* */
 /* The part drawn on port 1 (or the thru cable), with its name beside it so the
    shapes need no legend. lift > 0 holds it above the port with an arrow down. */
 static void cal_part(int px, int by, int std, int lift, sv_color_t nc) {
   if (std == SV_STD_NONE) return;            /* nothing found: leave the ports bare */
+  if (std == SV_STD_ISOLN) {                 /* a load on each port, one name between them */
+    cal_part(px, by, SV_STD_LOADPART, lift, nc); cal_part(px + 136, by, SV_STD_LOADPART, lift, nc);
+    sv_text(&sv_pc12, px + 68, by - lift - 52, "LOAD", nc, 1); return; }
   const char *n = STDN[std];  /* sv_text translates it: once only */ int y = by - lift;
   if (std == SV_STD_THRU) {
     for (float t = 0; t < .99f; t += .05f) { float a = 3.14159f * t, a2 = 3.14159f * (t + .05f); sv_line(px + 68 - 68 * cosf(a), y - 28 - 70 * sinf(a), px + 68 - 68 * cosf(a2), y - 28 - 70 * sinf(a2), 8, sv_th->c4, 255); }
@@ -923,66 +1108,70 @@ static void cal_part(int px, int by, int std, int lift, sv_color_t nc) {
   if (std == SV_STD_SHORT) sv_fill(px - 13, y - 74, 26, 12, sv_th->c5);
   else if (std == SV_STD_OPEN) sv_fill(px - 9, y - 74, 18, 12, sv_th->c2);
   else { sv_fill(px - 10, y - 92, 20, 30, sv_th->c2); sv_text(&sv_pc12, px, y - 85, "50", sv_th->c5, 1); }
-  sv_text(sv_text_w(&sv_sb20, n) <= 172 ? &sv_sb20 : &sv_pc12, px + 26, y - 56, n, nc, 0);
+  if (std != SV_STD_LOADPART) sv_text(sv_text_w(&sv_sb20, n) <= 172 ? &sv_sb20 : &sv_pc12, px + 26, y - 56, n, nc, 0);
   if (lift) sv_tri(px - 12, by - 52, px + 12, by - 52, px, by - 32, sv_th->c4);
 }
 static sv_rect_t cal_row(int i) { return R(10, MAIN_Y + 10 + i * 47, 626, 40); }
 static void paint_cal(void) {
   if (cw.stage == CS_RANGE) {
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
       sv_rect_t r = cal_row(i);
       if (!sv_tile_hit(r.x - 4, r.y - 4, r.w + 8, r.h + 8)) continue;
       sv_glass(r.x, r.y, r.w, r.h, 8, focused_main(i));
       char n[80], lr[32], when[24] = "";
       if (i < 4) { strcpy(n, _(CALR[i].n)); fmhz(lr, CALR[i].lo); cat(lr, " - "); char t[12]; fmhz(t, calr_ok(i) ? calr_hi(i) : CALR[i].hi); cat(lr, t); cat(lr, " MHz"); }
       else if (i == 4) { TF(n, "THIS BAND ONLY \x80 %1", curband()->id, 0); float a, b; sweep_range(curband(), &a, &b); fmhz(lr, a); cat(lr, " - "); char t[12]; fmhz(t, b); cat(lr, t); cat(lr, " MHz"); }
+      else if (i == 6) { strcpy(n, "CUSTOM RANGE"); fmhz(lr, cu_lo); cat(lr, " - "); char t[12]; fmhz(t, cu_hi); cat(lr, t); cat(lr, " MHz"); }
       else { strcpy(n, "THIS SWEEP" DOT "ANALYZER"); fmhz(lr, na_lo); cat(lr, " - "); char t[12]; fmhz(t, na_hi); cat(lr, t); cat(lr, " MHz"); }
-      int saved = sv_port_cal_saved(i, when, sizeof when);
+      int saved = sv_port_cal_saved(cal_slot(i), when, sizeof when);
       sv_text(&sv_pc15, r.x + 14, r.y + 11, n, focused_main(i) ? sv_th->acct : sv_th->c5, 0);
       sv_text(&sv_pr14, r.x + 300, r.y + 12, lr, sv_th->c3, 0);
       sv_disc(r.x + 470, r.y + 20, 4, saved ? sv_th->ok : sv_th->cau, 255);
       char s[32];
       float sl, sh;                      /* this sweep: the saved slot must cover the Analyzer's range now */
-      if (i == 5 && saved && sv_port_cal_slot_range(5, &sl, &sh) && (sl > na_lo + 1e-3f || sh < na_hi - 1e-3f)) { strcpy(s, "OLDER RANGE, REDO"); saved = 0; }
+      if (i == 6) { saved = saved && sv_port_cal_slot_range(5, &sl, &sh) && fabsf(sl - cu_lo) < 1e-3f && fabsf(sh - cu_hi) < 1e-3f; strcpy(s, saved ? "SAVED" : "TYPE START AND STOP"); }
+      else if (i == 5 && saved && sv_port_cal_slot_range(5, &sl, &sh) && (sl > na_lo + 1e-3f || sh < na_hi - 1e-3f)) { strcpy(s, "OLDER RANGE, REDO"); saved = 0; }
       else if (saved) { strcpy(s, "SAVED"); if (when[0]) { cat(s, " "); cat(s, when); } }
       else strcpy(s, i < 4 ? (calr_ok(i) ? "NOT CALIBRATED" : "ABOVE THIS UNIT") : i == 4 ? "TIGHTEST FIT" : "NOT CALIBRATED");
       sv_text(&sv_pr14, r.x + 482, r.y + 12, s, sv_th->c3, 0);
     }
-    if (sv_tile_hit(14, MAIN_Y + 300, 620, 80)) {
-      sv_lines(&sv_pr14, 16, MAIN_Y + 302, 20, "Each saved range is used for every sweep inside it. This band and this\nsweep fit tightest and are the most accurate. Use the kit's open, short\nand load on the end of the cable you will measure through.", sv_th->c3);
+    if (sv_tile_hit(14, MAIN_Y + 340, 620, 78)) {
+      sv_lines(&sv_pr14, 16, MAIN_Y + 344, 20, "Each saved range is used for every sweep inside it. This band and this\nsweep fit tightest and are the most accurate. Use the kit's open, short\nand load on the end of the cable you will measure through.", sv_th->c3);
     }
     return;
   }
   sv_rect_t A = R(10, 44, 290, 398), T = R(310, 44, 326, 398);
-  int st = cw.stage == CS_DONE ? -1 : cw.steps[cw.i], thru = st == SV_STD_THRU;
+  int st = cw.stage == CS_DONE ? -1 : cw.steps[cw.i], thru = st == SV_STD_THRU, iso = st == SV_STD_ISOLN;
   if (sv_tile_hit(A.x - 4, A.y - 4, A.w + 8, A.h + 8)) {
     sv_glass(A.x, A.y, A.w, A.h, 10, 0);
     int bx = A.x + 25, by = A.y + 190;
     sv_rrect(bx, by, 240, 140, 12, sv_th->c2, 255, 0, 0); sv_rrect(bx + 14, by + 18, 212, 108, 6, sv_th->c0, 255, 0, 0);
     sv_fill(bx + 38, by - 28, 28, 28, SV_HEX(0xb49b5a)); sv_fill(bx + 174, by - 28, 28, 28, SV_HEX(0xb49b5a));
     sv_text(&sv_pc12, bx + 52, by + 26, "PORT 1", sv_th->c3, 1); sv_text(&sv_pc12, bx + 188, by + 26, "PORT 2", sv_th->c3, 1);
-    const char *lab = cw.stage == CS_MEASURE ? "MEASURING" : cw.stage == CS_ERROR ? "CHECK PART" : cw.stage == CS_DONE ? "SAVED" : thru ? "PORT 1 TO 2" : "PORT 1";
+    const char *lab = cw.stage == CS_MEASURE ? "MEASURING" : cw.stage == CS_ERROR ? "CHECK PART" : cw.stage == CS_DONE ? "SAVED" : thru ? "PORT 1 TO 2" : iso ? "BOTH PORTS" : "PORT 1";
     sv_text(&sv_sb20, bx + 120, by + 66, lab, cw.stage == CS_DONE ? sv_th->ok : sv_th->c4, 1);
     int px = bx + 52;
     if (cw.stage == CS_DONE) { sv_disc(A.x + 145, A.y + 90, 34, sv_th->ok, 255); sv_line(A.x + 127, A.y + 90, A.x + 139, A.y + 102, 7, sv_th->ontag, 255); sv_line(A.x + 139, A.y + 102, A.x + 161, A.y + 78, 7, sv_th->ontag, 255); }
     else if (cw.stage == CS_ATTACH) cal_part(px, by, st, 34, sv_th->acct);     /* the part to put on, above the port */
-    else if (cw.stage == CS_ERROR) cal_part(px, by, cw.seen, 0, sv_th->bad);   /* what is on the port, as it reads */
+    else if (cw.stage == CS_ERROR) cal_part(px, by, cw.seen == SV_STD_LOADPART ? SV_STD_LOAD : cw.seen, 0, sv_th->bad);   /* what is on the port, as it reads */
     else cal_part(px, by, st, 0, sv_th->acct);
   }
   if (!sv_tile_hit(T.x - 4, T.y - 4, T.w + 8, T.h + 8)) return;
   sv_glass(T.x, T.y, T.w, T.h, 10, 0);
   int x = T.x + 18, y = T.y + 18; char a[96], b[64], c[80];
-  char nm[48]; strcpy(nm, _(cw.range < 4 ? CALR[cw.range].n : cw.range == 5 ? "THIS SWEEP" : curband()->id));
+  char nm[48]; strcpy(nm, _(cw.range < 4 ? CALR[cw.range].n : cw.range == 5 ? "THIS SWEEP" : cw.range == 6 ? "CUSTOM RANGE" : curband()->id));
   char k[8]; fmtf(k, (float)(cw.i + 1), 0); char kk[8]; fmtf(kk, (float)cw.nsteps, 0);
   TF(a, "STEP %1 OF %2", k, kk); cat(a, DOT); cat(a, nm);
   sv_color_t bc = sv_th->acct, ac = sv_th->c3;
   const char *d1 = "", *d2 = ""; static char part[80];
   switch (cw.stage) {
-  case CS_ATTACH: strcpy(b, STDN[st]); strcpy(c, _(thru ? "CABLE PORT 1 TO PORT 2" : "ON PORT 1")); d1 = thru ? "Connect the thru cable between the ports." : "Put the standard on port 1, finger tight."; d2 = "Press the knob when it is on."; break;
+  case CS_ATTACH: strcpy(b, STDN[st]); strcpy(c, _(thru ? "CABLE PORT 1 TO PORT 2" : iso ? "A LOAD ON BOTH PORTS" : "ON PORT 1")); d1 = thru ? "Connect the thru cable between the ports." : "Put the standard on port 1, finger tight."; d2 = "Press the knob when it is on.";
+    if (iso) { d1 = "One load on port 1 and one on port 2."; d2 = "No second load? Leave port 2 empty."; } break;
   case CS_MEASURE: strcpy(b, STDN[st]); strcpy(c, _("MEASURING")); d1 = "Hold still. Do not touch the cable."; break;
-  case CS_ERROR: strcpy(a, _("WRONG STANDARD")); ac = sv_th->bad; strcpy(b, STDN[cw.seen]); bc = sv_th->bad; TF(c, "EXPECTED %1", _(STDN[st]), 0);
+  case CS_ERROR: strcpy(a, _("WRONG STANDARD")); ac = sv_th->bad; strcpy(b, STDN[cw.seen]); bc = sv_th->bad; TF(c, "EXPECTED %1", _(iso ? "LOAD" : STDN[st]), 0);
     d1 = "Swap in the right part and press the knob.";
     d2 = st == SV_STD_LOAD ? "Every reading depends on it. Try another load." : "If the part is right, choose Use anyway.";
+    if (iso && cw.seen == SV_STD_THRU) d2 = "";
     if (cw.seen == SV_STD_LOADFIRST) {      /* the part at fault went on a step ago */
       TF(a, "WRONG STANDARD IN STEP %1", "1", 0); TF(c, "EXPECTED %1", _("OPEN"), 0);
       d1 = "Step 1 was measured with the load on."; d2 = "Press the knob to go back and redo it."; }
@@ -1005,11 +1194,14 @@ static void paint_cal(void) {
   }
   if (cw.stage == CS_ERROR) { char rw[56]; sv_port_cal_raw(rw, sizeof rw); sv_text(&sv_pc12, x, y + 160, rw, sv_th->c3, 0); }
   if (cw.stage == CS_MEASURE) { sv_rrect(x, y + 166, T.w - 36, 10, 5, sv_th->c0, 200, 0, 0); sv_rrect(x, y + 166, (T.w - 36) / 2, 10, 5, sv_th->c4, 255, 0, 0); }
-  int cwd = (T.w - 36 - (cw.nsteps - 1) * 6) / cw.nsteps;
-  for (int i = 0; i < cw.nsteps; i++) {
-    int cx = x + i * (cwd + 6), cy = T.y + T.h - 48, done = i < cw.i || cw.stage == CS_DONE, now = i == cw.i && cw.stage != CS_DONE;
+  int cwd = (T.w - 36 - (cw.nsteps - 1) * 6) / cw.nsteps, cx = x, spare = T.w - 36 - (cw.nsteps - 1) * 6;
+  #define STEPN(i) (cw.steps[i] == SV_STD_ISOLN ? "ISOLN" : STDN[cw.steps[i]])
+  for (int i = 0; i < cw.nsteps; i++) spare -= sv_text_w(&sv_pc12, STEPN(i));
+  for (int i = 0; i < cw.nsteps; i++, cx += cwd + 6) {
+    if (cw.nsteps > 4) cwd = sv_text_w(&sv_pc12, STEPN(i)) + spare / cw.nsteps;   /* five: as wide as each word needs */
+    int cy = T.y + T.h - 48, done = i < cw.i || cw.stage == CS_DONE, now = i == cw.i && cw.stage != CS_DONE;
     sv_rrect(cx, cy, cwd, 30, 7, now ? sv_th->c4 : done ? sv_mix(sv_th->c4, sv_th->c0, 180) : sv_th->c0, 230, now ? sv_th->c4 : sv_th->c2, 255);
-    sv_text(&sv_pc12, cx + cwd / 2, cy + 7, STDN[cw.steps[i]], now ? sv_th->onacc : done ? sv_th->c5 : sv_th->c3, 1);
+    sv_text(&sv_pc12, cx + cwd / 2, cy + 7, STEPN(i), now ? sv_th->onacc : done ? sv_th->c5 : sv_th->c3, 1);
   }
 }
 
@@ -1029,25 +1221,26 @@ static void paint_log(void) {
 }
 
 /* settings */
-#define NSET 8
-static sv_rect_t set_row(int i) { return R(10, MAIN_Y + 10 + i * 44, 626, 40); }
+#define NSET 9
+static sv_rect_t set_row(int i) { return R(10, MAIN_Y + 8 + i * 40, 626, 37); }
 static void set_val(int i, char *v, const char **k, const char **d) {
-  static const char *K[NSET] = {"LANGUAGE", "COLORS", "LIGHT", "UNITS", "DEFAULT CABLE", "KNOB DIRECTION", "KEY BEEP", "SWR LIMIT"};
-  static const char *D[NSET] = {"Other languages need STATIO.LNG", "Field, Desert, Woodland, Navy, Urban, Daylight, Nebula", "Night for night vision, Sun for glare", "Lengths, distance to fault, trim", "Velocity factor for distance to fault", "For a knob that runs backward", "", "Pass/fail line on every screen"};
+  static const char *K[NSET] = {"LANGUAGE", "COLORS", "LIGHT", "UNITS", "DEFAULT CABLE", "KNOB DIRECTION", "KEY BEEP", "SWEEP POINTS", "SWR LIMIT"};
+  static const char *D[NSET] = {"Other languages need STATIO.LNG", "Field, Desert, Woodland, Navy, Urban, Daylight, Nebula", "Night for night vision, Sun for glare", "Lengths, distance to fault, trim", "Velocity factor for distance to fault", "For a knob that runs backward", "", "201 shows finer detail, each sweep takes twice as long", "Pass/fail line on every screen"};
   *k = K[i]; *d = D[i];
   switch (i) {
   case 0: strcpy(v, sv_lang_name(sv_lang_current())); break;
   case 1: strcpy(v, sv_pal_names[set.mode < SV_PAL_COUNT ? set.mode : 0]); break;
   case 2: strcpy(v, sv_light_names[set.light < SV_LIGHT_COUNT ? set.light : 0]); break;
-  case 3: strcpy(v, set.units_ft ? "FEET" : "METERS"); break;
+  case 3: strcpy(v, UNIT_N[set.units]); break;
   case 4: strcpy(v, CABLES[set.cable].n); break;
   case 5: strcpy(v, set.enc_rev ? "REVERSED" : "NORMAL"); break;
   case 6: strcpy(v, set.beep ? "ON" : "OFF"); break;
+  case 7: strcpy(v, set.pts201 ? "201" : "101"); break;
   default: fmtf(v, set.limit, 1); break;
   }
 }
-#define VER_R  R(10, MAIN_Y + 10 + NSET * 44 + 2, 626, 26)   /* firmware version, big enough to read at arm's length */
-#define DIAG_R R(10, MAIN_Y + 10 + NSET * 44 + 30, 626, 22)
+#define VER_R  R(10, MAIN_Y + 8 + NSET * 40, 626, 26)   /* firmware version, big enough to read at arm's length */
+#define DIAG_R R(10, MAIN_Y + 8 + NSET * 40 + 26, 626, 22)
 static void paint_set(void) {
   { sv_rect_t r = VER_R;
     if (sv_tile_hit(r.x, r.y, r.w, r.h)) {
@@ -1062,9 +1255,9 @@ static void paint_set(void) {
     if (!sv_tile_hit(r.x - 4, r.y - 4, r.w + 8, r.h + 8)) continue;
     sv_glass(r.x, r.y, r.w, r.h, 8, focused_main(i));
     char v[24]; const char *k, *d; set_val(i, v, &k, &d);
-    sv_text(&sv_pc15, r.x + 14, r.y + 11, k, sv_th->c5, 0);
-    sv_text(&sv_pr14, r.x + 200, r.y + 12, d, sv_th->c3, 0);
-    sv_text(&sv_sb20, r.x + r.w - 14, r.y + 10, v, focused_main(i) ? sv_th->acct : sv_th->acct, 2);
+    sv_text(&sv_pc15, r.x + 14, r.y + 9, k, sv_th->c5, 0);
+    sv_text(&sv_pr14, r.x + 200, r.y + 10, d, sv_th->c3, 0);
+    sv_text(&sv_sb20, r.x + r.w - 14, r.y + 8, v, focused_main(i) ? sv_th->acct : sv_th->acct, 2);
   }
 }
 
@@ -1082,6 +1275,7 @@ static sv_rect_t kp_rect(int k) {
   sv_rect_t P = KP_P; int x0 = P.x + P.w - 12 - 5 * 72 + 6, y0 = P.y + 14;
   return R(x0 + KP[k].col * 72, y0 + KP[k].row * 92, KP[k].span * 72 - 6, 84);
 }
+static sv_rect_t kp_hit(int k) { return kp_vis(k) ? kp_rect(k) : R(0, 0, 0, 0); }
 static void kp_label(int k, char *t) {
   char c = KP[k].c; t[0] = c; t[1] = 0;
   if (c == '<') strcpy(t, "DEL"); else if (c == 'C') strcpy(t, "CLEAR"); else if (c == 'X') strcpy(t, "CANCEL");
@@ -1126,7 +1320,7 @@ static void paint_ov(void) {
   if (ov == OV_NONE) return;
   /* Analyzer: the dial edit is a low strip over the marker readouts, so the
      whole plot stays bright and uncovered while a marker is moved by hand. */
-  int strip = ov == OV_EDIT && scr == SV_SCR_NA;
+  int strip = ov == OV_EDIT && (scr == SV_SCR_NA || scr == SV_SCR_FILT);
   if (!strip && sv_tile_hit(0, MAIN_Y, MAIN_W, MAIN_H)) sv_blend_rect(0, MAIN_Y, MAIN_W, MAIN_H, SV_HEX(0x05080c), 130);
   if (ov == OV_KEYPAD) { paint_keypad(); return; }
   if (strip) {
@@ -1206,9 +1400,11 @@ static void paint_all(void) {
   case SV_SCR_CABLE: paint_cable(); break;
   case SV_SCR_SCAN: paint_scan(); break;
   case SV_SCR_NA: paint_na(); break;
+  case SV_SCR_FILT: paint_filt(); break;
   case SV_SCR_CAL: paint_cal(); break;
   case SV_SCR_LOG: paint_log(); break;
   case SV_SCR_SET: paint_set(); break;
+  case SV_SCR_TCAL: paint_tcal(); break;
   }
   paint_status(); paint_soft(); paint_hint(); paint_ov(); paint_toast();
 }
@@ -1216,34 +1412,37 @@ static void paint_all(void) {
 /* ---------------------------------------------------------- softkeys */
 enum { A_NONE, A_BAND, A_TARGET, A_ELEM, A_VIEW, A_LIMIT, A_SAVE, A_CABLE, A_SPAN, A_CVIEW, A_UNITS, A_GROUP, A_RESCAN,
   A_MEAS, A_FMT, A_START, A_STOP, A_MARKER, A_MOVE, A_THRU, A_MEASURE, A_FORCE, A_REDO, A_CANCEL, A_NEXT, A_ANOTHER,
-  A_RESUME, A_DISPLAY, A_SETTINGS, A_DEFAULTS, A_ANT };
+  A_RESUME, A_DISPLAY, A_SETTINGS, A_DEFAULTS, A_ANT, A_ISO, A_LOG, A_KIND, A_FSTART, A_FSTOP, A_ZOOM, A_FMARK, A_TCAL };
 static void sk(int i, const char *k, const char *v, int act) { SK[i].k = k; strncpy(SK[i].v, v, sizeof SK[i].v - 1); SK[i].v[sizeof SK[i].v - 1] = 0; SK[i].on = 0; SK[i].dis = 0; SK[i].act = (uint8_t)act; }
 static void soft_fill(void) {
   char b[20]; nsk = 0;
   static const char *VN[] = {"SWR", "RL", "R+jX", "SMITH", "TRIM"};
   switch (scr) {
-  case SV_SCR_HOME: sk(0, "RESUME", curband()->id, A_RESUME); sk(1, "DISPLAY", sv_th->name, A_DISPLAY); sk(2, "SETTINGS", "\x1f" "go" "\x1f" "OPEN", A_SETTINGS); nsk = 3; break;
+  case SV_SCR_HOME: sk(0, "RESUME", curband()->id, A_RESUME); sk(1, "DISPLAY", sv_th->name, A_DISPLAY); sk(2, "LOG", "\x1f" "go" "\x1f" "OPEN", A_LOG);
+    sk(nsk = 3, "SETTINGS", "\x1f" "go" "\x1f" "OPEN", A_SETTINGS); nsk++; break;   /* new keys go above SETTINGS: it stays last */
+  case SV_SCR_FILT: sk(0, "FILTER TYPE", fl_want ? KIND_N[fl_want] : "AUTO", A_KIND); fmhz(b, fl_lo); sk(1, "START MHZ", b, A_FSTART); fmhz(b, fl_hi); sk(2, "STOP MHZ", b, A_FSTOP);
+    sk(3, "ZOOM", fl_back ? "BACK" : "FIT", A_ZOOM); if (fl_mk > 0) fmhz(b, fl_mk); else strcpy(b, "AUTO"); sk(4, "MARKER", b, A_FMARK); sk(5, "SAVE", "RESULT", A_SAVE); nsk = 6; break;
   case SV_SCR_ANT: sk(0, "BAND", curband()->id, A_BAND); fmhz(b, target[set.band]); sk(1, "TARGET MHZ", b, A_TARGET);
     flen(b, elem[set.band]); sk(2, set.ant == 0 ? "LEG LENGTH" : "ELEMENT", b, A_ELEM); sk(3, "VIEW", VN[ant_view], A_VIEW);
     if (ant_view == V_TRIM) sk(4, "ANTENNA", ANT_N[set.ant], A_ANT); else { fmtf(b, set.limit, 1); sk(4, "LIMIT", b, A_LIMIT); }
     sk(5, "SAVE", "RESULT", A_SAVE); nsk = 6; break;
   case SV_SCR_CABLE: sk(0, "CABLE", CABLES[set.cable].n, A_CABLE); fdist(b, (float)cab_span); sk(1, "SPAN", b, A_SPAN);
-    sk(2, "VIEW", cab_view ? "LOSS" : "DTF", A_CVIEW); sk(3, "UNITS", set.units_ft ? "FEET" : "METERS", A_UNITS); sk(4, "SAVE", "RESULT", A_SAVE); nsk = 5; break;
+    sk(2, "VIEW", cab_view ? "LOSS" : "DTF", A_CVIEW); sk(3, "UNITS", UNIT_N[set.units], A_UNITS); sk(4, "SAVE", "RESULT", A_SAVE); nsk = 5; break;
   case SV_SCR_SCAN: sk(0, "GROUP", GROUP_N[scan_g], A_GROUP); sk(1, "RESCAN", scan_i < NB ? "SCANNING" : "START", A_RESCAN); fmtf(b, set.limit, 1); sk(2, "LIMIT", b, A_LIMIT); nsk = 3; break;
   case SV_SCR_NA: { static const char *FN[] = {"LOG MAG", "SWR", "SMITH", "PHASE", "R+jX"};
     sk(0, "MEASURE", na_s21 ? "S21" : "S11", A_MEAS); sk(1, "FORMAT", na_s21 ? "LOG MAG" : FN[na_fmt], A_FMT); SK[1].dis = (uint8_t)na_s21;
     fmhz(b, na_lo); sk(2, "START MHZ", b, A_START); fmhz(b, na_hi); sk(3, "STOP MHZ", b, A_STOP);
     char m[4] = "M1"; m[1] = (char)('1' + na_amk); sk(4, "MARKER", m, A_MARKER); if (na_mk[na_amk] > 0) fmhz(b, na_mk[na_amk]); else strcpy(b, "AUTO"); sk(5, "MOVE", b, A_MOVE); nsk = 6; break; }
   case SV_SCR_CAL:
-    if (cw.stage == CS_RANGE) { sk(0, "ADD THRU", cw.thru ? "YES" : "NO", A_THRU); SK[0].on = (uint8_t)cw.thru; nsk = 1; }
-    else if (cw.stage == CS_DONE) { sk(0, "NEXT", cw.range == 5 ? "ANALYZER" : "ANTENNA", A_NEXT); sk(1, "ANOTHER", "RANGE", A_ANOTHER); nsk = 2; }
+    if (cw.stage == CS_RANGE) { sk(0, "ADD THRU", cw.thru ? "YES" : "NO", A_THRU); SK[0].on = (uint8_t)cw.thru; sk(1, "ADD ISOLATION", cw.iso ? "YES" : "NO", A_ISO); SK[1].on = (uint8_t)cw.iso; nsk = 2; }
+    else if (cw.stage == CS_DONE) { sk(0, "NEXT", cw.range >= 5 ? "ANALYZER" : "ANTENNA", A_NEXT); sk(1, "ANOTHER", "RANGE", A_ANOTHER); nsk = 2; }
     else { sk(0, "MEASURE", cw.stage == CS_MEASURE ? "BUSY" : "PRESS", A_MEASURE); nsk = 1;
       if (cw.stage == CS_ERROR && cw.seen == SV_STD_LOADFIRST) { nsk = 0; sk(nsk++, "REDO", "PREV STEP", A_REDO); }   /* measuring again cannot help: go back first */
       if (cal_can_force()) sk(nsk++, "USE ANYWAY", "SAVE IT", A_FORCE);
       if (cw.stage != CS_ERROR || cw.seen != SV_STD_LOADFIRST) sk(nsk++, "REDO", "PREV STEP", A_REDO);
       sk(nsk++, "CANCEL", "EXIT", A_CANCEL); }
     break;
-  case SV_SCR_SET: sk(0, "DEFAULTS", "RESTORE", A_DEFAULTS); nsk = 1; break;
+  case SV_SCR_SET: sk(0, "DEFAULTS", "RESTORE", A_DEFAULTS); sk(1, "TOUCH", "CALIBRATE", A_TCAL); nsk = 2; break;
   default: break;
   }
 }
@@ -1252,7 +1451,7 @@ static int main_count(void) {
   switch (scr) {
   case SV_SCR_HOME: return 6;
   case SV_SCR_SCAN: { int idx[NB]; return scan_rows(idx); }
-  case SV_SCR_CAL: return cw.stage == CS_RANGE ? 6 : 0;
+  case SV_SCR_CAL: return cw.stage == CS_RANGE ? 7 : 0;
   case SV_SCR_LOG: { int n = sv_port_log_count(); return n > 9 ? 9 : n; }
   case SV_SCR_SET: return NSET;
   default: return 0;
@@ -1278,13 +1477,13 @@ static float span_f;
 /* The range a Calibrate row covers, as cal_start() would save it. */
 static void cal_lohi(int range, float *lo, float *hi) {
   float blo, bhi; sweep_range(curband(), &blo, &bhi);   /* the band as Antenna Check sweeps it */
-  *lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : blo;
-  *hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : bhi;
+  *lo = range < 4 ? CALR[range].lo : range == 5 ? na_lo : range == 6 ? cu_lo : blo;
+  *hi = range < 4 ? calr_hi(range) : range == 5 ? na_hi : range == 6 ? cu_hi : bhi;
   if (*lo < sv_port_fmin_mhz()) *lo = sv_port_fmin_mhz();
   if (*hi > sv_port_fmax_mhz()) *hi = sv_port_fmax_mhz();
 }
 static int cal_row_misses(int range) {     /* does this row leave out what was just measured? */
-  float lo, hi; if (!have_meas) return 0; cal_lohi(range, &lo, &hi);
+  float lo, hi; if (!have_meas || range == 6) return 0; cal_lohi(range, &lo, &hi);
   return lo > meas_lo + 1e-3f || hi < meas_hi - 1e-3f;
 }
 static int cal_misses(void) {
@@ -1295,10 +1494,11 @@ static int cal_misses(void) {
 static void cal_start(int range) {
   cw.range = range; cw.nsteps = 0;
   cw.steps[cw.nsteps++] = SV_STD_OPEN; cw.steps[cw.nsteps++] = SV_STD_SHORT; cw.steps[cw.nsteps++] = SV_STD_LOAD;
+  if (cw.iso) cw.steps[cw.nsteps++] = SV_STD_ISOLN;
   if (cw.thru) cw.steps[cw.nsteps++] = SV_STD_THRU;
   cal_lohi(range, &cw.lo, &cw.hi);
   cw.i = 0; cw.stage = CS_ATTACH; focus = 0;
-  sv_port_cal_begin(range, cw.lo, cw.hi);
+  sv_port_cal_begin(cal_slot(range), cw.lo, cw.hi);
 }
 static void action(int a) {
   switch (a) {
@@ -1307,17 +1507,18 @@ static void action(int a) {
     if (set.light != SV_LIGHT_NORMAL) set.light = SV_LIGHT_NORMAL; else set.mode = (uint8_t)((set.mode + 1) % SV_PAL_COUNT);
     sv_theme_set(set.mode, set.light); sv_port_save_settings(&set); break;
   case A_SETTINGS: go(SV_SCR_SET, 1); break;
+  case A_TCAL: tc.i = tc.bad = tc.miss = 0; go(SV_SCR_TCAL, 1); break;
   case A_BAND: ov = OV_LIST; list_sel = set.band; break;
   case A_TARGET: { const band_t *b = curband(); keypad("TARGET FREQUENCY", "MHz", &target[set.band], b->lo, b->hi, .001f, .01f, .1f, 3, KP_FREQ); break; }
-  case A_ELEM: keypad(set.ant == 0 ? "LENGTH OF ONE LEG" : "ELEMENT LENGTH", "m", &elem[set.band], .01f, 200, .01f, .1f, 1, 2, KP_LEN); break;
+  case A_ELEM: keypad(set.ant == 0 ? "LENGTH OF ONE LEG" : "ELEMENT LENGTH", "m", &elem[set.band], .01f, 200, set.units == SV_U_MM ? .001f : .01f, .1f, 1, set.units == SV_U_MM ? 3 : 2, KP_LEN); break;
   case A_VIEW: ant_view = (ant_view + 1) % NVIEW; break;
   case A_ANT: set.ant = (uint8_t)((set.ant + 1) % 3); save_set(); break;
   case A_LIMIT: keypad("SWR LIMIT", ": 1", &set.limit, 1.1f, 5, .1f, .5f, 0, 1, KP_PLAIN); break;
-  case A_SAVE: { char nm[24]; if (sv_port_save_s1p(scr == SV_SCR_ANT ? curband()->id : CABLES[set.cable].n, nm, sizeof nm) == 0) { char t[72]; TF(t, "SAVED %1", nm, 0); toast(t); beep(1800, 60); } else toast("SAVE FAILED"); break; }
+  case A_SAVE: { char nm[24]; if (sv_port_save(scr == SV_SCR_ANT ? curband()->id : scr == SV_SCR_FILT ? "FILTER" : CABLES[set.cable].n, scr == SV_SCR_FILT ? 2 : 1, nm, sizeof nm) == 0) { char t[72]; TF(t, "SAVED %1", nm, 0); toast(t); beep(1800, 60); } else toast("SAVE FAILED"); break; }
   case A_CABLE: set.cable = (uint8_t)((set.cable + 1) % NCAB); request(); break;
   case A_SPAN: span_f = (float)cab_span; keypad("DISTANCE SPAN", "m", &span_f, 5, 200, 5, 25, 0, 0, KP_LEN); break;
   case A_CVIEW: cab_view = !cab_view; have_sw = 0; request(); break;
-  case A_UNITS: set.units_ft = !set.units_ft; sv_port_save_settings(&set); break;
+  case A_UNITS: next_units(); sv_port_save_settings(&set); break;
   case A_GROUP: scan_g = (scan_g + 1) % 4; go(SV_SCR_SCAN, 0); break;
   case A_RESCAN: go(SV_SCR_SCAN, 0); break;
   case A_MEAS: na_s21 = !na_s21; if (na_s21) { na_lo = 100; na_hi = 200; } else { na_lo = 1; na_hi = 60; } na_mk[0] = na_mk[1] = na_mk[2] = 0; have_sw = 0; request(); toast(na_s21 ? "CONNECT THE DEVICE PORT 1 TO PORT 2" : "PORT 1 ONLY"); break;
@@ -1326,22 +1527,33 @@ static void action(int a) {
   case A_STOP: keypad("STOP FREQUENCY", "MHz", &na_hi, na_lo + .1f, sv_port_fmax_mhz(), .1f, 1, 10, 3, KP_FREQ); break;
   case A_MARKER: na_amk = (na_amk + 1) % 3; break;
   case A_MOVE: if (have_sw) { if (na_mk[na_amk] <= 0) na_mk[na_amk] = sw.freq_hz[na_mk_idx(na_amk)] / 1e6f; float st = (na_hi - na_lo) / 200; edit("MARKER", "MHz", &na_mk[na_amk], na_lo, na_hi, st, st * 10, 0, 3); } break;
-  case A_THRU: cw.thru = !cw.thru; break;
+  case A_THRU: cw.thru = !cw.thru; if (!cw.thru) cw.iso = 0; break;
+  case A_ISO: cw.iso = !cw.iso; if (cw.iso) cw.thru = 1; break;          /* isolation only matters for S21, which needs the thru */
+  case A_LOG: go(SV_SCR_LOG, 1); break;
+  case A_KIND: fl_want = fl_want == 0 ? SV_F_LP : (fl_want + 1) % SV_F_KINDS; if (have_sw) sv_filter_analyze(&sw, fl_want, &fl); break;
+  case A_FSTART: keypad("START FREQUENCY", "MHz", &fl_lo, sv_port_fmin_mhz(), sv_port_fmax_mhz() - .1f, .1f, 1, 10, 3, KP_FREQ); ed.chain = 1; break;
+  case A_FSTOP: keypad("STOP FREQUENCY", "MHz", &fl_hi, fl_lo + .1f, sv_port_fmax_mhz(), .1f, 1, 10, 3, KP_FREQ); break;
+  case A_ZOOM: filt_zoom(); break;
+  case A_FMARK: if (have_sw) { if (fl_mk <= 0) fl_mk = filt_mark(); float st = (fl_hi - fl_lo) / 200; edit("MARKER", "MHz", &fl_mk, fl_lo, fl_hi, st, st * 10, 0, 3); } break;
   case A_MEASURE: if (cw.stage == CS_ATTACH || cw.stage == CS_ERROR) { cw.stage = CS_MEASURE; cw.pending = 1; cw.force = 0; } break;
   case A_FORCE: if (cal_can_force()) { cw.stage = CS_MEASURE; cw.pending = 1; cw.force = 1; } break;
   case A_REDO: if (cw.i > 0 && cw.stage != CS_MEASURE) { cw.i--; cw.stage = CS_ATTACH; } break;
   case A_CANCEL: back(); break;
-  case A_NEXT: sp = 0; stack[sp++] = SV_SCR_HOME; go(cw.range == 5 ? SV_SCR_NA : SV_SCR_ANT, 0); break;
+  case A_NEXT: sp = 0; stack[sp++] = SV_SCR_HOME; if (cw.range == 6) { na_lo = cu_lo; na_hi = cu_hi; na_mk[0] = na_mk[1] = na_mk[2] = 0; }   /* straight onto what was calibrated */
+    go(cw.range >= 5 ? SV_SCR_NA : SV_SCR_ANT, 0); break;
   case A_ANOTHER: cw.stage = CS_RANGE; break;
-  case A_DEFAULTS: set.mode = 0; set.light = 0; set.units_ft = 0; set.beep = 1; set.enc_rev = 0; set.cable = 0; set.limit = 2; sv_theme_set(0, 0); sv_port_save_settings(&set); toast("DEFAULTS RESTORED"); break;
+  case A_DEFAULTS: set.mode = 0; set.light = 0; set.units = 0; set.pts201 = 0; set.beep = 1; set.enc_rev = 0; set.cable = 0; set.limit = 2; sv_theme_set(0, 0); sv_port_save_settings(&set); toast("DEFAULTS RESTORED"); break;
   }
   dirty_all = 1;
 }
 static void main_act(int i) {
   switch (scr) {
-  case SV_SCR_HOME: { static const int S[6] = {SV_SCR_ANT, SV_SCR_CABLE, SV_SCR_SCAN, SV_SCR_NA, SV_SCR_CAL, SV_SCR_LOG}; go(S[i], 1); break; }
+  case SV_SCR_HOME: { static const int S[6] = {SV_SCR_ANT, SV_SCR_CABLE, SV_SCR_SCAN, SV_SCR_NA, SV_SCR_CAL, SV_SCR_FILT}; go(S[i], 1); break; }
   case SV_SCR_SCAN: { int idx[NB]; scan_rows(idx); set.band = (uint8_t)idx[i]; hold = 0; go(SV_SCR_ANT, 1); break; }
-  case SV_SCR_CAL: if (i < 4 && !calr_ok(i)) toast("ABOVE THIS UNIT'S RANGE"); else cal_start(i); break;
+  case SV_SCR_CAL: if (i < 4 && !calr_ok(i)) toast("ABOVE THIS UNIT'S RANGE"); 
+    else if (i == 6) { keypad("START FREQUENCY", "MHz", &cu_lo, sv_port_fmin_mhz(), sv_port_fmax_mhz() - .1f, .1f, 1, 10, 3, KP_FREQ); ed.chain = 1; }
+    else cal_start(i);
+    break;
   case SV_SCR_SET:
     switch (i) {
     case 0: {                            /* next language; skip any the file does not hold */
@@ -1354,10 +1566,11 @@ static void main_act(int i) {
       set.lang = (uint8_t)sv_lang_current(); dirty_all = 1; break; }
     case 1: set.mode = (uint8_t)((set.mode + 1) % SV_PAL_COUNT); set.light = SV_LIGHT_NORMAL; sv_theme_set(set.mode, set.light); break;
     case 2: set.light = (uint8_t)((set.light + 1) % SV_LIGHT_COUNT); sv_theme_set(set.mode, set.light); break;
-    case 3: set.units_ft = !set.units_ft; break;
+    case 3: next_units(); break;
     case 4: set.cable = (uint8_t)((set.cable + 1) % NCAB); break;
     case 5: set.enc_rev = !set.enc_rev; break;
     case 6: set.beep = !set.beep; break;
+    case 7: set.pts201 = !set.pts201; break;
     default: keypad("SWR LIMIT", ": 1", &set.limit, 1.1f, 5, .1f, .5f, 0, 1, KP_PLAIN); break;
     }
     sv_port_save_settings(&set); break;
@@ -1371,8 +1584,17 @@ static void keypad(const char *title, const char *unit, float *v, float lo, floa
   ed.eb[0] = 0; ed.kf = 10; ed.chain = 0;              /* focus on the 1 key */
   for (int i = 0; i < 3; i++) { ed.un[i] = 0; ed.um[i] = 1; }
   if (kind == KP_FREQ) { ed.un[0] = "kHz"; ed.um[0] = .001f; ed.un[1] = "MHz"; ed.um[1] = 1; }
-  if (kind == KP_LEN) { ed.un[0] = "cm"; ed.um[0] = .01f; ed.un[1] = "m"; ed.um[1] = 1; ed.un[2] = "ft"; ed.um[2] = .3048f; }
+  if (kind == KP_LEN) { ed.un[0] = "cm"; ed.um[0] = .01f; ed.un[1] = "m"; ed.um[1] = 1; ed.un[2] = "ft"; ed.um[2] = .3048f;
+    if (set.units == SV_U_MM) { ed.un[2] = "mm"; ed.um[2] = .001f; } }
   ov = OV_KEYPAD; dirty_all = 1;
+}
+/* A start frequency goes straight on to its stop. */
+static float *stop_of(const float *lo) { return lo == &na_lo ? &na_hi : lo == &fl_lo ? &fl_hi : lo == &cu_lo ? &cu_hi : 0; }
+static void on_to_stop(float was) {
+  float *lo = ed.v, *hi = stop_of(lo), span = was < *hi ? *hi - was : 10, fmax = sv_port_fmax_mhz();
+  if (*hi <= *lo + .05f) *hi = *lo + span > fmax ? fmax : *lo + span;
+  keypad("STOP FREQUENCY", "MHz", hi, *lo + .1f, fmax, .1f, 1, 10, 3, KP_FREQ);
+  ed.chain = 2;                                        /* a cancel here still applies the new start */
 }
 static float kp_parse(const char *t) {
   float v = 0, d = 0;
@@ -1391,6 +1613,7 @@ static void kp_press(int k) {
   if (c == 'C') { ed.eb[0] = 0; dirty_add(D); return; }
   if (c == 'X') { ov = OV_NONE; dirty_all = 1; if (ed.chain == 2) { have_sw = 0; request(); } return; }
   float mul = c == 'E' ? 1 : ed.um[c - 'a'];
+  if (!ed.eb[0] && (ed.v == &cu_lo || ed.v == &cu_hi)) { edit_done(); return; }           /* custom range: keep this one, go on */
   if (!ed.eb[0] || (n == 1 && ed.eb[0] == '.')) { ov = OV_NONE; dirty_all = 1; return; }   /* nothing typed: leave it as it was */
   float v = kp_parse(ed.eb) * mul;
   float eps = (ed.hi - ed.lo) * 1e-6f;
@@ -1400,13 +1623,7 @@ static void kp_press(int k) {
   }
   float q = 1; for (int i = 0; i < ed.dec; i++) q *= 10;
   *ed.v = roundf(v * q) / q;
-  if (ed.chain == 1 && ed.v == &na_lo) {               /* START set: straight on to STOP */
-    float span = ed.orig < na_hi ? na_hi - ed.orig : 10, fmax = sv_port_fmax_mhz();
-    if (na_hi <= na_lo + .05f) na_hi = na_lo + span > fmax ? fmax : na_lo + span;
-    keypad("STOP FREQUENCY", "MHz", &na_hi, na_lo + .1f, fmax, .1f, 1, 10, 3, KP_FREQ);
-    ed.chain = 2;                                      /* a cancel here still applies the new start */
-    return;
-  }
+  if (ed.chain == 1) { on_to_stop(ed.orig); return; }
   edit_done();
 }
 static void kp_move(int a) {
@@ -1415,7 +1632,10 @@ static void kp_move(int a) {
   dirty_add(kp_rect(was)); dirty_add(kp_rect(ed.kf));
 }
 static void edit_done(void) {
+  if (ed.v == &cu_lo) { on_to_stop(ed.orig); return; }
   ov = OV_NONE;
+  if (ed.v == &cu_hi) cal_start(6);
+  if (ed.v == &fl_lo || ed.v == &fl_hi) { fl_back = 0; fl_mk = 0; have_sw = 0; request(); }
   if (ed.v == &span_f) cab_span = (int)span_f;
   if (ed.v == &na_lo || ed.v == &na_hi || ed.v == &span_f) { have_sw = 0; request(); }
   if (ed.v == &set.limit) sv_port_save_settings(&set);
@@ -1439,12 +1659,17 @@ void sv_ui_input(int ev, int a, int b) {
   if (ev == SV_IN_TURN || ev == SV_IN_PRESS) beep(3200, 4);
   static int touch_used;                  /* the landing already pressed a key: drop its lift */
   if (ev == SV_IN_TOUCH_DOWN) {
+    touch_used = 0;
     if (ov == OV_KEYPAD)
-      for (int k = 0; k < NKP; k++) { if (!kp_vis(k)) continue; sv_rect_t r = kp_rect(k);
-        if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { int was = ed.kf; ed.kf = k; dirty_add(kp_rect(was)); dirty_add(r); beep(3200, 4); touch_used = 1; kp_press(k); return; } }
+    { int d = NEAR, k = hit(kp_hit, NKP, a, b, &d);
+      if (k >= 0) { int was = ed.kf; ed.kf = k; dirty_add(kp_rect(was)); dirty_add(kp_rect(k)); beep(3200, 4); touch_used = 1; kp_press(k); return; } }
     return;
   }
   if (ev == SV_IN_TOUCH && touch_used) { touch_used = 0; return; }
+  if (scr == SV_SCR_TCAL) {
+    if (ev == SV_IN_TOUCH) tcal_tap(); else if (ev == SV_IN_PRESS || ev == SV_IN_BACK) back(); else if (ev == SV_IN_HOME) home();
+    return;
+  }
   if (ov == OV_EDIT) {
     if (ev == SV_IN_TURN) { float v = *ed.v + a * ed.steps[ed.si]; v = v < ed.lo ? ed.lo : v > ed.hi ? ed.hi : v; *ed.v = roundf(v / ed.steps[ed.si]) * ed.steps[ed.si]; dirty_all = 1; return; }
     if (ev == SV_IN_RUN) { ed.si = (ed.si + 1) % ed.nsteps; dirty_all = 1; return; }
@@ -1455,16 +1680,16 @@ void sv_ui_input(int ev, int a, int b) {
     if (ev == SV_IN_PRESS) { kp_press(ed.kf); return; }
     if (ev == SV_IN_RUN) { ov = OV_EDIT; dirty_all = 1; return; }          /* double press: the dial */
     if (ev == SV_IN_TOUCH) {
-      for (int k = 0; k < NKP; k++) { if (!kp_vis(k)) continue; sv_rect_t r = kp_rect(k);
-        if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { int was = ed.kf; ed.kf = k; dirty_add(kp_rect(was)); dirty_add(r); kp_press(k); return; } }
-      if (b >= HINT_Y) { if (a > 600 && a < 680) back(); else if (a >= 680 && a < 740) home(); else if (a >= 740) { ov = OV_EDIT; dirty_all = 1; } }
+      int d = NEAR, k = hit(kp_hit, NKP, a, b, &d);
+      if (k >= 0) { int was = ed.kf; ed.kf = k; dirty_add(kp_rect(was)); dirty_add(kp_rect(k)); kp_press(k); return; }
+      k = bar_hit(a, b); if (k == 0) back(); else if (k == 1) home(); else if (k == 2) { ov = OV_EDIT; dirty_all = 1; }
       return;
     }
   }
   if (ov == OV_LIST) {
     if (ev == SV_IN_TURN) { list_sel += a > 0 ? 1 : -1; if (list_sel < 0) list_sel = 0; if (list_sel >= NB) list_sel = NB - 1; dirty_all = 1; return; }
     if (ev == SV_IN_TOUCH) { int s = list_sel - 4; if (s > NB - 9) s = NB - 9; if (s < 0) s = 0;
-      for (int k = 0; k < 9; k++) { sv_rect_t q = list_row(k); if (a >= q.x && a < q.x + q.w && b >= q.y && b < q.y + q.h) { list_sel = s + k; ev = SV_IN_PRESS; } } }
+      int d = NEAR, k = hit(list_row, 9, a, b, &d); if (k >= 0) { list_sel = s + k; ev = SV_IN_PRESS; } }
     if (ev == SV_IN_PRESS && !band_ok(list_sel)) { toast("ABOVE THIS UNIT'S RANGE"); return; }
     if (ev == SV_IN_PRESS) { set.band = (uint8_t)list_sel; ov = OV_NONE; hold = 0; have_sw = 0; request(); save_set(); dirty_all = 1;
       if (BANDS[set.band].hi > HARM5_MHZ) toast("ABOVE 810 MHZ: 5TH HARMONIC, LESS SIGNAL");
@@ -1481,17 +1706,19 @@ void sv_ui_input(int ev, int a, int b) {
   case SV_IN_PRESS: { int m = main_count(); if (focus < m) main_act(focus); else if (focus - m < nsk) action(SK[focus - m].act); break; }
   case SV_IN_BACK: back(); break;
   case SV_IN_HOME: home(); break;
-  case SV_IN_RUN: if (scr == SV_SCR_ANT || scr == SV_SCR_CABLE || scr == SV_SCR_NA) { hold = !hold; sv_port_pause(hold); toast(hold ? "SWEEP HELD" : "SWEEP RUNNING"); } break;
+  case SV_IN_RUN: if (is_meas()) { hold = !hold; sv_port_pause(hold); toast(hold ? "SWEEP HELD" : "SWEEP RUNNING"); } break;
   case SV_IN_TOUCH: {
-    if (b >= HINT_Y) { if (a > 600 && a < 680) back(); else if (a >= 680 && a < 740) home(); else if (a >= 740) sv_ui_input(SV_IN_RUN, 0, 0); return; }
-    for (int i = 0; i < nsk; i++) { sv_rect_t r = sk_rect(i); if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) { focus = main_count() + i; action(SK[i].act); return; } }
-    int m = main_count();
-    for (int i = 0; i < m; i++) { sv_rect_t r = main_rect(i); if (a >= r.x && a < r.x + r.w && b >= r.y && b < r.y + r.h) {
-      if (scr == SV_SCR_CAL && cw.stage == CS_RANGE && cal_armed != i) {   /* first tap picks the row, the second starts it */
-        int was = focus; focus = i; cal_armed = i; dirty_focus(was); dirty_focus(i);
-        if (cal_row_misses(i)) toast("DOES NOT COVER YOUR LAST SWEEP");
-        return; }
-      focus = i; main_act(i); return; } }
+    int bar = bar_hit(a, b), on = 1;           /* a tap right on a tile or a row is for that */
+    if (bar >= 0 && (b >= HINT_Y - 4 || hit(main_rect, main_count(), a, b, &on) < 0)) { if (bar == 0) back(); else if (bar == 1) home(); else sv_ui_input(SV_IN_RUN, 0, 0); return; }
+    if (b >= HINT_Y - 4) return;
+    int m = main_count(), d = NEAR, i = hit(main_rect, m, a, b, &d), k = hit(sk_rect, nsk, a, b, &d);   /* k only when it is nearer */
+    if (k >= 0) { focus = m + k; action(SK[k].act); return; }
+    if (i < 0) return;
+    if (scr == SV_SCR_CAL && cw.stage == CS_RANGE && cal_armed != i) {   /* first tap picks the row, the second starts it */
+      int was = focus; focus = i; cal_armed = i; dirty_focus(was); dirty_focus(i);
+      if (cal_row_misses(i)) toast("DOES NOT COVER YOUR LAST SWEEP");
+      return; }
+    focus = i; main_act(i);
     break; }
   }
 }
@@ -1502,6 +1729,7 @@ void sv_ui_on_sweep(const sv_sweep_t *s) {
   sw = *s; have_sw = 1;
   switch (scr) {
   case SV_SCR_ANT: ant_update(); break;
+  case SV_SCR_FILT: sv_filter_analyze(&sw, fl_want, &fl); break;
   case SV_SCR_CABLE:
     if (!cab_view) { float vf = CABLES[set.cable].vf; sv_dtf(&sw, vf, (float)cab_span, dtf_db);
       dtf_res = 299.792458f * vf / (2 * (sw.freq_hz[sw.n - 1] - sw.freq_hz[0]) / 1e6f);
@@ -1518,7 +1746,7 @@ void sv_ui_on_sweep(const sv_sweep_t *s) {
   static int8_t was_cal = -1; static int8_t was_scr = -1;
   int same = was_cal == s->calibrated && was_scr == scr;   /* the status bar shows the cal state */
   was_cal = (int8_t)s->calibrated; was_scr = (int8_t)scr;
-  if ((scr == SV_SCR_ANT || scr == SV_SCR_CABLE || scr == SV_SCR_NA) && !ov && same) dirty_add(R(0, MAIN_Y, 646, MAIN_H));
+  if ((is_meas()) && !ov && same) dirty_add(R(0, MAIN_Y, 646, MAIN_H));
   else dirty_all = 1;
 }
 
@@ -1538,7 +1766,7 @@ void sv_ui_service(void) {
     int seen = sv_port_cal_measure(cw.steps[cw.i], cw.force);
     if (seen != cw.steps[cw.i]) { cw.stage = CS_ERROR; cw.seen = seen; beep(400, 220); }
     else { beep(1800, 40); cw.i++;
-      if (cw.i >= cw.nsteps) { sv_port_cal_finish(cw.range); cw.stage = CS_DONE; beep(2200, 120); }
+      if (cw.i >= cw.nsteps) { sv_port_cal_finish(cal_slot(cw.range)); cw.stage = CS_DONE; beep(2200, 120); }
       else cw.stage = CS_ATTACH; }
     dirty_all = 1;
   }
@@ -1556,9 +1784,11 @@ void sv_ui_service(void) {
   if (!dirty_all && !dirty_some) return;
   soft_fill();
   if (focus >= nfocus()) focus = 0;
+  static int view_was; int view = scr | ov << 5 | cw.stage << 9, moved = view != view_was; view_was = view;
   if (dirty_all) sv_paint_region(R(0, 0, SV_LCD_W, SV_LCD_H), paint_all);
   else for (int i = 0; i < dirty_some; i++) sv_paint_region(dirty_r[i], paint_all);
   dirty_all = 0; dirty_some = 0;
+  if (moved) sv_port_touch_drop();          /* a second tap meant for the screen before must not press a key on this one */
 }
 void sv_ui_redraw_all(void) { dirty_all = 1; }
 void sv_ui_diag_changed(void) { if (scr == SV_SCR_SET) dirty_add(DIAG_R); }
@@ -1576,7 +1806,9 @@ void sv_ui_init(void) {
   for (int i = 0; i < NB; i++) { float c = (BANDS[i].lo + BANDS[i].hi) / 2; target[i] = c; elem[i] = 71.3f / c; }
   target[5] = 14.25f; elem[5] = 5.0f;
   if (set.ant > 2) set.ant = 0;
-  if (set.elem_cm >= 1 && set.elem_cm <= 20000) elem[set.band] = set.elem_cm / 100.f;
+  if (set.elem_mm >= 1 && set.elem_mm <= 200000) elem[set.band] = set.elem_mm / 1000.f;
+  if (set.units >= SV_UNITS) set.units = 0;
+  if (set.pts201 > 1) set.pts201 = 0;
   { float t = set.target_khz / 1000.f; if (t >= BANDS[set.band].lo && t <= BANDS[set.band].hi) target[set.band] = t; }
   scr = SV_SCR_BOOT; dirty_all = 1;
 }

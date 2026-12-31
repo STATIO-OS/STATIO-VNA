@@ -1,6 +1,8 @@
 # Manuale d’uso di STATIO VNA
 
-Per STATIO VNA 1.4.9 sul DeepVNA 101 (hardware 3.2).
+Per STATIO VNA 1.5.0 sul DeepVNA 101 (hardware 3.2).
+
+> **Quanti punti?** Lo schermo mostra 101 punti per scansione, o 201 se lo si sceglie nelle Impostazioni. Via USB, un computer può chiedere **fino a 1001 punti** per scansione con il comando `scan`. Vedere la sezione 15.
 
 Questo manuale spiega che cosa fare, che cosa si deve vedere mentre lo si fa e che cosa significa se si vede altro. Seguire una volta le sezioni da 1 a 5. Poi andare direttamente al lavoro che serve.
 
@@ -20,12 +22,12 @@ Le schermate di questo manuale sono disegnate dal codice di interfaccia del firm
 6. [Controllare un’antenna (ANTENNA)](#6-controllare-unantenna-antenna)
 7. [Prova dei cavi](#7-prova-dei-cavi)
 8. [Scansione delle bande](#8-scansione-delle-bande)
-9. [Analizzatore](#9-analizzatore)
+9. [Analizzatore](#9-analizzatore), [Test filtro](#test-filtro)
 10. [Salvare i risultati e copiarli](#10-salvare-i-risultati-e-copiarli)
 11. [Impostazioni](#11-impostazioni)
 12. [Tutti i messaggi e che cosa fare](#12-tutti-i-messaggi-e-che-cosa-fare)
 13. [Soluzione dei problemi](#13-soluzione-dei-problemi)
-14. [Limiti noti della 1.4.9](#14-limiti-noti-della-149)
+14. [Limiti noti della 1.5.0](#14-limiti-noti-della-150)
 15. [Riferimenti](#15-riferimenti)
 16. [Scheda rapida](#16-scheda-rapida)
 
@@ -40,7 +42,7 @@ Le schermate di questo manuale sono disegnate dal codice di interfaccia del firm
 | Parte | A che cosa serve |
 |---|---|
 | PORTA 1 | Invia il segnale di prova e ascolta ciò che torna. Tutti i lavori su antenne e cavi usano solo questa porta. |
-| PORTA 2 | Ascolta ciò che passa attraverso. Si usa solo per S21 in ANALIZZATORE: filtri, attenuatori e amplificatori con attenuazione sufficiente. |
+| PORTA 2 | Ascolta ciò che passa attraverso. Serve solo per S21, in TEST FILTRO e nell’Analizzatore: filtri, attenuatori e amplificatori con attenuazione sufficiente. |
 | Manopola | Girare, premere, tenere premuto. Fa tutto quello che fa il touch screen. |
 | Touch screen | Toccare un riquadro, una riga o un tasto. I tasti del tastierino rispondono appena si toccano. Tutto il resto risponde quando si alza il dito. |
 | Interruttore | Accende e spegne. |
@@ -72,7 +74,7 @@ STATIO VNA conserva impostazioni e calibrazioni in una propria parte della memor
 | 4 | Copiare `update.bin` e `STATIO.LNG` nella cartella principale di quel disco. Copiarli entrambi a ogni aggiornamento. | La copia termina. |
 | 5 | Espellere il disco dal computer. | Il disco scompare. |
 | 6 | Spegnere e riaccendere. | Schermo scuro per un momento, il simbolo STATIO per circa 2.5 secondi, poi la schermata iniziale. |
-| 7 | Girare fino a SETTINGS e premere. Nella riga LANGUAGE, premere finché si legge ITALIANO. | La riga in basso dice FIRMWARE, STATIO VNA 1.4.9. |
+| 7 | Girare fino a SETTINGS e premere. Nella riga LANGUAGE, premere finché si legge ITALIANO. | La riga in basso dice FIRMWARE, STATIO VNA 1.5.0. |
 
 **Se non compare nessun disco:** la manopola non era premuta prima dell’accensione, oppure il cavo serve solo per la ricarica. Riprovare con un altro cavo.
 
@@ -117,9 +119,10 @@ Prima di ogni altra cosa, fare questi tre passi:
 | 3 | Un riquadro non selezionato. Toccarlo per aprirlo subito. |
 | 4 | **RIPRENDI.** Apre ANTENNA sull’ultima banda usata. |
 | 5 | **SCHERMO.** Ogni pressione passa alla tavolozza successiva. Da NOTTE o SOLE, la prima pressione torna alla luce normale. |
-| 6 | **IMPOSTAZIONI.** |
+| 6 | **REGISTRO.** I nomi dei file salvati (sezione 10). |
 | 7 | **La riga di aiuto.** Dice sempre che cosa fa la manopola in quel momento. |
 | 8 | **INDIETRO, HOME e PAUSA.** Si toccano. PAUSA compare solo nelle schermate di misura. |
+| 9 | **IMPOSTAZIONI.** Sempre l’ultimo tasto (sezione 11). |
 
 ### La manopola
 
@@ -177,12 +180,17 @@ La calibrazione insegna all’analizzatore come appaiono un aperto, un corto e 5
 | 23CM | da 1200 a 1350 MHz | 23 cm |
 | SOLO QUESTA BANDA | La banda scelta in ANTENNA, più il margine misurato ai due lati | La lettura d’antenna più precisa su una sola banda |
 | QUESTA SCANSIONE | L’inizio e la fine impostati in ANALIZZATORE | TEST CAVO, e tutto ciò che non rientra nelle altre gamme |
+| GAMMA LIBERA | Un inizio e una fine scritti da voi | Qualsiasi gamma che le altre non coprono |
 
 Ogni gamma salvata viene usata per tutte le scansioni che ci stanno dentro. Se ne va bene più di una, l’analizzatore prende la più stretta. Non occorre scegliere.
 
 **SOLO QUESTA BANDA** segue la banda scelta in ANTENNA. Scegliere prima lì la banda, poi calibrare. La riga mostra la gamma che coprirà: per 20M, da 13.830 a 14.520 MHz. Dopo, in alto in ANTENNA si legge CAL 20M. Conserva una sola banda alla volta, quindi rifarla su un’altra banda sostituisce la prima.
 
+**GAMMA LIBERA** chiede l’inizio, poi la fine, e passa subito all’aperto. Scegliere numeri un po’ più larghi di ciò che si vuole misurare. Dopo il salvataggio, AVANTI apre l’Analizzatore su quella gamma. GAMMA LIBERA e QUESTA SCANSIONE usano lo stesso posto in memoria: fare l’una sostituisce l’altra.
+
 > **Si arriva dalla 1.4.3 o precedente?** Una calibrazione SOLO QUESTA BANDA fatta con una versione più vecchia si ferma ai bordi della banda e non copre la scansione. Rifarla una volta. Le altre gamme salvate non sono toccate da questa modifica.
+
+> **Si aggiorna dalla 1.4.9 o precedente?** Se si è calibrato con AGGIUNGI PASSANTE su SÌ, rifare quella calibrazione una volta. Le versioni precedenti potevano mostrare la perdita attraverso un dispositivo con un errore fino a circa 1 dB. Le letture di antenne e cavi non cambiano.
 
 ### Dove calibrare
 
@@ -195,7 +203,7 @@ Se il pezzo di calibrazione e il cavo non si accoppiano, usare l’adattatore fe
 
 ### Passo per passo
 
-Aprire CALIBRARE dalla schermata iniziale. Lasciare AGGIUNGI PASSANTE su NO, a meno che si voglia misurare S21 (vedere più avanti). Poi avviare una gamma:
+Aprire CALIBRARE dalla Home. Lasciare AGGIUNGI PASSANTE e AGGIUNGI ISOL. su NO, a meno di voler misurare S21 (vedere più avanti). Poi avviare una gamma:
 
 - **Con la manopola:** girare fino alla gamma e premere.
 - **Con il dito:** toccare la gamma una volta per evidenziarla, controllare che sia quella voluta e toccarla di nuovo per cominciare.
@@ -278,10 +286,10 @@ Un rifiuto significa quasi sempre che è ancora montato il pezzo precedente, che
 
 Controlla anche il primo pezzo. Un corto o un carico al passo APERTO viene rifiutato. Una porta senza nulla montato appare quasi uguale all’aperto, quindi l’analizzatore non può dire se ci si è dimenticati di montarlo. **Guardare prima di premere.**
 
-Qui possono comparire altri due messaggi, per ora in inglese:
+Qui possono comparire altri due messaggi:
 
-- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (controllare il carico, non è 50 ohm dappertutto). Il carico va bene in quasi tutta la gamma e male vicino alle frequenze indicate. Stringerlo o provarne un altro. Se si sceglie USA COMUNQUE, non fidarsi delle letture vicino a quelle frequenze.
-- **WRONG STANDARD IN STEP 1** (standard errato al passo 1). Al passo APERTO era montato il carico. Premere la manopola per tornare indietro e rifare quel passo.
+- **CONTROLLA IL CARICO, NON OVUNQUE 50 OHM.** Il carico va bene in quasi tutta la gamma e male vicino alle frequenze indicate. Stringerlo o provarne un altro. Se si sceglie USA COMUNQUE, non fidarsi delle letture vicino a quelle frequenze.
+- **STANDARD ERRATO AL PASSO 1.** Al passo APERTO era montato il carico. Premere la manopola per tornare indietro e rifare quel passo.
 
 ### Verificare che abbia funzionato
 
@@ -295,6 +303,12 @@ Se il carico non dà una lettura vicina a 1.00, calibrare di nuovo.
 ### Calibrare per S21
 
 Mettere AGGIUNGI PASSANTE su SÌ prima di scegliere la gamma. Si ha un quarto passo, PASSANTE, CAVO DALLA PORTA 1 ALLA 2: unire le due porte con i cavi e gli adattatori che si useranno nella prova. Se si ha un secondo carico da 50 ohm, metterlo sulla porta 2 durante il passo CARICO. Altrimenti lasciare vuota la porta 2.
+
+**AGGIUNGI ISOL.** serve per letture molto basse, per esempio quanto blocca un filtro. Misura il piccolo segnale che passa dalla porta 1 alla porta 2 dentro l’analizzatore e lo toglie da ogni lettura S21. Attivandolo si attiva anche AGGIUNGI PASSANTE, e dopo CARICO compare un passo in più, ISOLAMENTO: mettere un carico da 50 ohm su ogni porta. Se ce n’è uno solo, lasciarlo sulla porta 1 e lasciare vuota la porta 2. Per uno sguardo veloce a un filtro si può lasciare spento.
+
+![ISOLAMENTO](images/manual/cal-isolation.png)
+
+*Il passo di isolamento, con un carico su ogni porta.*
 
 ### Quando rifarla
 
@@ -367,7 +381,7 @@ Premere VISTA per passare dall’uno all’altro.
 | CORTO, rosso | Il centrale e la calza si toccano | Cercare un filo della calza fuori posto in un connettore, o acqua nella linea. Alcune antenne sono un corto in continua per progetto, ma non devono apparire in corto sulla propria banda. |
 | RISPOSTA PIATTA, giallo | Quasi lo stesso ROS basso dappertutto | Normale con un carico fittizio. Con un’antenna, sospettare una linea con molte perdite. |
 | NON CAL, giallo | Nessuna calibrazione salvata copre questa scansione | Calibrare la gamma che contiene questa banda |
-| BAD CAL, rosso | Una lettura che nessuna antenna può dare | Rifare la calibrazione controllando ogni pezzo |
+| CAL ERRATA, rosso | Una lettura che nessuna antenna può dare | Rifare la calibrazione controllando ogni pezzo |
 
 | | |
 |---|---|
@@ -469,6 +483,8 @@ Le gamme standard non coprono le scansioni di TEST CAVO. Usare QUESTA SCANSIONE.
 1. In ANALIZZATORE, impostare INIZIO MHZ a 1 MHz e FINE MHZ a 500 MHz.
 2. Aprire CALIBRARE, scegliere QUESTA SCANSIONE ed eseguire aperto, corto e carico.
 
+GAMMA LIBERA fa lo stesso senza passare dall’Analizzatore: sceglierla in CALIBRARE e scrivere 1 MHz, poi 500 MHz.
+
 Questo copre PERDITA, e copre GUASTI con un tratto di 25 metri o più su qualsiasi cavo dell’elenco. Con tratti più corti la scansione sale di più. Impostare FINE MHZ almeno al valore di questa tabella:
 
 | Tratto | RG-58, RG-213 | RG-316 | RG-8X | LMR-240 | LMR-400 | 1/2 Heliax |
@@ -481,7 +497,7 @@ Questo copre PERDITA, e copre GUASTI con un tratto di 25 metri o più su qualsia
 
 *FINE MHZ, in MHz.*
 
-**Fino ad allora qui è normale vedere NON CAL.** L’etichetta in alto segue la scansione del cavo sullo schermo e, con tratti normali, nessuna gamma standard la copre. Quando QUESTA SCANSIONE la copre, l’etichetta dice CAL QUESTA SCANSIONE. Se torna NON CAL dopo aver cambiato TRATTO, CAVO o VISTA, la nuova scansione sale più in alto della calibrazione.
+**Fino ad allora qui è normale vedere NON CAL.** L’etichetta in alto segue la scansione del cavo sullo schermo e, con tratti normali, nessuna gamma standard la copre. Quando QUESTA SCANSIONE la copre, l’etichetta dice CAL QUESTA SCANSIONE. Se torna NON CAL dopo aver cambiato TRATTO, CAVO o VISTA, la nuova scansione sale più in alto della calibrazione. Indica CAL GAMMA LIBERA se la gamma è stata scritta, o se nel frattempo l’inizio o la fine dell’Analizzatore sono cambiati.
 
 La distanza di un guasto è utile anche senza calibrazione. La perdita no.
 
@@ -566,16 +582,44 @@ Un’etichetta gialla indica la 5ª armonica. L’analizzatore lavora con un seg
 
 INIZIO MHZ, FINE MHZ e i marker tornano ai valori iniziali allo spegnimento.
 
+### Test filtro
+
+Risponde a una domanda: che cosa lascia passare questo filtro e che cosa blocca? Aprirlo con il riquadro TEST FILTRO nella Home.
+
+1. Calibrare una gamma che contenga il filtro, con AGGIUNGI PASSANTE su SÌ (sezione 5).
+2. Collegare il filtro tra la porta 1 e la porta 2.
+3. Impostare INIZIO MHZ e FINE MHZ abbastanza larghi da mostrare ciò che passa e ciò che è bloccato. All’inizio sono 1 e 60 MHz.
+4. Leggere il nome del filtro, poi i numeri sotto.
+5. Premere ZOOM per adattare il grafico al filtro. Premere di nuovo per tornare.
+
+![Test filtro](images/manual/filter-check.png)
+
+*Un filtro passa banda per i 2 metri. La curva chiara è S21, ciò che passa. Quella sottile è S11, ciò che torna.*
+
+| Lettura | Che cosa indica |
+|---|---|
+| dB PERDITA MINIMA | La perdita dove passa meglio. Verde fino a 1 dB, giallo fino a 3 dB, rosso oltre. |
+| INFERIORE MHz, SUPERIORE MHz, TAGLIO MHz | Dove perde 3 dB più che nel punto migliore |
+| LARGHEZZA MHz, CENTRO MHz | La distanza fra i due bordi e il punto di mezzo |
+| -20 dB A, LARGH. 20 dB | Dove blocca il 99 per cento della potenza |
+| A 2X TAGLIO, A METÀ TAGLIO | Di quanto è sceso al doppio del taglio (passa basso) o alla metà (passa alto) |
+| FONDO A, PROFONDITÀ | Per un notch: dove blocca di più e di quanto |
+| ROS AL MARKER | L’adattamento visto dalla radio. Con MARKER si legge qualsiasi frequenza. |
+
+L’analizzatore capisce da solo se il filtro è PASSA BASSO, PASSA ALTO, PASSA BANDA o NOTCH. Se sbaglia, di solito perché la scansione mostra solo una parte del filtro, scegliere a mano TIPO DI FILTRO.
+
+SALVA scrive un file `.s2p` con S11 e S21. L’analizzatore misura in una sola direzione, quindi S12 e S22 nel file sono zeri.
+
 ## 10. Salvare i risultati e copiarli
 
-ANTENNA e TEST CAVO hanno un tasto SALVA. ANALIZZATORE no.
+ANTENNA, TEST CAVO e TEST FILTRO hanno il tasto SALVA. L’Analizzatore no.
 
 1. Premere SALVA. Si vede SALVATO e un nome, per esempio SALVATO ANT-20M-004. Anche i risultati dei cavi cominciano con ANT, seguito dal tipo di cavo. I caratteri non ammessi in un nome di file diventano un trattino, quindi 1/2 HELIAX si salva come ANT-1-2-HELI-005.
 2. Aprire REGISTRO dalla schermata iniziale per vedere i nomi dei file salvati. L’elenco mostra i primi nove. È solo un elenco. Premere una riga non fa nulla.
 
 ![Salvare i risultati e copiarli](images/manual/saved.png)
 
-Per copiare i file su un computer, seguire gli stessi passi di un aggiornamento: spegnere, collegare l’USB-C, tenere premuta la manopola e accendere. I file `.s1p` sono sul disco. Sono normali file Touchstone, che la maggior parte dei programmi per analizzatori e antenne sa aprire, e contengono l’intera scansione: 101 punti di S11.
+Per copiare i file su un computer, seguire gli stessi passi di un aggiornamento: spegnere, collegare l’USB-C, tenere premuta la manopola e accendere. I file `.s1p` sono sul disco. Sono normali file Touchstone, che la maggior parte dei programmi per analizzatori e antenne sa aprire, e contengono l’intera scansione: 101 o 201 punti di S11.
 
 **Annotare che cosa si è misurato.** L’analizzatore non mette data, ora o note nel file.
 
@@ -592,18 +636,25 @@ Premere una riga per cambiarla. Ogni modifica viene salvata subito.
 | LINGUA | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Tutte tranne l’inglese richiedono `STATIO.LNG` sul disco |
 | COLORI | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Cambia solo l’aspetto |
 | LUCE | NORMALE, NOTTE, SOLE | NOTTE è rosso tenue e conserva la visione notturna. SOLE è nero su bianco, per la luce forte. |
-| UNITÀ | METRI, PIEDI | Lunghezze e distanze |
+| UNITÀ | METRI, CM, MM, PIEDI | Lunghezze e distanze. Con MM, TEST CAVO mostra i centimetri, perché non distingue di meglio. |
 | CAVO PREDEFINITO | Sette tipi | È la stessa scelta di CAVO in TEST CAVO |
 | VERSO MANOPOLA | NORMALE, INVERTITO | Se l’evidenziazione si muove al contrario |
 | BIP TASTI | SÌ, NO | |
+| PUNTI | 101, 201 | 201 dà più dettaglio e ogni scansione dura il doppio. La SCANSIONE BANDE usa sempre 101. Via USB si arriva a 1001 (sezione 15). |
 | LIMITE ROS | da 1.1 a 5.0 | Il confine fra promosso e bocciato. È lo stesso limite in tutte le schermate. |
 
-PREDEFINITI ripristina colori, luce, unità, cavo, manopola, bip e limite. Non tocca la lingua né le calibrazioni.
+PREDEFINITI ripristina colori, luce, unità, cavo, manopola, bip, punti e limite. Non tocca la lingua né le calibrazioni.
 
 | | |
 |---|---|
 | ![NOTTE](images/manual/night.png) | ![SOLE](images/manual/sun.png) |
 | *NOTTE* | *SOLE* |
+
+### Calibrazione del tocco
+
+Da fare se il tocco cade accanto al tasto voluto. Aprire le Impostazioni, premere TOCCO, CALIBRARE e toccare il centro di ognuna delle quattro croci con un pennino, o con la punta del dito se non lo si ha. Il pennino è più preciso. Poi toccare una quinta croce per verificare. Se un tocco è fuori posto, lo schermo richiede solo quella croce. Nulla cambia finché quest’ultimo tocco non cade nel punto giusto. Premere la manopola per uscire senza salvare. Se il tocco è molto spostato, si può arrivare a TOCCO, CALIBRARE anche con la manopola.
+
+![Calibrazione del tocco](images/manual/touch-calibration.png)
 
 ### Il pannello a destra
 
@@ -643,9 +694,12 @@ Se qualcosa non va, annotare l’intera riga e includerla quando si segnala il p
 | RISPOSTA PIATTA | ROS basso dappertutto | Normale con un carico fittizio |
 | VERIFICARE, Nessun minimo utile | Aperto, corto, piatta, un ROS minimo oltre 10 o una lettura impossibile: non c’è nulla da consigliare | Controllare cavo, punto di alimentazione e banda |
 | TAGLIA, ALLUNGA, RIENTRA o ESTENDI e una lunghezza | La modifica che porta il minimo sulla frequenza obiettivo | Vedere "Regolare l’antenna" nella sezione 6 |
-| BAD CAL, Impossible reading | Una lettura che nessuna antenna può dare | Rifare la calibrazione (sezione 5) |
+| SENZA PASSANTE | TEST FILTRO: questa gamma è stata calibrata senza passante, quindi la perdita non è esatta | Calibrare la gamma con AGGIUNGI PASSANTE su SÌ (sezione 5) |
+| NESSUN SEGNALE | TEST FILTRO: dalla porta 1 non arriva nulla alla porta 2 | Collegare il filtro, o allargare la scansione fino alla parte che lascia passare |
+| NESSUN TAGLIO | TEST FILTRO: tutta la scansione passa più o meno allo stesso modo | Allargare INIZIO MHZ e FINE MHZ. Normale con solo un cavo fra le porte. |
+| CAL ERRATA, Lettura impossibile | Una lettura che nessuna antenna può dare | Rifare la calibrazione (sezione 5) |
 | STANDARD ERRATO, ATTESO ... | Il pezzo sulla porta non sembra quello giusto | Cambiarlo o stringerlo, poi premere MISURA |
-| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | Il carico non va bene in una parte della gamma | Stringerlo o provarne un altro (sezione 5) |
+| CONTROLLA IL CARICO, NON OVUNQUE 50 OHM | Il carico non va bene in una parte della gamma | Stringerlo o provarne un altro (sezione 5) |
 | CALIBRAZIONE ANNULLATA | Si è usciti prima della fine | Non è stato salvato nulla. Ricominciare. |
 | CALIBRAZIONE SALVATA | Fatto | Verificarla con il carico (sezione 5) |
 | VECCHIA, RIPETI | QUESTA SCANSIONE è stata salvata per una gamma che non copre più quella di ANALIZZATORE | Normale dopo aver cambiato INIZIO MHZ o FINE MHZ, o dopo uno spegnimento. La vecchia vale ancora per le scansioni che ci stanno dentro. |
@@ -672,14 +726,14 @@ Se qualcosa non va, annotare l’intera riga e includerla quando si segnala il p
 | La calibrazione rifiuta un pezzo | Stringere il pezzo. Controllare di aver tolto il precedente. Usare RIPETI per rimisurare l’aperto. |
 | SALVATAGGIO NON RIUSCITO | Il disco può essere pieno. Copiare i file, cancellarli e salvare di nuovo. |
 | La lingua non cambia | Copiare di nuovo `STATIO.LNG`, espellere il disco e riavviare |
-| Il tocco cade nel punto sbagliato | Usare la manopola. Fa tutto. |
+| Il tocco cade nel punto sbagliato | Impostazioni, TOCCO, CALIBRARE (sezione 11). Nel frattempo usare la manopola. Fa tutto. |
 | La manopola va al contrario | IMPOSTAZIONI, VERSO MANOPOLA |
 | La batteria mostra due trattini | Manca la lettura. L’analizzatore funziona lo stesso. Riavviarlo. |
 | L’analizzatore non si avvia dopo un aggiornamento | Copiare di nuovo il file come nella sezione 2, o tornare al firmware di fabbrica |
 
 Non funziona ancora? Aprire un [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Indicare la versione, la riga VERIFICA HARDWARE, che cosa era collegato, che cosa si è fatto e che cosa si è visto. Una foto dello schermo è l’aiuto migliore.
 
-## 14. Limiti noti della 1.4.9
+## 14. Limiti noti della 1.5.0
 
 | Limite | Che cosa fare |
 |---|---|
@@ -687,10 +741,10 @@ Non funziona ancora? Aprire un [issue](https://github.com/STATIO-OS/STATIO-VNA/i
 | L’etichetta alla fine di una scansione VHF/UHF o SERVIZI dice NON CAL | Aprire la banda in ANTENNA e leggere lì l’etichetta |
 | SOLO QUESTA BANDA conserva una sola banda alla volta | Usare HF COMPLETA o un’altra gamma completa per coprirne diverse |
 | REGISTRO mostra nove nomi e nessun dettaglio | Leggere i file su un computer |
-| 101 punti sullo schermo | Restringere la scansione per vedere i dettagli |
+| GAMMA LIBERA e QUESTA SCANSIONE usano lo stesso posto in memoria | Resta l’ultima fatta |
+| 101 o 201 punti sullo schermo | Restringere la scansione per vedere i dettagli, o leggere fino a 1001 punti via USB (sezione 15) |
 | Sopra 810 MHz c’è meno segnale, e le letture sono ancora in fase di confronto con il firmware di fabbrica | Considerarle indicative |
 | Calibrazioni e file salvati non hanno data | Prendere nota |
-| Alcuni messaggi nuovi della 1.4.9, come CHECK THE LOAD e BAD CAL, compaiono in inglese | Il significato è nelle sezioni 5 e 12 |
 
 ## 15. Riferimenti
 
@@ -739,10 +793,10 @@ L’analizzatore usa questi stessi valori per l’impostazione CAVO. Se il valor
 | | |
 |---|---|
 | Frequenza | da 50 kHz a 1350 MHz |
-| Punti | 101 sullo schermo, fino a 1001 con il comando USB `scan` |
+| Punti | 101 o 201 sullo schermo, fino a **1001** con il comando USB `scan` |
 | Tratto in TEST CAVO | da 5 a 200 m |
 | Lunghezza dell’elemento | da 1 cm a 200 m |
-| Calibrazioni salvate | Sei: quattro gamme, questa banda e questa scansione |
+| Calibrazioni salvate | Sei: quattro gamme, questa banda, e questa scansione o una gamma libera |
 
 ### Console USB
 
@@ -756,6 +810,8 @@ Con l’analizzatore acceso normalmente e l’USB collegato, risponde come porta
 | `scan {start Hz} {stop Hz} [points] [outmask]` | Una scansione. Sommare i numeri di outmask: 1 frequenza, 2 S11, 4 S21. Per tutti e tre, usare 7. Senza outmask esegue la scansione ma non invia letture. |
 
 Per esempio, `scan 14000000 14350000 101 3` invia 101 righe di frequenza e S11 per i 20 metri.
+
+Per il massimo dettaglio chiederne 1001: `scan 14000000 14350000 1001 3`. Va bene ogni numero da 1 a 1001, qualunque sia il valore di PUNTI. L’analizzatore scandisce 101 punti alla volta, quindi 1001 punti richiedono circa dieci volte il tempo di 101.
 
 ### Parole
 
@@ -791,7 +847,7 @@ Per esempio, `scan 14000000 14350000 101 3` invia 101 righe di frequenza e S11 p
 | Su quali bande è buona? | SCANSIONE BANDE | Barre lunghe, percentuale alta |
 | Dov’è il guasto nel cavo? | CAVO, vista GUASTI, estremità lontana aperta | Un picco, alla lunghezza del cavo |
 | Quanto perde? | CAVO, vista PERDITA, estremità lontana aperta | Una curva regolare vicina al valore del produttore |
-| Il filtro funziona? | ANALIZZATORE, S21 | Vicino a 0 dB dove deve lasciar passare |
+| Il filtro funziona? | TEST FILTRO | Vicino a 0 dB dove deve lasciar passare |
 
 | Se si vede | Pensare a |
 |---|---|

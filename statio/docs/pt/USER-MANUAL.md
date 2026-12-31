@@ -1,6 +1,8 @@
 # Manual do usuário do STATIO VNA
 
-Para STATIO VNA 1.4.9 no DeepVNA 101 (hardware 3.2).
+Para STATIO VNA 1.5.0 no DeepVNA 101 (hardware 3.2).
+
+> **Quantos pontos?** A tela mostra 101 pontos em cada varredura, ou 201 se você escolher isso nos Ajustes. Pela USB, um computador pode pedir **até 1001 pontos** em uma varredura com o comando `scan`. Veja a seção 15.
 
 Este manual diz o que fazer, o que você deve ver ao fazer e o que significa quando vê outra coisa. Siga uma vez as seções 1 a 5. Depois, vá direto ao trabalho de que precisa.
 
@@ -20,12 +22,12 @@ As telas deste manual são desenhadas pelo próprio código de interface do firm
 6. [Conferir uma antena (ANTENA)](#6-conferir-uma-antena-antena)
 7. [Teste de cabo](#7-teste-de-cabo)
 8. [Varredura de bandas](#8-varredura-de-bandas)
-9. [Analisador](#9-analisador)
+9. [Analisador](#9-analisador), [Teste de filtro](#teste-de-filtro)
 10. [Salvar resultados e copiá-los](#10-salvar-resultados-e-copiá-los)
 11. [Ajustes](#11-ajustes)
 12. [Todas as mensagens e o que fazer](#12-todas-as-mensagens-e-o-que-fazer)
 13. [Solução de problemas](#13-solução-de-problemas)
-14. [Limites conhecidos da 1.4.9](#14-limites-conhecidos-da-149)
+14. [Limites conhecidos da 1.5.0](#14-limites-conhecidos-da-150)
 15. [Referência](#15-referência)
 16. [Cartão rápido](#16-cartão-rápido)
 
@@ -40,7 +42,7 @@ As telas deste manual são desenhadas pelo próprio código de interface do firm
 | Parte | Para que serve |
 |---|---|
 | PORTA 1 | Envia o sinal de teste e escuta o que volta. Todos os trabalhos de antena e de cabo usam só esta porta. |
-| PORTA 2 | Escuta o que passa através. Só é usada para S21 em ANALISADOR: filtros, atenuadores e amplificadores com atenuação suficiente. |
+| PORTA 2 | Escuta o que passa através. Só é usada para S21, em TESTE DE FILTRO e no Analisador: filtros, atenuadores e amplificadores com atenuação suficiente. |
 | Botão giratório | Girar, apertar, segurar. Faz tudo o que a tela de toque faz. |
 | Tela de toque | Toque em um quadro, uma linha ou uma tecla. As teclas do teclado numérico respondem assim que são tocadas. Todo o resto responde quando você levanta o dedo. |
 | Chave de energia | Liga e desliga. |
@@ -72,7 +74,7 @@ O STATIO VNA guarda ajustes e calibrações em sua própria parte da memória. E
 | 4 | Copie `update.bin` e `STATIO.LNG` para a raiz desse disco. Copie os dois a cada atualização. | A cópia termina. |
 | 5 | Ejete o disco no computador. | O disco some. |
 | 6 | Desligue e ligue de novo. | A tela escura por um momento, o símbolo STATIO por uns 2.5 segundos e depois a tela inicial. |
-| 7 | Gire até SETTINGS e aperte. Na linha LANGUAGE, aperte até aparecer PORTUGUÊS. | A linha de baixo diz FIRMWARE, STATIO VNA 1.4.9. |
+| 7 | Gire até SETTINGS e aperte. Na linha LANGUAGE, aperte até aparecer PORTUGUÊS. | A linha de baixo diz FIRMWARE, STATIO VNA 1.5.0. |
 
 **Se nenhum disco aparecer:** o botão não estava apertado antes de ligar, ou o cabo só serve para carregar. Tente de novo com outro cabo.
 
@@ -117,9 +119,10 @@ Faça estas três coisas antes de tudo:
 | 3 | Um quadro não selecionado. Toque para abrir direto. |
 | 4 | **RETOMAR.** Abre ANTENA na última banda usada. |
 | 5 | **TELA.** Cada aperto passa para a próxima paleta. De NOITE ou SOL, o primeiro aperto volta à luz normal. |
-| 6 | **AJUSTES.** |
+| 6 | **REGISTRO.** Os nomes dos arquivos salvos (seção 10). |
 | 7 | **A linha de ajuda.** Sempre diz o que o botão faz naquele momento. |
 | 8 | **VOLTAR, INÍCIO e PAUSA.** Toque neles. PAUSA só aparece nas telas de medida. |
+| 9 | **AJUSTES.** Sempre a última tecla (seção 11). |
 
 ### O botão giratório
 
@@ -177,12 +180,17 @@ A calibração ensina ao analisador como são um aberto, um curto e 50 ohms na p
 | 23CM | 1200 a 1350 MHz | 23 cm |
 | SÓ ESTA BANDA | A banda escolhida em ANTENA, mais a margem que ela varre de cada lado | A leitura de antena mais precisa em uma só banda |
 | ESTA VARREDURA | O início e o fim definidos em ANALISADOR | TESTE DE CABO, e tudo o que não cabe nas outras faixas |
+| FAIXA LIVRE | Um início e um fim que você digita | Qualquer faixa que as outras não cobrem |
 
 Cada faixa salva é usada em toda varredura que caiba dentro dela. Quando mais de uma serve, o analisador pega a mais estreita. Você não precisa escolher.
 
 **SÓ ESTA BANDA** segue a banda escolhida em ANTENA. Escolha a banda lá primeiro e depois calibre. A linha mostra a faixa que será coberta: para 20M, de 13.830 a 14.520 MHz. Depois, no alto de ANTENA aparece CAL 20M. Ela guarda uma banda por vez, então fazer em outra banda substitui a primeira.
 
+**FAIXA LIVRE** pede o início, depois o fim, e vai direto para o aberto. Use números um pouco além do que você vai medir. Depois de salva, PRÓXIMO abre o Analisador nessa faixa. FAIXA LIVRE e ESTA VARREDURA usam o mesmo lugar na memória: fazer uma substitui a outra.
+
 > **Vem da 1.4.3 ou anterior?** Uma calibração SÓ ESTA BANDA feita com uma versão mais antiga termina nas bordas da banda e não cobre a varredura. Refaça uma vez. Suas outras faixas salvas não são afetadas por essa mudança.
+
+> **Atualizando da 1.4.9 ou anterior?** Se você calibrou com ADICIONAR PASSANTE em SIM, refaça essa calibração uma vez. As versões anteriores podiam mostrar a perda através de um dispositivo com erro de até cerca de 1 dB. As leituras de antenas e cabos não mudam.
 
 ### Onde calibrar
 
@@ -195,7 +203,7 @@ Se a peça de calibração e o cabo não se encaixarem, use o adaptador fêmea-f
 
 ### Passo a passo
 
-Abra CALIBRAR na tela inicial. Deixe ADICIONAR PASSANTE em NÃO, a menos que vá medir S21 (veja abaixo). Depois inicie uma faixa:
+Abra CALIBRAR no Início. Deixe ADICIONAR PASSANTE e ADICIONAR ISOL. em NÃO, a menos que vá medir S21 (veja abaixo). Depois comece uma faixa:
 
 - **Com o botão:** gire até a faixa e aperte.
 - **Com o dedo:** toque na faixa uma vez para destacá-la, confira se é a que você quer e toque de novo para começar.
@@ -278,10 +286,10 @@ Uma recusa quase sempre significa que a peça anterior ainda está lá, que a pe
 
 A primeira peça também é conferida. Um curto ou uma carga no passo ABERTO é recusado. Uma porta sem nada parece quase igual ao aberto, então o analisador não consegue avisar se você esqueceu de colocá-lo. **Olhe antes de apertar.**
 
-Outras duas mensagens podem aparecer aqui, por enquanto em inglês:
+Aqui podem aparecer outras duas mensagens:
 
-- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (confira a carga, não é 50 ohms em toda a faixa). A carga está boa em quase toda a faixa e ruim perto das frequências mostradas. Aperte-a ou tente outra. Se escolher USAR ASSIM, não confie nas leituras perto dessas frequências.
-- **WRONG STANDARD IN STEP 1** (padrão errado no passo 1). A carga estava colocada no passo ABERTO. Aperte o botão para voltar e refazer esse passo.
+- **VERIFIQUE A CARGA, NÃO É 50 OHMS EM TUDO.** A carga está boa em quase toda a faixa e ruim perto das frequências mostradas. Aperte-a ou tente outra. Se escolher USAR ASSIM, não confie nas leituras perto dessas frequências.
+- **PADRÃO ERRADO NO PASSO 1.** A carga estava colocada no passo ABERTO. Aperte o botão para voltar e refazer esse passo.
 
 ### Confirme que funcionou
 
@@ -295,6 +303,12 @@ Se a carga não der uma leitura perto de 1.00, calibre de novo.
 ### Calibrar para S21
 
 Coloque ADICIONAR PASSANTE em SIM antes de escolher a faixa. Você ganha um quarto passo, PASSANTE, CABO DA PORTA 1 À 2: ligue as duas portas com os cabos e adaptadores que vai usar no teste. Se tiver uma segunda carga de 50 ohms, coloque-a na porta 2 durante o passo CARGA. Se não, deixe a porta 2 vazia.
+
+**ADICIONAR ISOL.** é para leituras muito baixas, como o quanto um filtro bloqueia. Mede o pequeno sinal que vaza da porta 1 para a porta 2 dentro do analisador e o retira de cada leitura S21. Ao ligar, ADICIONAR PASSANTE liga também, e surge mais um passo, ISOLAÇÃO, depois de CARGA: ponha uma carga de 50 ohms em cada porta. Se você só tem uma, deixe-a na porta 1 e a porta 2 vazia. Para uma olhada rápida em um filtro, pode deixar desligado.
+
+![ISOLAÇÃO](images/manual/cal-isolation.png)
+
+*O passo de isolação, com uma carga em cada porta.*
 
 ### Quando refazer
 
@@ -367,7 +381,7 @@ Aperte VISTA para passar de um para outro.
 | CURTO, vermelho | O central e a malha se tocam | Procure um fio solto da malha em um conector, ou água na linha. Algumas antenas são um curto em corrente contínua por projeto, mas não devem aparecer como curto na própria banda. |
 | RESPOSTA PLANA, amarelo | Quase a mesma ROE baixa em toda parte | Normal com uma carga fantasma. Com uma antena, desconfie de uma linha com muita perda. |
 | SEM CAL, amarelo | Nenhuma calibração salva cobre esta varredura | Calibre a faixa que contém esta banda |
-| BAD CAL, vermelho | Uma leitura que nenhuma antena pode dar | Refaça a calibração e confira cada peça |
+| CAL RUIM, vermelho | Uma leitura que nenhuma antena pode dar | Refaça a calibração e confira cada peça |
 
 | | |
 |---|---|
@@ -469,6 +483,8 @@ As faixas padrão não cobrem as varreduras de TESTE DE CABO. Use ESTA VARREDURA
 1. Em ANALISADOR, coloque INÍCIO MHZ em 1 MHz e FIM MHZ em 500 MHz.
 2. Abra CALIBRAR, escolha ESTA VARREDURA e faça aberto, curto e carga.
 
+FAIXA LIVRE faz o mesmo sem passar pelo Analisador: escolha-a em CALIBRAR e digite 1 MHz, depois 500 MHz.
+
 Isso cobre PERDA, e cobre FALHAS com um trecho de 25 metros ou mais em qualquer cabo da lista. Com trechos mais curtos a varredura vai mais alto. Coloque FIM MHZ pelo menos no valor desta tabela:
 
 | Trecho | RG-58, RG-213 | RG-316 | RG-8X | LMR-240 | LMR-400 | 1/2 Heliax |
@@ -481,7 +497,7 @@ Isso cobre PERDA, e cobre FALHAS com um trecho de 25 metros ou mais em qualquer 
 
 *FIM MHZ, em MHz.*
 
-**Até fazer isso, espere ver SEM CAL aqui.** A etiqueta no alto segue a varredura de cabo que está na tela e, com trechos normais, nenhuma faixa padrão a cobre. Quando ESTA VARREDURA cobre, a etiqueta diz CAL ESTA VARREDURA. Se voltar para SEM CAL depois de mudar TRECHO, CABO ou VISTA, a nova varredura vai mais alto que a sua calibração.
+**Até fazer isso, espere ver SEM CAL aqui.** A etiqueta no alto segue a varredura de cabo que está na tela e, com trechos normais, nenhuma faixa padrão a cobre. Quando ESTA VARREDURA cobre, a etiqueta diz CAL ESTA VARREDURA. Se voltar para SEM CAL depois de mudar TRECHO, CABO ou VISTA, a nova varredura vai mais alto que a sua calibração. Mostra CAL FAIXA LIVRE se você digitou a faixa, ou se o início ou o fim do Analisador mudou desde então.
 
 A distância até uma falha é útil mesmo sem calibração. A perda não.
 
@@ -566,16 +582,44 @@ Uma etiqueta amarela indica o 5º harmônico. O analisador trabalha com um sinal
 
 INÍCIO MHZ, FIM MHZ e os marcadores voltam aos valores iniciais ao desligar.
 
+### Teste de filtro
+
+Responde a uma pergunta: o que este filtro deixa passar e o que ele bloqueia? Abra com o quadro TESTE DE FILTRO no Início.
+
+1. Calibre uma faixa que contenha o filtro, com ADICIONAR PASSANTE em SIM (seção 5).
+2. Conecte o filtro entre a porta 1 e a porta 2.
+3. Ajuste INÍCIO MHZ e FIM MHZ de modo a mostrar o que ele deixa passar e o que bloqueia. Começa em 1 a 60 MHz.
+4. Leia o nome do filtro e depois os números abaixo.
+5. Aperte ZOOM para ajustar o gráfico ao filtro. Aperte de novo para voltar.
+
+![Teste de filtro](images/manual/filter-check.png)
+
+*Um filtro passa-banda de 2 metros. A curva clara é S21, o que passa. A fina é S11, o que volta.*
+
+| Leitura | O que indica |
+|---|---|
+| dB PERDA MÍNIMA | A perda onde passa melhor. Verde até 1 dB, amarelo até 3 dB, vermelho acima. |
+| INFERIOR MHz, SUPERIOR MHz, CORTE MHz | Onde perde 3 dB a mais que no melhor ponto |
+| LARGURA MHz, CENTRO MHz | A distância entre as duas bordas e o meio |
+| -20 dB EM, LARGURA 20 dB | Onde bloqueia 99 por cento da potência |
+| A 2X CORTE, A MEIO CORTE | Quanto caiu no dobro do corte (passa-baixa) ou na metade (passa-alta) |
+| FUNDO EM, PROFUNDIDADE | Em um notch: onde bloqueia mais e quanto |
+| ROE NO MARCADOR | O casamento que o rádio vê. Use MARCADOR para ler qualquer frequência. |
+
+O analisador descobre sozinho se o filtro é PASSA-BAIXA, PASSA-ALTA, PASSA-BANDA ou NOTCH. Se errar, em geral porque a varredura mostra só parte do filtro, escolha você mesmo TIPO DE FILTRO.
+
+SALVAR grava um arquivo `.s2p` com S11 e S21. O analisador mede em um só sentido, por isso S12 e S22 são zeros no arquivo.
+
 ## 10. Salvar resultados e copiá-los
 
-ANTENA e TESTE DE CABO têm uma tecla SALVAR. ANALISADOR não.
+ANTENA, TESTE DE CABO e TESTE DE FILTRO têm a tecla SALVAR. O Analisador não.
 
 1. Aperte SALVAR. Você vê SALVO e um nome, por exemplo SALVO ANT-20M-004. Os resultados de cabo também começam com ANT, seguido do tipo de cabo. Caracteres que não cabem em um nome de arquivo viram um hífen, então 1/2 HELIAX é salvo como ANT-1-2-HELI-005.
 2. Abra REGISTRO na tela inicial para ver os nomes dos arquivos salvos. A lista mostra os nove primeiros. É só uma lista. Apertar uma linha não faz nada.
 
 ![Salvar resultados e copiá-los](images/manual/saved.png)
 
-Para copiar os arquivos para um computador, siga os mesmos passos de uma atualização: desligue, conecte o USB-C, segure o botão giratório e ligue. Os arquivos `.s1p` estão no disco. São arquivos Touchstone comuns, que a maioria dos programas de analisador e de antena abre, e contêm a varredura completa: 101 pontos de S11.
+Para copiar os arquivos para um computador, siga os mesmos passos de uma atualização: desligue, conecte o USB-C, segure o botão giratório e ligue. Os arquivos `.s1p` estão no disco. São arquivos Touchstone comuns, que a maioria dos programas de analisador e de antena abre, e contêm a varredura completa: 101 ou 201 pontos de S11.
 
 **Anote o que você mediu.** O analisador não põe data, hora nem notas no arquivo.
 
@@ -592,18 +636,25 @@ Aperte uma linha para mudá-la. Cada mudança é salva na hora.
 | IDIOMA | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Todos menos o inglês precisam de `STATIO.LNG` no disco |
 | CORES | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Só muda a aparência |
 | LUZ | NORMAL, NOITE, SOL | NOITE é vermelho fraco e preserva a sua visão noturna. SOL é preto no branco, para luz forte. |
-| UNIDADES | METROS, PÉS | Comprimentos e distâncias |
+| UNIDADES | METROS, CM, MM, PÉS | Comprimentos e distâncias. Com MM, TESTE DE CABO mostra centímetros, porque não enxerga mais fino que isso. |
 | CABO PADRÃO | Sete tipos | É a mesma escolha que CABO em TESTE DE CABO |
 | SENTIDO DO BOTÃO | NORMAL, INVERTIDO | Se o destaque anda ao contrário |
 | BIPE DAS TECLAS | SIM, NÃO | |
+| PONTOS | 101, 201 | 201 dá mais detalhe e cada varredura leva o dobro do tempo. A varredura de bandas usa sempre 101. Pela USB dá para ter até 1001 (seção 15). |
 | LIMITE DE ROE | 1.1 a 5.0 | A linha entre aprovado e reprovado. É o mesmo limite em todas as telas. |
 
-PADRÕES restaura cores, luz, unidades, cabo, botão, bipe e limite. Não mexe no idioma nem nas calibrações.
+PADRÕES restaura cores, luz, unidades, cabo, botão, bipe, pontos e limite. Não mexe no idioma nem nas calibrações.
 
 | | |
 |---|---|
 | ![NOITE](images/manual/night.png) | ![SOL](images/manual/sun.png) |
 | *NOITE* | *SOL* |
+
+### Calibração do toque
+
+Faça isto se o toque cair ao lado da tecla desejada. Abra os Ajustes, aperte TOQUE, CALIBRAR e toque no centro de cada uma das quatro cruzes com uma caneta, ou com a ponta do dedo se não tiver. A caneta é mais precisa. Depois toque em uma quinta cruz para conferir. Se um toque errar, a tela pede só essa cruz de novo. Nada muda até esse último toque cair no lugar certo. Aperte o botão giratório para sair sem salvar. Se o toque estiver muito deslocado, também dá para chegar a TOQUE, CALIBRAR com o botão giratório.
+
+![Calibração do toque](images/manual/touch-calibration.png)
 
 ### O painel da direita
 
@@ -643,9 +694,12 @@ Se algo estiver errado, anote a linha inteira e inclua-a quando relatar o proble
 | RESPOSTA PLANA | ROE baixa em toda parte | Normal com uma carga fantasma |
 | VERIFICAR, Sem mínimo útil | Aberto, curto, plana, uma ROE mínima acima de 10 ou uma leitura impossível: não há o que aconselhar | Confira o cabo, o ponto de alimentação e a banda |
 | CORTAR, AUMENTAR, RECOLHER ou ESTENDER e um comprimento | A mudança que leva o mínimo ao seu alvo | Veja "Ajustar a antena" na seção 6 |
-| BAD CAL, Impossible reading | Uma leitura que nenhuma antena pode dar | Refaça a calibração (seção 5) |
+| SEM PASSANTE | TESTE DE FILTRO: esta faixa foi calibrada sem passante, então a perda não é exata | Calibre a faixa com ADICIONAR PASSANTE em SIM (seção 5) |
+| SEM SINAL | TESTE DE FILTRO: nada passa da porta 1 para a porta 2 | Conecte o filtro, ou amplie a varredura até a parte que ele deixa passar |
+| SEM CORTE | TESTE DE FILTRO: toda a varredura passa mais ou menos igual | Amplie INÍCIO MHZ e FIM MHZ. Normal com só um cabo entre as portas. |
+| CAL RUIM, Leitura impossível | Uma leitura que nenhuma antena pode dar | Refaça a calibração (seção 5) |
 | PADRÃO ERRADO, ESPERADO ... | A peça na porta não parece a certa | Troque ou aperte a peça e depois aperte MEDIDA |
-| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | A carga está ruim em uma parte da faixa | Aperte-a ou tente outra (seção 5) |
+| VERIFIQUE A CARGA, NÃO É 50 OHMS EM TUDO | A carga está ruim em uma parte da faixa | Aperte-a ou tente outra (seção 5) |
 | CALIBRAÇÃO CANCELADA | Você saiu antes do fim | Nada foi salvo. Comece de novo. |
 | CALIBRAÇÃO SALVA | Pronto | Confirme com a carga (seção 5) |
 | ANTIGA, REFAZER | ESTA VARREDURA foi salva para uma faixa que não cobre mais a de ANALISADOR | Normal depois de mudar INÍCIO MHZ ou FIM MHZ, ou de desligar. A antiga ainda vale para varreduras que caibam nela. |
@@ -672,14 +726,14 @@ Se algo estiver errado, anote a linha inteira e inclua-a quando relatar o proble
 | A calibração recusa uma peça | Aperte a peça. Confira se tirou a anterior. Use REFAZER para medir o aberto de novo. |
 | NÃO FOI POSSÍVEL SALVAR | O disco pode estar cheio. Copie os arquivos, apague-os e salve de novo. |
 | O idioma não muda | Copie `STATIO.LNG` de novo, ejete o disco e reinicie |
-| O toque cai no lugar errado | Use o botão giratório. Ele faz tudo. |
+| O toque cai no lugar errado | Ajustes, TOQUE, CALIBRAR (seção 11). Até lá, use o botão giratório. Ele faz tudo. |
 | O botão gira ao contrário | AJUSTES, SENTIDO DO BOTÃO |
 | A bateria mostra dois traços | Não há leitura. O analisador funciona assim mesmo. Reinicie. |
 | O analisador não liga depois de uma atualização | Copie o arquivo de novo como na seção 2, ou volte ao firmware de fábrica |
 
 Ainda não funciona? Abra um [issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Inclua a versão, a linha VERIFICAÇÃO, o que você conectou, o que fez e o que viu. Uma foto da tela é o que mais ajuda.
 
-## 14. Limites conhecidos da 1.4.9
+## 14. Limites conhecidos da 1.5.0
 
 | Limite | O que fazer |
 |---|---|
@@ -687,10 +741,10 @@ Ainda não funciona? Abra um [issue](https://github.com/STATIO-OS/STATIO-VNA/iss
 | A etiqueta no fim de uma varredura VHF/UHF ou SERVIÇOS diz SEM CAL | Abra a banda em ANTENA e leia a etiqueta lá |
 | SÓ ESTA BANDA guarda uma banda por vez | Use HF COMPLETO ou outra faixa completa para cobrir várias |
 | REGISTRO mostra nove nomes e nenhum detalhe | Leia os arquivos em um computador |
-| 101 pontos na tela | Estreite a varredura para ver detalhes |
+| FAIXA LIVRE e ESTA VARREDURA usam o mesmo lugar na memória | Fica a última que você fez |
+| 101 ou 201 pontos na tela | Estreite a varredura para ver detalhes, ou leia até 1001 pontos pela USB (seção 15) |
 | Acima de 810 MHz há menos sinal, e as leituras ainda estão sendo comparadas com o firmware de fábrica | Use-as como orientação |
 | Calibrações e arquivos salvos não têm data | Tome nota |
-| Algumas mensagens novas da 1.4.9, como CHECK THE LOAD e BAD CAL, aparecem em inglês | O significado está nas seções 5 e 12 |
 
 ## 15. Referência
 
@@ -739,10 +793,10 @@ O analisador usa estes mesmos valores no ajuste CABO. Se o valor do fabricante f
 | | |
 |---|---|
 | Frequência | 50 kHz a 1350 MHz |
-| Pontos | 101 na tela, até 1001 com o comando USB `scan` |
+| Pontos | 101 ou 201 na tela, até **1001** com o comando USB `scan` |
 | Trecho em TESTE DE CABO | 5 a 200 m |
 | Comprimento do elemento | 1 cm a 200 m |
-| Calibrações salvas | Seis: quatro faixas, esta banda e esta varredura |
+| Calibrações salvas | Seis: quatro faixas, esta banda, e esta varredura ou uma faixa livre |
 
 ### Console USB
 
@@ -756,6 +810,8 @@ Com o analisador ligado normalmente e o USB conectado, ele responde como uma por
 | `scan {start Hz} {stop Hz} [points] [outmask]` | Uma varredura. Some os números de outmask: 1 frequência, 2 S11, 4 S21. Para os três, use 7. Sem outmask ele varre, mas não envia leituras. |
 
 Por exemplo, `scan 14000000 14350000 101 3` envia 101 linhas de frequência e S11 para 20 metros.
+
+Para o maior detalhe, peça 1001: `scan 14000000 14350000 1001 3`. Qualquer número de 1 a 1001 serve, seja qual for o ajuste PONTOS. O analisador varre 101 pontos por vez, então 1001 pontos levam cerca de dez vezes o tempo de 101.
 
 ### Palavras
 
@@ -791,7 +847,7 @@ Por exemplo, `scan 14000000 14350000 101 3` envia 101 linhas de frequência e S1
 | Em quais bandas ela é boa? | VARRER BANDAS | Barras longas, porcentagem alta |
 | Onde o cabo está ruim? | CABO, vista FALHAS, ponta distante aberta | Um pico, no comprimento do cabo |
 | Quanto ele perde? | CABO, vista PERDA, ponta distante aberta | Uma curva suave perto do valor do fabricante |
-| O filtro funciona? | ANALISADOR, S21 | Perto de 0 dB onde deve deixar passar |
+| O filtro funciona? | TESTE DE FILTRO | Perto de 0 dB onde deve deixar passar |
 
 | Se você vê | Pense em |
 |---|---|

@@ -28,7 +28,9 @@ extern void sweep(void);
 #ifndef BANK1_LCD_D
 #define BANK1_LCD_D ((uint32_t)0x60020000)   /* same as nt35510.c */
 #endif
+extern void sv_glue_touch_sample(void);
 void sv_hal_blit(int x, int y, int w, int h, const sv_color_t *px) {
+  sv_glue_touch_sample();                    /* a tap during a repaint is not lost */
   set_block((uint16_t)x, (uint16_t)(x + w - 1), (uint16_t)y, (uint16_t)(y + h - 1));
   lcd_ramwr();                               /* RAMWR, panel aware */
   for (int i = 0; i < w * h; i++) *(volatile uint16_t *)(BANK1_LCD_D) = px[i];
@@ -42,17 +44,62 @@ extern int16_t vbat;                                /* appvna.c, read after each
 int sv_port_battery_mv(void) { return vbat > 0 && vbat < 9000 ? vbat : 0; }   /* shown as read, so an odd divider is visible */
 
 /* ---------------------------------------------------------------- sweep */
+/* 201 points: sweep() runs twice, over the lower and the upper half, with the
+   calibration interpolated for each half from its saved slot. The halves
+   share the middle point, and every second point is the 101 point grid, which
+   is what the USB data command gives. */
+extern int8_t frequency_updated;
+extern void cal_interpolate(int s);
+static uint8_t want_parts;
+static int meas_n = SWEEP_POINTS;            /* points in measured[] */
+static uint32_t part_freq[MEAS_POINTS];
+int sv_port_meas_step(void) { return meas_n > SWEEP_POINTS ? 2 : 1; }
+void sv_port_meas_reset(void) { meas_n = SWEEP_POINTS; }
+const uint32_t *sv_port_meas_freq(int *n) { *n = meas_n; return meas_n > SWEEP_POINTS ? part_freq : frequencies; }
+static void whole_grid(int32_t lo, int32_t hi, int from, int step) {
+  for (int i = 0; i < SWEEP_POINTS; i++)
+    frequencies[i] = (uint32_t)(lo + (int64_t)(hi - lo) * (from + i * step) / (MEAS_POINTS - 1));
+}
+void sv_port_run_sweep(void) {
+  int applied = (cal_status & CALSTAT_APPLY) != 0;
+  /* a calibration done over USB and not saved has no slot to interpolate from */
+  if (!want_parts || (applied && (!(cal_status & CALSTAT_INTERPOLATED) || lastsaveid < 0))) {
+    meas_n = SWEEP_POINTS;
+    sweep();
+    return;
+  }
+  int32_t lo = (int32_t)get_sweep_frequency(ST_START), hi = (int32_t)get_sweep_frequency(ST_STOP);
+  meas_n = MEAS_POINTS;
+  sweep_in_parts = 1;
+  for (int c = 0; c < MEAS_POINTS - 1 && !redraw_requested; c += SWEEP_POINTS - 1) {
+    whole_grid(lo, hi, c, 1);
+    for (int i = 0; i < SWEEP_POINTS; i++) part_freq[c + i] = frequencies[i];
+    if (applied) cal_interpolate(lastsaveid);
+    sweep_base = (int16_t)c;
+    sweep();
+  }
+  sweep_base = 0;
+  sweep_in_parts = 0;
+  if (!frequency_updated) {                  /* back to the 101 grid, unless a new range was set meanwhile */
+    whole_grid(lo, hi, 0, 2);
+    if (applied) cal_interpolate(lastsaveid);
+  }
+}
+int sv_port_cal_has_thru(void) { return (cal_status & CALSTAT_APPLY) && (cal_status & CALSTAT_ET); }
+
 void sv_port_sweep(float start_mhz, float stop_mhz, int points, int want_s21) {
   (void)want_s21;                            /* this hardware measures S11 and S21 on every point */
   float lo = start_mhz, hi = stop_mhz;
   int slot = sv_port_cal_slot_for(lo, hi);
   if (slot >= 0) caldata_recall(slot);      /* the range change below interpolates from it */
   else lastsaveid = -1;
-  /* The calibration tables are SWEEP_POINTS long, so the sweep is too. */
-  (void)points;
+  /* The calibration tables are SWEEP_POINTS long, so one pass of sweep() is
+     too; more points on screen are swept in two parts, see below. */
+  want_parts = points > SWEEP_POINTS;
   sweep_points = SWEEP_POINTS;
   set_sweep_frequency(ST_START, (int)(lo * 1e6f));
   set_sweep_frequency(ST_STOP, (int)(hi * 1e6f));
+  if (sweep_in_parts) frequency_updated = TRUE;  /* stop the parts under way: their grid was just replaced */
   if (slot < 0) cal_status &= ~CALSTAT_APPLY;   /* no saved calibration covers this: show it raw */
   sweep_enabled = TRUE;
 }
@@ -61,8 +108,7 @@ void sv_port_pause(int paused) { sweep_enabled = paused ? FALSE : TRUE; }
 /* Call at the end of every completed sweep (see INTEGRATION.md, hook 2). */
 void sv_port_after_sweep(void) {
   sv_sweep_t s;
-  s.n = sweep_points;
-  s.freq_hz = frequencies;
+  s.freq_hz = sv_port_meas_freq(&s.n);
   s.s11 = (const float (*)[2])measured[0];
   s.s21 = (const float (*)[2])measured[1];
   s.calibrated = (cal_status & CALSTAT_APPLY) != 0;
@@ -193,13 +239,36 @@ static int low_end(void) {
 void sv_port_cal_begin(int slot, float lo, float hi) {
   (void)slot;
   cal_lo = lo; cal_hi = hi;
+  sv_port_meas_reset();                     /* the calibration sweeps are always 101 points */
   sweep_points = SWEEP_POINTS;
   set_sweep_frequency(ST_START, (int)(lo * 1e6f));
   set_sweep_frequency(ST_STOP, (int)(hi * 1e6f));
   cal_status = 0;                           /* same as CAL > RESET */
 }
+/* Isolation: a load on both ports, and what still gets from port 1 to port 2
+   is the analyzer's own leakage. It is tiny, so ISO_AVG sweeps are averaged.
+   Port 1 is checked against the load just measured; an empty port 2 reads
+   almost the same as a load there, so that one is up to the operator. */
+#define ISO_AVG 4
+static int measure_isoln(int force) {
+  for (int k = 0; k < ISO_AVG; k++) {
+    one_sweep();
+    if (!k) {
+      int seen = classify(SV_STD_THRU) == SV_STD_THRU ? SV_STD_THRU : classify(SV_STD_LOAD);
+      if (seen == SV_STD_LOADPART) seen = SV_STD_LOAD;      /* accepted at the load step */
+      if (seen == SV_STD_THRU || (seen != SV_STD_LOAD && !force)) return seen;
+    }
+    for (int i = 0; i < SWEEP_POINTS; i++) for (int c = 0; c < 2; c++) {
+      if (!k) cal_data[CAL_ISOLN][i][c] = 0;
+      cal_data[CAL_ISOLN][i][c] += measured[1][i][c] / ISO_AVG;
+    }
+  }
+  cal_status |= CALSTAT_ISOLN;
+  return SV_STD_ISOLN;
+}
 int sv_port_cal_measure(int std, int force) {
   static const int MAP[4] = {CAL_OPEN, CAL_SHORT, CAL_LOAD, CAL_THRU};
+  if (std == SV_STD_ISOLN) return measure_isoln(force);
   if (!force && (std == SV_STD_OPEN || std == SV_STD_SHORT)) {
     int low = low_end();
     if (low >= 0 && low != std) return low;
@@ -208,7 +277,7 @@ int sv_port_cal_measure(int std, int force) {
   int seen = classify(std);
   if (seen != std && (!force || (std == SV_STD_LOAD && seen != SV_STD_LOADPART))) return seen;
   cal_collect(MAP[std]);
-  if (std == SV_STD_LOAD) cal_collect(CAL_ISOLN);   /* both ports loaded: isolation term too */
+  if (std == SV_STD_LOAD) cal_collect(CAL_ISOLN);   /* replaced when the isolation step is on */
   return std;
 }
 static int8_t slot_ok[SAVEAREA_MAX] = {-1, -1, -1, -1, -1, -1};   /* -1 not read yet */
@@ -258,6 +327,7 @@ int sv_port_cal_slot_for(float lo, float hi) {
 /* Touchstone files on the SPI flash: sv_glue_nanovna_f.c does the FatFs work.
    The file list is read once and kept until the next save. */
 extern int sv_nanovna_save_s1p(const char *name);   /* 0 saved, 1 name taken, -1 error */
+extern int sv_nanovna_save_s2p(const char *name);
 extern int sv_nanovna_scan_dir(char (*names)[24], int max);
 extern int sv_nanovna_max_s1p(void);
 #define LOG_MAX 16
@@ -265,8 +335,8 @@ static char log_names[LOG_MAX][24];
 static int log_n = -1;
 /* Numbered after the highest number on the disk, whatever the file count,
    and saved only under a name not yet taken. */
-int sv_port_save_s1p(const char *tag, char *out, int len) {
-  int r = sv_s1p_save(tag, sv_nanovna_max_s1p() + 1, sv_nanovna_save_s1p, out, len);
+int sv_port_save(const char *tag, int ports, char *out, int len) {
+  int r = sv_s1p_save(tag, sv_nanovna_max_s1p() + 1, ports == 2 ? sv_nanovna_save_s2p : sv_nanovna_save_s1p, out, len);
   log_n = -1;
   return r;
 }

@@ -1,6 +1,8 @@
 # STATIO VNA Benutzerhandbuch
 
-Für STATIO VNA 1.4.9 auf dem DeepVNA 101 (Hardware 3.2).
+Für STATIO VNA 1.5.0 auf dem DeepVNA 101 (Hardware 3.2).
+
+> **Wie viele Punkte?** Der Bildschirm zeigt 101 Punkte je Sweep, oder 201, wenn Sie das in den Einstellungen wählen. Über USB kann ein Computer mit dem Befehl `scan` **bis zu 1001 Punkte** je Sweep abrufen. Siehe Abschnitt 15.
 
 Dieses Handbuch sagt Ihnen, was zu tun ist, was Sie dabei sehen sollten und was es bedeutet, wenn Sie etwas anderes sehen. Arbeiten Sie die Abschnitte 1 bis 5 einmal durch. Danach gehen Sie direkt zu der Aufgabe, die Sie brauchen.
 
@@ -20,12 +22,12 @@ Die Bildschirme in diesem Handbuch zeichnet der Oberflächencode der Firmware se
 6. [Antennentest](#6-antennentest)
 7. [Kabeltest](#7-kabeltest)
 8. [Bandscan](#8-bandscan)
-9. [Analyse](#9-analyse)
+9. [Analyse](#9-analyse), [Filtertest](#filtertest)
 10. [Ergebnisse speichern und kopieren](#10-ergebnisse-speichern-und-kopieren)
 11. [Einstellungen](#11-einstellungen)
 12. [Alle Meldungen und was zu tun ist](#12-alle-meldungen-und-was-zu-tun-ist)
 13. [Fehlersuche](#13-fehlersuche)
-14. [Bekannte Grenzen in 1.4.9](#14-bekannte-grenzen-in-149)
+14. [Bekannte Grenzen in 1.5.0](#14-bekannte-grenzen-in-150)
 15. [Nachschlagen](#15-nachschlagen)
 16. [Kurzkarte](#16-kurzkarte)
 
@@ -40,7 +42,7 @@ Die Bildschirme in diesem Handbuch zeichnet der Oberflächencode der Firmware se
 | Teil | Wofür es da ist |
 |---|---|
 | PORT 1 | Sendet das Testsignal und hört, was zurückkommt. Alle Antennen- und Kabelaufgaben nutzen nur diesen Port. |
-| PORT 2 | Hört, was hindurchkommt. Nur für S21 in der Analyse: Filter, Dämpfungsglieder und Verstärker mit genügend Dämpfung. |
+| PORT 2 | Empfängt, was hindurchkommt. Wird nur für S21 gebraucht, im FILTERTEST und in der ANALYSE: Filter, Dämpfungsglieder und Verstärker mit genügend Dämpfung. |
 | Drehknopf | Drehen, drücken, halten. Er kann alles, was der Touchscreen kann. |
 | Touchscreen | Tippen Sie auf eine Kachel, eine Zeile oder eine Taste. Die Tasten des Ziffernfelds reagieren, sobald Sie sie berühren. Alles andere reagiert, wenn Sie den Finger heben. |
 | Schalter | Ein und aus. |
@@ -72,7 +74,7 @@ STATIO VNA hält seine Einstellungen und Kalibrierungen in einem eigenen Teil de
 | 4 | Kopieren Sie `update.bin` und `STATIO.LNG` in die oberste Ebene dieses Laufwerks. Kopieren Sie bei jedem Update beide. | Der Kopiervorgang wird fertig. |
 | 5 | Werfen Sie das Laufwerk am Computer aus. | Das Laufwerk verschwindet. |
 | 6 | Aus- und wieder einschalten. | Kurz ein dunkler Bildschirm, etwa 2.5 Sekunden das STATIO-Zeichen, dann der Startbildschirm. |
-| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.4.9. |
+| 7 | Drehen Sie auf SETTINGS und drücken Sie. Drücken Sie in der Zeile LANGUAGE, bis dort DEUTSCH steht. | Die unterste Zeile lautet FIRMWARE, STATIO VNA 1.5.0. |
 
 **Wenn kein Laufwerk erscheint:** Der Knopf war beim Einschalten noch nicht gedrückt, oder das Kabel kann nur laden. Versuchen Sie es mit einem anderen Kabel noch einmal.
 
@@ -117,9 +119,10 @@ Tun Sie diese drei Dinge vor allem anderen:
 | 3 | Eine nicht gewählte Kachel. Tippen Sie darauf, um sie direkt zu öffnen. |
 | 4 | **WEITER.** Öffnet den ANTENNENTEST auf dem zuletzt benutzten Band. |
 | 5 | **ANZEIGE.** Jeder Druck schaltet zur nächsten Farbpalette. Aus NACHT oder SONNE führt der erste Druck zurück zum normalen Licht. |
-| 6 | **EINSTELLUNGEN.** |
+| 6 | **PROTOKOLL.** Die Namen der gespeicherten Dateien (Abschnitt 10). |
 | 7 | **Die Hinweiszeile.** Sie sagt immer, was der Knopf gerade tut. |
 | 8 | **ZURÜCK, START und HALT.** Tippen Sie darauf. HALT erscheint nur auf den Messbildschirmen. |
+| 9 | **EINSTELLUNGEN.** Immer die letzte Taste (Abschnitt 11). |
 
 ### Der Drehknopf
 
@@ -177,12 +180,17 @@ Die Kalibrierung zeigt dem Gerät, wie offen, Kurzschluss und 50 Ohm am Ende Ihr
 | 23CM | 1200 bis 1350 MHz | 23 cm |
 | NUR DIESES BAND | Das im ANTENNENTEST gewählte Band und den Rand, den er auf jeder Seite mitmisst | Die genaueste Antennenmessung auf einem Band |
 | DIESER SWEEP | Start und Stopp der ANALYSE | KABELTEST und alles, wofür die anderen Bereiche nicht passen |
+| EIGENER BEREICH | Start und Stopp, die Sie eintippen | Jeder Bereich, zu dem die anderen nicht passen |
 
 Jeder gespeicherte Bereich gilt für jeden Sweep, der ganz hineinpasst. Passen mehrere, nimmt das Gerät den schmalsten. Sie müssen nichts auswählen.
 
 **NUR DIESES BAND** richtet sich nach dem im ANTENNENTEST gewählten Band. Wählen Sie dort zuerst das Band und kalibrieren Sie dann. Die Zeile zeigt den Bereich, den sie abdeckt: für 20M sind es 13.830 bis 14.520 MHz. Danach steht oben im ANTENNENTEST KAL 20M. Es wird immer nur ein Band gespeichert, ein anderes Band ersetzt also das erste.
 
+**EIGENER BEREICH** fragt nach dem Start, dann nach dem Stopp und geht direkt zum Offen-Standard. Wählen Sie die Zahlen etwas weiter als das, was Sie messen wollen. Nach dem Speichern öffnet WEITER die ANALYSE in diesem Bereich. EIGENER BEREICH und DIESER SWEEP teilen sich einen Speicherplatz: Das eine ersetzt das andere.
+
 > **Sie kommen von 1.4.3 oder älter?** Eine Kalibrierung NUR DIESES BAND aus einer älteren Version endet an den Bandgrenzen und deckt den Sweep nicht ab. Wiederholen Sie sie einmal. Ihre anderen gespeicherten Bereiche sind von dieser Änderung nicht betroffen.
+
+> **Update von 1.4.9 oder älter?** Wenn Sie mit DURCHGANG auf JA kalibriert haben, wiederholen Sie diese Kalibrierung einmal. Ältere Versionen konnten den Verlust durch ein Gerät um bis zu etwa 1 dB falsch anzeigen. Antennen- und Kabelwerte sind nicht betroffen.
 
 ### Wo kalibrieren
 
@@ -195,7 +203,7 @@ Passen Kalibrierteil und Kabel nicht zusammen, nehmen Sie den Adapter Buchse auf
 
 ### Schritt für Schritt
 
-Öffnen Sie KALIBRIEREN vom Startbildschirm. Lassen Sie DURCHGANG auf NEIN, außer Sie wollen S21 messen (siehe unten). Starten Sie dann einen Bereich:
+Öffnen Sie KALIBRIEREN auf dem Startbildschirm. Lassen Sie DURCHGANG und MIT ISOLATION auf NEIN, außer Sie wollen S21 messen (siehe unten). Dann starten Sie einen Bereich:
 
 - **Mit dem Knopf:** Drehen Sie auf den Bereich und drücken Sie.
 - **Mit dem Finger:** Tippen Sie einmal auf den Bereich, um ihn zu markieren, prüfen Sie, ob es der richtige ist, und tippen Sie noch einmal, um zu starten.
@@ -278,10 +286,10 @@ Eine Ablehnung heißt fast immer, dass noch das alte Teil sitzt, das Teil locker
 
 Auch das erste Teil wird geprüft. Ein Kurzschluss oder eine Last beim Schritt OFFEN wird abgelehnt. Ein leerer Port sieht fast genauso aus wie der Offen-Standard. Das Gerät kann Ihnen also nicht sagen, ob Sie ihn vergessen haben. **Sehen Sie nach, bevor Sie drücken.**
 
-Hier können zwei weitere Meldungen erscheinen, vorerst auf Englisch:
+Hier können zwei weitere Meldungen erscheinen:
 
-- **CHECK THE LOAD, NOT 50 OHMS EVERYWHERE** (Last prüfen, nicht überall 50 Ohm). Die Last ist im größten Teil des Bereichs gut und weicht nahe den angezeigten Frequenzen ab. Ziehen Sie sie fest oder nehmen Sie eine andere. Wenn Sie TROTZDEM wählen, verlassen Sie sich nahe diesen Frequenzen nicht auf die Werte.
-- **WRONG STANDARD IN STEP 1** (falscher Standard in Schritt 1). Beim Schritt OFFEN war die Last aufgeschraubt. Drücken Sie den Drehknopf, um zurückzugehen und den Schritt zu wiederholen.
+- **LAST PRÜFEN, NICHT ÜBERALL 50 OHM.** Die Last ist im größten Teil des Bereichs gut und weicht nahe den angezeigten Frequenzen ab. Ziehen Sie sie fest oder nehmen Sie eine andere. Wenn Sie TROTZDEM wählen, verlassen Sie sich nahe diesen Frequenzen nicht auf die Werte.
+- **FALSCHER STANDARD IN SCHRITT 1.** Beim Schritt OFFEN war die Last aufgeschraubt. Drücken Sie den Drehknopf, um zurückzugehen und den Schritt zu wiederholen.
 
 ### Prüfen, ob es geklappt hat
 
@@ -295,6 +303,12 @@ Zeigt die Last keinen Wert nahe 1.00, kalibrieren Sie neu.
 ### Kalibrieren für S21
 
 Stellen Sie DURCHGANG auf JA, bevor Sie den Bereich wählen. Sie bekommen einen vierten Schritt, DURCHGANG, KABEL PORT 1 ZU PORT 2: Verbinden Sie die beiden Ports mit den Kabeln und Adaptern, die Sie bei der Messung verwenden. Haben Sie eine zweite 50-Ohm-Last, schrauben Sie sie beim Schritt LAST auf Port 2. Sonst lassen Sie Port 2 frei.
+
+**MIT ISOLATION** ist für sehr tiefe Messwerte gedacht, etwa wie gut ein Filter sperrt. Das Gerät misst das kleine Signal, das innen von Port 1 zu Port 2 durchsickert, und zieht es von jedem S21-Wert ab. Beim Einschalten geht auch DURCHGANG an, und nach LAST folgt ein weiterer Schritt, ISOLATION: Setzen Sie auf jeden Port eine 50-Ohm-Last. Haben Sie nur eine, bleibt sie an Port 1 und Port 2 bleibt frei. Für einen schnellen Blick auf ein Filter können Sie es weglassen.
+
+![ISOLATION](images/manual/cal-isolation.png)
+
+*Der Isolationsschritt mit einer Last an jedem Port.*
 
 ### Wann neu kalibrieren
 
@@ -367,7 +381,7 @@ Drücken Sie ANSICHT, um weiterzuschalten.
 | KURZ, rot | Innenleiter und Schirm berühren sich | Suchen Sie nach einer losen Litze im Stecker oder Wasser in der Leitung. Manche Antennen sind für Gleichstrom absichtlich ein Kurzschluss, sollten auf ihrem eigenen Band aber nicht so aussehen. |
 | FLACHER VERLAUF, gelb | Fast überall dasselbe niedrige SWR | Normal bei einer Kunstlast. Bei einer Antenne deutet es auf eine sehr verlustreiche Leitung hin. |
 | OHNE KAL, gelb | Keine gespeicherte Kalibrierung deckt diesen Sweep ab | Kalibrieren Sie den Bereich, in dem dieses Band liegt |
-| BAD CAL, rot | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu und prüfen Sie dabei jedes Teil |
+| KAL FALSCH, rot | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu und prüfen Sie dabei jedes Teil |
 
 | | |
 |---|---|
@@ -469,6 +483,8 @@ Die normalen Bereiche decken die Sweeps im KABELTEST nicht ab. Nehmen Sie DIESER
 1. Stellen Sie in der ANALYSE START MHZ auf 1 MHz und STOPP MHZ auf 500 MHz.
 2. Öffnen Sie KALIBRIEREN, wählen Sie DIESER SWEEP und messen Sie offen, Kurzschluss und Last.
 
+EIGENER BEREICH macht dasselbe ohne den Umweg über die ANALYSE: In KALIBRIEREN wählen und 1 MHz, dann 500 MHz eintippen.
+
 Das deckt DÄMPFUNG ab, und FEHLER bei einer Spanne ab 25 Metern für jedes Kabel der Liste. Kürzere Spannen messen höher hinauf. Stellen Sie STOPP MHZ mindestens auf den Wert in dieser Tabelle:
 
 | Spanne | RG-58, RG-213 | RG-316 | RG-8X | LMR-240 | LMR-400 | 1/2 Heliax |
@@ -481,7 +497,7 @@ Das deckt DÄMPFUNG ab, und FEHLER bei einer Spanne ab 25 Metern für jedes Kabe
 
 *STOPP MHZ, in MHz.*
 
-**Bis dahin steht hier OHNE KAL, und das ist richtig so.** Die Anzeige oben richtet sich nach dem Kabel-Sweep auf dem Bildschirm, und bei üblichen Spannen deckt ihn kein normaler Bereich ab. Deckt DIESER SWEEP ihn ab, steht dort KAL DIESER SWEEP. Springt sie wieder auf OHNE KAL, nachdem Sie SPANNE, KABEL oder ANSICHT geändert haben, reicht der neue Sweep höher als Ihre Kalibrierung.
+**Bis dahin steht hier OHNE KAL, und das ist richtig so.** Die Anzeige oben richtet sich nach dem Kabel-Sweep auf dem Bildschirm, und bei üblichen Spannen deckt ihn kein normaler Bereich ab. Deckt DIESER SWEEP ihn ab, steht dort KAL DIESER SWEEP. Springt sie wieder auf OHNE KAL, nachdem Sie SPANNE, KABEL oder ANSICHT geändert haben, reicht der neue Sweep höher als Ihre Kalibrierung. Dort steht KAL EIGENER BEREICH, wenn Sie den Bereich eingetippt haben oder wenn sich Start oder Stopp in der ANALYSE seitdem geändert hat.
 
 Die Entfernung zu einem Fehler ist auch ohne Kalibrierung brauchbar. Die Dämpfung nicht.
 
@@ -566,16 +582,44 @@ Ein gelbes Feld nennt die 5. Harmonische. Das Gerät arbeitet hier mit einem vie
 
 START MHZ, STOPP MHZ und die Marker gehen beim Ausschalten auf ihre Anfangswerte zurück.
 
+### Filtertest
+
+Er beantwortet eine Frage: Was lässt dieses Filter durch, und was sperrt es? Öffnen Sie ihn mit der Kachel FILTERTEST auf dem Startbildschirm.
+
+1. Kalibrieren Sie einen Bereich, der das Filter enthält, mit DURCHGANG auf JA (Abschnitt 5).
+2. Schließen Sie das Filter zwischen Port 1 und Port 2 an.
+3. Wählen Sie START MHZ und STOPP MHZ so weit, dass Durchlass- und Sperrbereich zu sehen sind. Voreingestellt sind 1 bis 60 MHz.
+4. Lesen Sie den Namen des Filters und dann die Zahlen darunter.
+5. Drücken Sie ZOOM, um das Diagramm an das Filter anzupassen. Noch einmal drücken geht zurück.
+
+![Filtertest](images/manual/filter-check.png)
+
+*Ein Bandpass für 2 Meter. Die helle Kurve ist S21, was durchkommt. Die dünne ist S11, was zurückkommt.*
+
+| Anzeige | Bedeutung |
+|---|---|
+| dB KLEINSTER VERLUST | Der Verlust dort, wo es am besten durchlässt. Grün bis 1 dB, gelb bis 3 dB, darüber rot. |
+| UNTEN MHz, OBEN MHz, GRENZE MHz | Dort verliert es 3 dB mehr als an der besten Stelle |
+| BREITE MHz, MITTE MHz | Der Abstand zwischen beiden Grenzen und die Mitte |
+| -20 dB BEI, BREITE 20 dB | Dort sperrt es 99 Prozent der Leistung |
+| BEI 2X GRENZE, HALBE GRENZE | Wie weit es bei der doppelten Grenze (Tiefpass) oder der halben (Hochpass) abgefallen ist |
+| TIEFSTER BEI, TIEFE | Beim Notch: wo es am stärksten sperrt und wie stark |
+| SWR AM MARKER | Die Anpassung, die Ihr Funkgerät sieht. Mit MARKER lesen Sie jede Frequenz ab. |
+
+Das Gerät erkennt selbst, ob das Filter TIEFPASS, HOCHPASS, BANDPASS oder NOTCH ist. Liegt es falsch, meist weil der Sweep nur einen Teil des Filters zeigt, stellen Sie FILTERTYP selbst ein.
+
+SPEICHERN schreibt eine `.s2p`-Datei mit S11 und S21. Das Gerät misst nur in einer Richtung, daher stehen für S12 und S22 Nullen in der Datei.
+
 ## 10. Ergebnisse speichern und kopieren
 
-ANTENNENTEST und KABELTEST haben eine Taste SPEICHERN. Die ANALYSE hat keine.
+ANTENNENTEST, KABELTEST und FILTERTEST haben die Taste SPEICHERN. Die ANALYSE nicht.
 
 1. Drücken Sie SPEICHERN. Sie sehen GESPEICHERT und einen Namen, zum Beispiel GESPEICHERT ANT-20M-004. Auch Kabelergebnisse beginnen mit ANT, gefolgt vom Kabeltyp. Zeichen, die in Dateinamen nicht erlaubt sind, werden zu einem Bindestrich, 1/2 HELIAX wird also als ANT-1-2-HELI-005 gespeichert.
 2. Öffnen Sie PROTOKOLL vom Startbildschirm, um die Namen der gespeicherten Dateien zu sehen. Die Liste zeigt die ersten neun. Es ist nur eine Liste. Ein Druck auf eine Zeile bewirkt nichts.
 
 ![Ergebnisse speichern und kopieren](images/manual/saved.png)
 
-Um die Dateien auf einen Computer zu kopieren, gehen Sie wie beim Update vor: ausschalten, USB-C anschließen, Knopf halten, einschalten. Die `.s1p`-Dateien liegen auf dem Laufwerk. Es sind normale Touchstone-Dateien, die die meisten Analysator- und Antennenprogramme öffnen, und sie enthalten den ganzen Sweep: 101 Punkte S11.
+Um die Dateien auf einen Computer zu kopieren, gehen Sie wie beim Update vor: ausschalten, USB-C anschließen, Knopf halten, einschalten. Die `.s1p`-Dateien liegen auf dem Laufwerk. Es sind normale Touchstone-Dateien, die die meisten Analysator- und Antennenprogramme öffnen, und sie enthalten den ganzen Sweep: 101 oder 201 Punkte S11.
 
 **Schreiben Sie auf, was Sie gemessen haben.** Das Gerät speichert kein Datum, keine Uhrzeit und keine Notiz in der Datei.
 
@@ -592,18 +636,25 @@ Drücken Sie auf eine Zeile, um sie zu ändern. Jede Änderung wird sofort gespe
 | SPRACHE | English, Español, Deutsch, Français, 中文, 日本語, Italiano, Português | Alle außer Englisch brauchen `STATIO.LNG` auf dem Laufwerk |
 | FARBEN | Field, Desert, Woodland, Navy, Urban, Daylight, Nebula, Signal | Ändert nur das Aussehen |
 | LICHT | NORMAL, NACHT, SONNE | NACHT ist gedämpftes Rot und schont die Nachtsicht. SONNE ist Schwarz auf Weiß gegen Blendung. |
-| EINHEITEN | METER, FUSS | Längen und Entfernungen |
+| EINHEITEN | METER, CM, MM, FUSS | Längen und Entfernungen. Bei MM zeigt der KABELTEST Zentimeter, weil er feiner nicht auflöst. |
 | STANDARDKABEL | Sieben Typen | Dieselbe Auswahl wie KABEL im KABELTEST |
 | KNOPFRICHTUNG | NORMAL, UMGEKEHRT | Wenn die Markierung in die falsche Richtung läuft |
 | TASTENTON | EIN, AUS | |
+| MESSPUNKTE | 101, 201 | 201 zeigt mehr Details, und jeder Sweep dauert doppelt so lang. Der BANDSCAN nutzt immer 101. Über USB sind bis zu 1001 möglich (Abschnitt 15). |
 | SWR-LIMIT | 1.1 bis 5.0 | Die Grenze zwischen bestanden und durchgefallen. Dasselbe Limit gilt auf allen Bildschirmen. |
 
-STANDARD setzt Farben, Licht, Einheiten, Kabel, Knopf, Ton und Limit zurück. Sprache und Kalibrierungen bleiben erhalten.
+STANDARD setzt Farben, Licht, Einheiten, Kabel, Knopf, Ton, Messpunkte und Limit zurück. Sprache und Kalibrierungen bleiben erhalten.
 
 | | |
 |---|---|
 | ![NACHT](images/manual/night.png) | ![SONNE](images/manual/sun.png) |
 | *NACHT* | *SONNE* |
+
+### Touch-Kalibrierung
+
+Nötig, wenn ein Tippen neben der gewünschten Taste landet. Öffnen Sie die Einstellungen, drücken Sie TOUCH, KALIBRIEREN und tippen Sie mit einem Stift, oder ohne Stift mit der Fingerspitze, auf die Mitte der vier Kreuze. Ein Stift ist genauer. Tippen Sie dann zur Kontrolle auf ein fünftes Kreuz. Geht ein Tippen daneben, fragt das Gerät dieses Kreuz noch einmal ab. Erst wenn dieses letzte Tippen richtig sitzt, wird etwas geändert. Drücken Sie den Knopf, um ohne Speichern abzubrechen. Liegt die Berührung weit daneben, erreichen Sie TOUCH, KALIBRIEREN auch mit dem Knopf.
+
+![Touch-Kalibrierung](images/manual/touch-calibration.png)
 
 ### Das Feld rechts
 
@@ -643,9 +694,12 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 | FLACHER VERLAUF | Überall niedriges SWR | Normal bei einer Kunstlast |
 | PRÜFEN, Kein brauchbarer Dip | Offen, Kurzschluss, flach, ein bestes SWR über 10 oder ein unmöglicher Messwert: Es gibt nichts zu empfehlen | Prüfen Sie Kabel, Speisepunkt und Band |
 | KÜRZEN, LÄNGER, EINFAHREN oder AUSZIEHEN und eine Länge | Die Änderung, die den Dip auf Ihr Ziel bringt | Siehe "Die Antenne abgleichen" in Abschnitt 6 |
-| BAD CAL, Impossible reading | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu (Abschnitt 5) |
+| OHNE DURCHGANG | FILTERTEST: Dieser Bereich wurde ohne Durchgang kalibriert, der Verlust ist also nicht genau | Den Bereich mit DURCHGANG auf JA kalibrieren (Abschnitt 5) |
+| KEIN SIGNAL | FILTERTEST: Von Port 1 kommt nichts an Port 2 an | Das Filter anschließen oder den Sweep bis in den Durchlassbereich erweitern |
+| KEINE FLANKE | FILTERTEST: Der ganze Sweep kommt etwa gleich gut durch | START MHZ und STOPP MHZ weiter setzen. Normal, wenn nur ein Kabel zwischen den Ports ist. |
+| KAL FALSCH, Unmöglicher Wert | Ein Messwert, den keine Antenne liefern kann | Kalibrieren Sie neu (Abschnitt 5) |
 | FALSCHER STANDARD, ERWARTET ... | Das Teil am Port sieht falsch aus | Tauschen oder festziehen, dann MESSUNG drücken |
-| CHECK THE LOAD, NOT 50 OHMS EVERYWHERE | Die Last weicht in einem Teil des Bereichs ab | Festziehen oder eine andere Last nehmen (Abschnitt 5) |
+| LAST PRÜFEN, NICHT ÜBERALL 50 OHM | Die Last weicht in einem Teil des Bereichs ab | Festziehen oder eine andere Last nehmen (Abschnitt 5) |
 | KALIBRIERUNG ABGEBROCHEN | Sie haben vor dem Ende abgebrochen | Nichts wurde gespeichert. Fangen Sie neu an. |
 | KALIBRIERUNG GESPEICHERT | Fertig | Mit der Last prüfen (Abschnitt 5) |
 | ÄLTER, NEU | DIESER SWEEP wurde für einen Bereich gespeichert, der den der Analyse nicht mehr abdeckt | Normal, wenn Sie START MHZ oder STOPP MHZ geändert oder aus- und eingeschaltet haben. Die alte gilt weiter für Sweeps, die hineinpassen. |
@@ -672,14 +726,14 @@ Stimmt etwas nicht, schreiben Sie die ganze Zeile ab und geben Sie sie an, wenn 
 | Die Kalibrierung lehnt ein Teil ab | Ziehen Sie das Teil fest. Prüfen Sie, ob das alte abgenommen ist. Messen Sie mit WIEDERHOLEN den Offen-Standard noch einmal. |
 | SPEICHERN FEHLGESCHLAGEN | Das Laufwerk ist vielleicht voll. Kopieren Sie die Dateien, löschen Sie sie und speichern Sie noch einmal. |
 | Die Sprache wechselt nicht | Kopieren Sie `STATIO.LNG` noch einmal, werfen Sie das Laufwerk aus und starten Sie neu |
-| Die Berührung trifft daneben | Nehmen Sie den Drehknopf. Er kann alles. |
+| Die Berührung trifft daneben | Einstellungen, TOUCH, KALIBRIEREN (Abschnitt 11). Bis dahin den Knopf benutzen. Er kann alles. |
 | Der Knopf läuft verkehrt herum | EINSTELLUNGEN, KNOPFRICHTUNG |
 | Der Akku zeigt zwei Striche | Kein Messwert. Das Gerät arbeitet trotzdem. Starten Sie es neu. |
 | Das Gerät startet nach einem Update nicht | Kopieren Sie die Datei noch einmal wie in Abschnitt 2, oder gehen Sie zurück zur Werksfirmware |
 
 Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/STATIO-VNA/issues). Nennen Sie die Version, die Zeile HARDWARE-PRÜFUNG, was Sie angeschlossen haben, was Sie getan und was Sie gesehen haben. Am meisten hilft ein Foto des Bildschirms.
 
-## 14. Bekannte Grenzen in 1.4.9
+## 14. Bekannte Grenzen in 1.5.0
 
 | Grenze | Was Sie tun können |
 |---|---|
@@ -687,10 +741,10 @@ Kommen Sie nicht weiter? Öffnen Sie ein [Issue](https://github.com/STATIO-OS/ST
 | Am Ende eines Scans von VHF/UHF oder DIENSTE steht OHNE KAL | Öffnen Sie das Band im ANTENNENTEST und lesen Sie die Anzeige dort |
 | NUR DIESES BAND speichert immer nur ein Band | Nehmen Sie HF GESAMT oder einen anderen vollen Bereich für mehrere Bänder |
 | PROTOKOLL zeigt neun Namen und keine Einzelheiten | Lesen Sie die Dateien am Computer |
-| 101 Punkte auf dem Bildschirm | Verengen Sie den Sweep, um Einzelheiten zu sehen |
+| EIGENER BEREICH und DIESER SWEEP teilen sich einen Speicherplatz | Erhalten bleibt, was Sie zuletzt gemacht haben |
+| 101 oder 201 Punkte auf dem Bildschirm | Den Sweep für Details enger wählen oder bis zu 1001 Punkte über USB auslesen (Abschnitt 15) |
 | Über 810 MHz ist das Signal schwächer, und die Werte werden noch mit der Werksfirmware verglichen | Nehmen Sie sie als Anhaltspunkt |
 | Kalibrierungen und Dateien haben kein Datum | Machen Sie sich Notizen |
-| Einige neue Meldungen in 1.4.9, etwa CHECK THE LOAD und BAD CAL, erscheinen auf Englisch | Die Bedeutung steht in den Abschnitten 5 und 12 |
 
 ## 15. Nachschlagen
 
@@ -739,10 +793,10 @@ Das Gerät verwendet dieselben Werte für die Einstellung KABEL. Weicht der Wert
 | | |
 |---|---|
 | Frequenz | 50 kHz bis 1350 MHz |
-| Punkte | 101 auf dem Bildschirm, bis 1001 mit dem USB-Befehl `scan` |
+| Punkte | 101 oder 201 auf dem Bildschirm, bis zu **1001** mit dem USB-Befehl `scan` |
 | Spanne im KABELTEST | 5 bis 200 m |
 | Elementlänge | 1 cm bis 200 m |
-| Gespeicherte Kalibrierungen | Sechs: vier Bereiche, dieses Band und dieser Sweep |
+| Gespeicherte Kalibrierungen | Sechs: vier Bereiche, dieses Band und dieser Sweep oder ein eigener Bereich |
 
 ### USB-Konsole
 
@@ -756,6 +810,8 @@ Normal eingeschaltet und mit angeschlossenem USB meldet sich das Gerät als seri
 | `scan {start Hz} {stop Hz} [points] [outmask]` | Ein Sweep. Addieren Sie die outmask-Zahlen: 1 Frequenz, 2 S11, 4 S21. Für alle drei 7. Ohne outmask wird gemessen, aber nichts gesendet. |
 
 Zum Beispiel sendet `scan 14000000 14350000 101 3` 101 Zeilen mit Frequenz und S11 für 20 Meter.
+
+Für die feinste Auflösung verlangen Sie 1001: `scan 14000000 14350000 1001 3`. Jede Zahl von 1 bis 1001 geht, egal was bei MESSPUNKTE eingestellt ist. Das Gerät misst jeweils 101 Punkte, 1001 Punkte dauern also etwa zehnmal so lange wie 101.
 
 ### Begriffe
 
@@ -791,7 +847,7 @@ Zum Beispiel sendet `scan 14000000 14350000 101 3` 101 Zeilen mit Frequenz und S
 | Auf welchen Bändern ist sie gut? | BANDSCAN | Lange Balken, hohe Prozentzahl |
 | Wo ist das Kabel defekt? | KABEL, Ansicht DTF, fernes Ende offen | Eine Spitze bei der Kabellänge |
 | Wie viel verliert es? | KABEL, Ansicht DÄMPFUNG, fernes Ende offen | Eine glatte Kurve nahe am Datenblatt |
-| Funktioniert der Filter? | ANALYSE, S21 | Nahe 0 dB, wo er durchlassen soll |
+| Funktioniert der Filter? | FILTERTEST | Nahe 0 dB, wo er durchlassen soll |
 
 | Sie sehen | Denken Sie an |
 |---|---|

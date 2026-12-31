@@ -1,5 +1,5 @@
 /* STATIO VNA firmware: names for saved Touchstone files.
- * A saved result is ANT-<tag>-<nnn>.s1p. The tag (a band or a cable name) is
+ * A saved result is ANT-<tag>-<nnn>.s1p, or .s2p from Filter Check. The tag (a band or a cable name) is
  * made safe for the file system, and the number is one more than the highest
  * already on the disk, so a save never replaces an earlier one.
  * Copyright (c) 2026 Anthony "K4DIA" Pelfanio.

@@ -17,18 +17,19 @@ Rev C, December 2026. Anthony "K4DIA" Pelfanio.
 
 | Screen | Contents |
 |---|---|
-| Home | Six tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate, Log. Keys: Resume, Display (steps through the palettes), Settings. |
+| Home | Six tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate, Filter Check. Keys: Resume, Display (steps through the palettes), Log, Settings. New keys go above Settings, which stays last. |
 | Antenna Check | SWR at the dip, grade, dip frequency, R+jX, 2:1 bandwidth, band-edge SWR, trim advice. Plot in SWR, RL, R+jX, Smith or Trim. Pass/fail tag against the SWR limit. Keys: Band, Target, Leg length or Element, View, Limit (Antenna type in the Trim view), Save. |
 | Trim view | Too long, too short or good to go; how much to cut or add (dipole: each leg; vertical or wire: at the end; telescopic: push in or pull out); the range of changes that puts the target under the SWR limit; a ruler with the sweep, the band, the window under the limit, the dip and the target. The change is the element length times (1 - dip / target), with the dip placed between sweep points by a parabola through the three lowest points. The window edges are where SWR crosses the limit, and a length L/k moves every frequency up by k, so the target is under the limit for any k from target / upper edge to target / lower edge. |
 | Cable Test | Distance to fault (Hann-windowed, band-pass) with the worst fault, length and three faults; or one-way loss 1 to 500 MHz. Keys: Cable, Span, View, Units, Save. |
 | Band Scan | Every band in a group (HF, VHF/UHF, service, LoRa): best SWR bar, where, and how much of the band is under the limit. Press a band to open it. |
 | Analyzer | S11 (log mag, SWR, Smith, phase, R+jX) or S21, start and stop, three markers. |
-| Calibrate | Range list (HF ALL, VHF/UHF, LoRa/33 cm, 23 cm, this band only), then open, short, load and optional thru with a picture of the port. Checks the part before it keeps it; Use anyway overrides. |
+| Filter Check | S21 with S11 behind it. Tells a low pass, high pass, band pass or notch from the shape, and gives the least loss, the 3 dB edges, the 20 dB points and the SWR at the marker. Keys: Filter type, Start, Stop, Zoom, Marker, Save (S2P). |
+| Calibrate | Range list (HF ALL, VHF/UHF, LoRa/33 cm, 23 cm, this band only, this sweep, a typed custom range), then open, short, load, and optional isolation and thru with a picture of the port. Checks the part before it keeps it; Use anyway overrides. |
 | Log | Saved Touchstone results. |
-| Settings | Colors, light, units, default cable, knob direction, key beep, SWR limit, and a hardware check line (codec, Si5351, battery ADC, display panel). |
+| Settings | Colors, light, units, default cable, knob direction, key beep, sweep points, SWR limit, and a hardware check line (codec, Si5351, battery ADC, display panel). |
 
 Overlays: a keypad for every typed value (digits, then a unit key: kHz or MHz,
-cm, m or ft; ENTER for plain numbers; tap or turn and press), the dial editor
+mm, cm, m or ft; ENTER for plain numbers; tap or turn and press), the dial editor
 for the marker and for fine nudges (double press from the keypad), and the
 band list.
 
@@ -76,9 +77,9 @@ Cortex-M3, soft float, `-Os`, linked into the public NanoVNA-F tree:
 
 | | Flash | RAM |
 |---|---|---|
-| Whole image (NanoVNA-F, STATIO, fonts, HAL, USB, FatFs, FreeRTOS) | 247 KB of 270 KB | 60 KB of 64 KB |
+| Whole image (NanoVNA-F, STATIO, fonts, HAL, USB, FatFs, FreeRTOS) | 215 KB of 270 KB | 59 KB of 64 KB |
 | STATIO part (renderer, palettes, analysis, screens, fonts, languages, glue) | about 104 KB | about 14 KB |
-| Tile buffer | 0 | reuses `lcd_buffer[4096]` |
+| Tile buffer | 0 | reuses `lcd_buffer[3200]` |
 | Languages: text of the chosen language | 12 KB area in flash, outside the image | glyph cache 6.2 KB, in the STATIO part |
 
 Timing, counted at 72 MHz: knob step about 25 ms, new sweep on screen about
@@ -101,13 +102,26 @@ to. The first part has nothing to compare with and is taken as given. A thru
 needs |S21| over 0.25. A refusal shows the raw reading (size, phase at the
 bottom of the range, and the fit) under the message. Finishing calls
 `cal_done` and `caldata_save` into slots 0 to 5 (0 HF ALL, 1 VHF/UHF, 2 LoRa,
-3 23 cm, 4 this band, 5 this sweep: the Analyzer's start and stop). Each slot
+3 23 cm, 4 this band, 5 this sweep, or a typed range). Each slot
 keeps its start and stop, so the interface picks the narrowest saved slot
 that covers a sweep and recalls it (on a tie the later slot wins), and the
 firmware interpolates inside it.
 
-## 7. Open items
+The calibration tables hold 101 points. A 201 point sweep is taken as two
+halves of 101, each with the terms interpolated from the saved slot, and
+joined; every second point is the 101 point grid. The large digits of the fonts
+are stored run-length packed.
+
+## 7. Touch
+
+The panel is resistive, read over SPI1 (XPT2046 type). It is sampled every
+4 ms or so while touched, between sweep points and between screen tiles.
+`sv_touch.c` turns the samples into one landing and one lift: 25 ms without
+contact ends a tap, and its place is the median of the samples without the last
+few. `config.touch_cal` holds the offset and scale; Settings, TOUCH, CALIBRATE sets
+them.
+
+## 8. Open items
 
 - Clock stamp on saved calibrations (HW3.2 RTC).
 - Above 810 MHz: compare with the factory firmware on known loads and antennas.
-- Touch calibration from the screen (the default touch calibration is used).

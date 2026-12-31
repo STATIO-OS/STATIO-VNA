@@ -1,5 +1,35 @@
 # Changes
 
+## 1.5.0
+
+- Filter Check, a new screen (a tile on Home). Put a filter between the two
+  ports: it tells a low pass, high pass, band pass or notch, and gives the least
+  loss, the edges, the width, the 20 dB points and the SWR at the marker. SAVE
+  writes an S2P file.
+- Calibrate: CUSTOM RANGE. Type a start and a stop and go straight to the open.
+  It shares its saved place with THIS SWEEP.
+- Calibrate: ADD ISOLATION, an optional step with a load on each port, for deep
+  S21 readings.
+- Units: centimeters and millimeters as well as meters and feet.
+- Settings, SWEEP POINTS: 201 points on screen as well as 101. Each sweep takes
+  twice as long. Over USB, `scan` gives up to 1001 points, as before.
+- S21 with a thru calibration: the loss could read up to about 1 dB wrong,
+  depending on the frequency. Fixed. **If you calibrate with ADD THRU, do that
+  calibration again after updating.** S11 is not affected.
+- Touch: finger taps are caught more reliably. A tap during a repaint is no
+  longer lost, a light or flickering press counts as one tap, the position is
+  taken while the finger rests and not as it lifts, and a tap on the gap between
+  two keys goes to the nearer one. A held keypad key types once.
+- Home: Filter Check takes the sixth tile. LOG is now a key on the right, above
+  SETTINGS, which stays last.
+- BACK and HOME in the bottom right corner now work where they are drawn. On
+  screens without a RUN or HOLD key, a tap on HOME did nothing and a tap on BACK
+  went Home. The row also takes taps from a little above itself.
+- Settings, TOUCH, CALIBRATE: five taps match the touch panel to the screen.
+- The calibration messages added in 1.4.9 are now translated.
+- About 57 KB of program space is free, up from about 18 KB.
+- New STATIO.LNG. Copy it to the analyzer along with update.bin.
+
 ## 1.4.9
 
 - Calibrate: the LOAD step can no longer be saved with USE ANYWAY when the

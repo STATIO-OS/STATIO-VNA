@@ -8,7 +8,7 @@
 
 sv_tile_t sv_tile;
 /* Build with -DSV_TILE_BUFFER=lcd_buffer to paint into the firmware's existing
-   panel buffer (NanoVNA-F has uint16_t lcd_buffer[4096]) instead of adding
+   panel buffer (NanoVNA-F has uint16_t lcd_buffer[]) instead of adding
    6.4 KB of RAM. */
 #ifdef SV_TILE_BUFFER
 extern uint16_t SV_TILE_BUFFER[];
@@ -376,8 +376,12 @@ int sv_text(const sv_font_t *f, int x, int y, const char *s, sv_color_t c, int a
       if (!g) { x += adv; continue; }
     } else glyph(f, cp, &b);
     if (g->w && sv_tile_hit(x + g->x, y + g->y, g->w, g->h)) {
+      int rle = f->rle && g >= f->glyphs && g <= f->glyphs + (f->last - f->first), run = 0, v = 0;   /* the language file's glyphs are never runs */
       for (int j = 0; j < g->h; j++) for (int i = 0; i < g->w; i++) {
-        int k = j * g->w + i, v = (b[k >> 1] >> ((k & 1) ? 0 : 4)) & 15;
+        if (rle) {
+          if (!run) { v = *b >> 4; run = *b++ & 15; if (!run) run = *b++ + 16; }
+          run--;
+        } else { int k = j * g->w + i; v = (b[k >> 1] >> ((k & 1) ? 0 : 4)) & 15; }
         if (v) put(x + g->x + i, y + g->y + j, c, (uint8_t)(v * 17));
       }
     }

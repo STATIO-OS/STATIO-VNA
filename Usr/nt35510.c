@@ -17,7 +17,7 @@
 #define BANK1_LCD_C    ((uint32_t)0x60000000)    // Disp Reg  ADDR
 #define BANK1_LCD_D    ((uint32_t)0x60020000)    // Disp Data ADDR
 
-uint16_t lcd_buffer[4096];
+uint16_t lcd_buffer[3200];   /* one STATIO tile, 80 x 40 */
 
 /* Panel type read at init: 0x77 = NT35510 (public init), 8 = HX8369,
  * anything else = NT35510 second variant. */
